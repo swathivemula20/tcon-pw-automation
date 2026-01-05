@@ -1,0 +1,31 @@
+{
+  "name": "tcon-pw-automation",
+  "version": "1.0.0",
+  "description": "TCPW Playwright Automation Framework",
+  "main": "index.js",
+  "scripts": {
+    "test:tcpw:dev": "cross-env PROJECT=tcpw ENVIRONMENT=dev npx cs-playwright-test",
+    "test:tcpw:sit": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test",
+    "test:tcpw:uat": "cross-env PROJECT=tcpw ENVIRONMENT=uat npx cs-playwright-test",
+    "test:tcpw:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tcpw/features/sample.feature"
+  },
+  "keywords": [
+    "automation",
+    "testing",
+    "playwright",
+    "cucumber",
+    "bdd"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@computershare.cct/cs-playwright-test-framework": "^1.0.1",
+    "@faker-js/faker": "^8.4.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "cross-env": "^10.1.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.0.0"
+  }
+}
