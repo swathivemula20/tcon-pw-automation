@@ -2,6 +2,7 @@
 node_modules/
 package-lock.json
 yarn.lock
+.npmrc
 
 # Test reports
 reports/
@@ -24,3 +25,4 @@ Thumbs.db
 
 # Logs
 *.log
+.npmrc
