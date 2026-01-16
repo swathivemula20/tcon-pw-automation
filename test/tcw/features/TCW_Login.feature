@@ -6,7 +6,8 @@ Feature: TCW Login Feature
 
   @smoke @login
   Scenario Outline: Verify that a user can login successfully to TCW
-    When I navigate to the TCW
+    Given I navigate to the TCW
+    When I click on the Login button
     Then I login with user "<Username>" and password "<Password>"
 
   Examples: {"type": "excel", "source": "test/tcw/data/TCWTestData.xlsx", "sheet": "Credentials Testing"}

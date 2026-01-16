@@ -7,25 +7,30 @@ import { TCWHomePage } from "../pages/TCWHomePage";
 @StepDefinitions
 export class LoginSteps{
     
+    @Page("tcw-landing")
     landingPage!: TCWLandingPage;
+
+    @Page("tcw-login")
     private loginPage!: TCWLoginPage;
+
+    @Page("tcw-home")
     private homePage!: TCWHomePage;
 
-    @CSBDDStepDef('I navigate to the TCW')
+    @CSBDDStepDef("I navigate to the TCW")
     async navigateToTCW() {
         CSReporter.info('Navigating to TCW application');
         await this.landingPage.navigate();
         CSReporter.pass('Navigated to TCW application');
     }
 
-    @CSBDDStepDef('I click on the Login button ')
+    @CSBDDStepDef("I click on the Login button")
     async clickOnLoginButton() {
         CSReporter.info('Clicking on the login button');
         this.loginPage = await this.landingPage.clickLoginButton();
         CSReporter.pass('Navigated to the TCW Login Page');
     }
 
-     @CSBDDStepDef('I login with user {string} and password {string}')
+     @CSBDDStepDef("I login with user {string} and password {string}")
     async loginWithCredentials(username: string, password: string) {
         CSReporter.info(`Logging in with username: ${username}`);
         await this.loginPage.enterUsername(username);

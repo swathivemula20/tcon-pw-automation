@@ -28,8 +28,8 @@ export class TCWLandingPage extends CSBasePage {
     private readonly loginButton!: CSWebElement;
 
     @CSGetElement({
-        css: 'img[alt="Comptershare Logo"]',
-        description: 'Logo',
+        css: 'img[src="/assets/images/computershare_white.svg"]',
+        description: 'Computershare Logo',
         waitForVisible: true,
         selfHeal: true
     })
