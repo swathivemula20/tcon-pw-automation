@@ -68,8 +68,11 @@ export class TCWLandingPage extends CSBasePage {
         CSReporter.debug('Trust Connect Landing Page elements initialized');
     }
 
+    /**
+     * Navigates to the TCW landing page
+     */
     public async navigateToTCW(): Promise<void> {
-        const baseUrl = this.config.get('BASE_URL');
+        const baseUrl = this.config.get('BASE_TCW_URL');
         CSReporter.info(`Navigating to TCW landing page: ${baseUrl}`);
 
         await this.page.goto(baseUrl, {
@@ -86,6 +89,6 @@ export class TCWLandingPage extends CSBasePage {
         await this.loginButton.click();
         CSReporter.info(`Login button clicked`);
         await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
-        return new TCWLoginPage();
+        return new TCWLoginPage(); 
     }
 }
