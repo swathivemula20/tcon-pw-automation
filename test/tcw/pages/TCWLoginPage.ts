@@ -88,7 +88,8 @@ export class TCWLoginPage extends CSBasePage {
      */
     public async enterPassword(password: string): Promise<void> {
         CSReporter.info('Entering password');
-        await this.passwordInput.fill(password);
+        const decoded = Buffer.from(password, 'base64').toString('utf8');
+        await this.passwordInput.fill(decoded);
         CSReporter.pass('Password entered');
     }
 

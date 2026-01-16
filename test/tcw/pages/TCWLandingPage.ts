@@ -71,7 +71,7 @@ export class TCWLandingPage extends CSBasePage {
     /**
      * Navigates to the TCW landing page
      */
-    public async navigateToTCW(): Promise<void> {
+    public async navigate(): Promise<void> {
         const baseUrl = this.config.get('BASE_TCW_URL');
         CSReporter.info(`Navigating to TCW landing page: ${baseUrl}`);
 

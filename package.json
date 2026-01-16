@@ -5,9 +5,9 @@
   "main": "index.js",
   "scripts": {
     "test:tcpw:dev": "cross-env PROJECT=tcpw ENVIRONMENT=dev npx cs-playwright-test",
-    "test:tcpw:sit": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test",
+    "test:tcpw:sit": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tcw/features",
     "test:tcpw:uat": "cross-env PROJECT=tcpw ENVIRONMENT=uat npx cs-playwright-test",
-    "test:tcpw:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tcpw/features/sample.feature"
+    "test:tcpw:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tcw/features/TCW_Login.feature"
   },
   "keywords": [
     "automation",

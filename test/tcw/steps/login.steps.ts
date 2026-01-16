@@ -1,8 +1,8 @@
 import { CSBDDStepDef, Page, StepDefinitions } from "@computershare.cct/cs-playwright-test-framework";
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
-import { TCWLandingPage } from "../pages/tcw/TCWLandingPage";
-import { TCWLoginPage } from "../pages/tcw/TCWLoginPage";
-import { TCWHomePage } from "../pages/tcw/TCWHomePage";
+import { TCWLandingPage } from "../pages/TCWLandingPage";
+import { TCWLoginPage } from "../pages/TCWLoginPage";
+import { TCWHomePage } from "../pages/TCWHomePage";
 
 @StepDefinitions
 export class LoginSteps{
@@ -11,7 +11,7 @@ export class LoginSteps{
     private loginPage!: TCWLoginPage;
     private homePage!: TCWHomePage;
 
-    @CSBDDStepDef('I navigate to the TCW home page')
+    @CSBDDStepDef('I navigate to the TCW')
     async navigateToTCW() {
         CSReporter.info('Navigating to TCW application');
         await this.landingPage.navigate();

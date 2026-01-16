@@ -5,6 +5,8 @@ Feature: TCW Login Feature
   So that users can access the application securely
 
   @smoke @login
-  Scenario: Successful login
-    When I navigate to the TCW home page
-    Then I login with user "qaauq5733" and password "testpass"
+  Scenario Outline: Verify that a user can login successfully to TCW
+    When I navigate to the TCW
+    Then I login with user "<Username>" and password "<Password>"
+
+  Examples: {"type": "excel", "source": "test/tcw/data/TCWTestData.xlsx", "sheet": "Credentials Testing"}
