@@ -10,20 +10,18 @@ export class TCWLandingPage extends CSBasePage {
         css: 'a[href*="/help"]',
         description: 'Trust Connect Help button',
         waitForVisible: true,
-        selfHeal: true,
-        highlight: true
+        selfHeal: true
     })
     private readonly helpButton!: CSWebElement;
 
     @CSGetElement({
-        css: 'form[name="login-form"] button.primary',
+        css: 'form[name="login-form"] .login-btn',
         description: 'Trust Connect Login Button',
         waitForVisible: true,
         selfHeal: true,
         alternativeLocators: [
-            'css:form[name="login-form"] .login-btn.'
-        ],
-        highlight: true
+            'css:form[name="login-form"] button.primary:nth-of-type(1)'
+        ]
     })
     private readonly loginButton!: CSWebElement;
 
@@ -71,7 +69,7 @@ export class TCWLandingPage extends CSBasePage {
     /**
      * Navigates to the TCW landing page
      */
-    public async navigate(): Promise<void> {
+    public async navigate(){
         const baseUrl = this.config.get('BASE_TCW_URL');
         CSReporter.info(`Navigating to TCW landing page: ${baseUrl}`);
 
@@ -81,10 +79,10 @@ export class TCWLandingPage extends CSBasePage {
         });
 
         await this.waitForPageLoad();
-        await this.computershareLogo.waitFor({ state: 'visible', timeout: this.config.getNumber('EXPECT_TIMEOUT', 10000) });
+        await this.computershareLogo.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
     }
 
-    public async clickLoginButton(): Promise<TCWLoginPage> {
+    public async clickLoginButton() {
         await this.loginButton.waitFor({ state: 'visible', timeout: this.config.getNumber('ACTION_TIMEOUT', 10000) });
         await this.loginButton.click();
         CSReporter.info(`Login button clicked`);

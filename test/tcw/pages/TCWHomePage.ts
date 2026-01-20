@@ -6,11 +6,11 @@ import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/repo
 export class TCWHomePage extends CSBasePage {
 
     @CSGetElement({ 
-        css: '.logo-div .logo-img',
-        description: 'Computershare Logo',
+        css: '.tcon-www-header .logo-div .logo-img',
+        description: 'Computershare Landing Logo',
         waitForVisible: true
     })
-    public readonly computershareLogo!: CSWebElement;
+    public readonly cpuLogo!: CSWebElement;
     
     @CSGetElement({ 
         css: '.user-text span',
@@ -23,8 +23,8 @@ export class TCWHomePage extends CSBasePage {
         CSReporter.debug('Trust Connect Home Page elements initialized');
     }
 
-    waitForPageLoad(): Promise<void> {
+    waitForPageLoad(){
         super.waitForPageLoad();
-        return this.computershareLogo.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+        return this.cpuLogo.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
     }
 }

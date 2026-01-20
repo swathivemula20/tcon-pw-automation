@@ -4,9 +4,11 @@
   "description": "TCPW Playwright Automation Framework",
   "main": "index.js",
   "scripts": {
-    "test:tcpw:dev": "cross-env PROJECT=tcpw ENVIRONMENT=dev npx cs-playwright-test",
+    "test:tcpw:dev": "cross-env PROJECT=tcpw ENVIRONMENT=dev npx cs-playwright-test --feature=test/tcw/features",
     "test:tcpw:sit": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tcw/features",
-    "test:tcpw:uat": "cross-env PROJECT=tcpw ENVIRONMENT=uat npx cs-playwright-test",
+    "debug:tcpw:sit": "cross-env PROJECT=tcpw ENVIRONMENT=sit PWDEBUG=1 npx cs-playwright-test --feature=test/tcw/features --debug",
+    "test:tcpw:uat": "cross-env PROJECT=tcpw ENVIRONMENT=uat npx cs-playwright-test --feature=test/tcw/features",
+    "debug:tcpw:uat": "cross-env PROJECT=tcpw ENVIRONMENT=uat PWDEBUG=1 npx cs-playwright-test --feature=test/tcw/features --debug",
     "test:tcpw:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tcw/features/TCW_Login.feature"
   },
   "keywords": [

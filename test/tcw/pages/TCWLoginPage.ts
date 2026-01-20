@@ -33,7 +33,6 @@ export class TCWLoginPage extends CSBasePage {
         waitForVisible: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true,
-        highlight: true,
         alternativeLocators: [
             'css:.form-control[autocomplete="username"]',
         ]
@@ -46,7 +45,6 @@ export class TCWLoginPage extends CSBasePage {
         waitForVisible: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true,
-        highlight: true,
         alternativeLocators: [
             'css:.form-control[type="password"]',
         ]
@@ -58,8 +56,7 @@ export class TCWLoginPage extends CSBasePage {
         description: 'Trust Connect Next Button',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
-        selfHeal: true,
-        highlight: true
+        selfHeal: true
     })
     private readonly nextButton!: CSWebElement;
 
@@ -67,7 +64,7 @@ export class TCWLoginPage extends CSBasePage {
         CSReporter.debug('Trust Connect Login Page elements initialized');
     }
 
-    waitForPageLoad(): Promise<void> {
+    public async waitForPageLoad() {
         super.waitForPageLoad();
         return this.computershareLogo.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
     }
@@ -76,7 +73,7 @@ export class TCWLoginPage extends CSBasePage {
      * Enters a text into the username input field
      * @param username The username to enter
      */
-    public async enterUsername(username: string): Promise<void> {
+    public async enterUsername(username: string) {
         CSReporter.info('Entering username');
         await this.usernameInput.fill(username);
         CSReporter.pass('Username entered');
@@ -86,10 +83,9 @@ export class TCWLoginPage extends CSBasePage {
      * Enters a text into the password input field
      * @param password The password to enter in the password field
      */
-    public async enterPassword(password: string): Promise<void> {
+    public async enterPassword(password: string) {
         CSReporter.info('Entering password');
-        const decoded = Buffer.from(password, 'base64').toString('utf8');
-        await this.passwordInput.fill(decoded);
+        await this.passwordInput.fill(password);
         CSReporter.pass('Password entered');
     }
 
@@ -97,7 +93,7 @@ export class TCWLoginPage extends CSBasePage {
      * Clicks on the Next Button
      * @returns A new instance to interact with the Home Page after successful login
      */
-    public async clickNextButton(): Promise<TCWHomePage> {
+    public async clickNextButton() {
         await this.nextButton.click();
         CSReporter.info(`Login button clicked`);
         await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });

@@ -61,13 +61,13 @@ tcon-pw-automation/
 ### 🎯 Writing Tests
 
 #### Feature Files
-Create feature files in `test/tcpw/features/` using Gherkin syntax.
+Create feature files in `test/**/features/` using Gherkin syntax.
 
 #### Step Definitions
-Implement steps in `test/tcpw/steps/` using TypeScript.
+Implement steps in `test/**/steps/` using TypeScript.
 
 #### Page Objects
-Create page objects in `test/tcpw/pages/` following the Page Object Model pattern.
+Create page objects in `test/*/pages/` following the Page Object Model pattern.
 
 ### ⚙️ Configuration
 
