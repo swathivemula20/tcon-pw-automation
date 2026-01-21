@@ -8,22 +8,217 @@ export class TCWHomePage extends CSBasePage {
     @CSGetElement({ 
         css: '.tcon-www-header .logo-div .logo-img',
         description: 'Computershare Landing Logo',
-        waitForVisible: true
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000
     })
     public readonly cpuLogo!: CSWebElement;
+
+    @CSGetElement({ 
+        css: '.trust-connect',
+        description: 'TrustConnect Logo',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000
+    })
+    public readonly trustConnectLogo!: CSWebElement;
     
     @CSGetElement({ 
         css: '.user-text span',
         description: 'Account Holder Full Name',
-        waitForVisible: true
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
     })
     public readonly fullNameText!: CSWebElement;
+
+    @CSGetElement({ 
+        css: '#logout-button',
+        description: 'Logout Button',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+    })
+    public readonly logoutButton!: CSWebElement;
+    
+    @CSGetElement({ 
+        css: '.home-content-right h1',
+        description: 'Resources Label',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly tesourcesLabelText!: CSWebElement;
+    
+    @CSGetElement({ 
+        css: '.home-content-right > .home-content-right-h2',
+        description: 'Computershare Tech Support Label',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly techSupportLabel!: CSWebElement;
+    
+    @CSGetElement({ 
+        css: '.email-phone span',
+        description: 'Availability Info',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly availabilityText!: CSWebElement;
+    
+    @CSGetElement({ 
+        css: '.email-phone .email-text',
+        description: 'Tech support email Label',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly techSupportEmailLabel!: CSWebElement;
+    
+    @CSGetElement({ 
+        css: '.email-phone div:last-of-type',
+        description: 'Tech Support Phone Number Label',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly techSupportPhoneLabel!: CSWebElement;
+
+    @CSGetElement({ 
+        css: '.home-content-right a[href="/help"]',
+        description: 'Tech Support Help Link',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+    })
+    public readonly techSupportHelpLink!: CSWebElement;
+    
+    @CSGetElement({ 
+        css: '.inquiry-box .inquiry-box-title',
+        description: 'Need help with inquiries Label',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly inquiriesLeadTextLabel!: CSWebElement;
+
+    @CSGetElement({ 
+        css: '.inquiry-box .inquiry-link',
+        description: 'Client Inquiries Link',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+    })
+    public readonly clientInquiriesLink!: CSWebElement;
+    
+    @CSGetElement({ 
+        css: '.home-content-right .rel-team-heading',
+        description: 'Relationship Team Label',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly relationshipTeamLabel!: CSWebElement;
+    
+    @CSGetElement({ 
+        css: '.rel-team-details .rel-team-name',
+        description: 'Relationship Team Member Name',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly relationshipMemberRoot!: CSWebElement;
+    
+    @CSGetElement({ 
+        css: '.rel-team-details .rel-team-name',
+        description: 'Relationship Team Member Name',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly relationshipMemberName!: CSWebElement;
+    
+    @CSGetElement({ 
+        css: '.rel-team-details .email-phone:nth-of-type(2)',
+        description: 'Relationship Team Member Phone Number',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly relationshipMemberPhone!: CSWebElement;
+    
+    @CSGetElement({ 
+        css: '.rel-team-details .email-phone:last-of-type',
+        description: 'Relationship Team Member Email Address Link',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly relationshipMemberEmail!: CSWebElement;
+    
+    @CSGetElement({ 
+        css: '.account-info-card',
+        description: 'Application Card Root',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly applicationCardRoot!: CSWebElement;
+    
+    @CSGetElement({ 
+        css: '.account-img',
+        description: 'Application Card Icon',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly applicationCardIcon!: CSWebElement;
+    
+    @CSGetElement({ 
+        css: '.account-info-grid',
+        description: 'Application Card Text',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly applicationCardText!: CSWebElement;
+    
+    @CSGetElement({ 
+        css: '.account-open-btn',
+        description: 'Application Card Open Button',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+        alternativeLocators: [
+            'css:.account-open-div a'
+        ]
+    })
+    public readonly applicationCardOpenButton!: CSWebElement;
+
+
 
     protected initializeElements(): void {
         CSReporter.debug('Trust Connect Home Page elements initialized');
     }
 
+    /**
+     * Checks that the Home Page is ready for interaction
+     * @returns True if the page was ready for interactions
+     */
     public async waitForPageReady(){
-        return this.cpuLogo.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+        return this.cpuLogo.isPresentWithTimeout(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+    }
+
+    /** 
+     * @returns A list of strings containing all relationship team members info
+     */
+    public async getAllRelationshipTeamMembersInfo() {
+        // TODO create logic to collect all relationship team members info
+        // TODO return it as a list of strings
+    }
+
+    /**
+     * @returns A list of strings containing all application card text
+     */
+    public async getAllApplicationCardText() {
+        // TODO create logic to collect all application card text
+        // TODO return it as a list of string[]    
     }
 }

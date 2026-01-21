@@ -16,14 +16,16 @@ export class TCWLoginPage extends CSBasePage {
     @CSGetElement({ 
         css: '.card-header h1',
         description: 'Sign In Label',
-        waitForVisible: true
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000
     })
     private readonly signInLabel!: CSWebElement;
 
     @CSGetElement({ 
         css: '.card-header p',
         description: 'Enter your credentials directions label',
-        waitForVisible: true
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000
     })
     private readonly directionsLabel!: CSWebElement;
 
@@ -46,7 +48,7 @@ export class TCWLoginPage extends CSBasePage {
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true,
         alternativeLocators: [
-            'css:.form-control[type="password"]',
+            'css:.form-control[type="password"]'
         ]
     })
     private readonly passwordInput!: CSWebElement;
@@ -65,7 +67,7 @@ export class TCWLoginPage extends CSBasePage {
     }
 
     public async waitForPageReady() {
-        return this.computershareLogo.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+        return this.computershareLogo.isPresentWithTimeout(this.config.getNumber('EXPECT_TIMEOUT', 10000));
     }
 
     /**
