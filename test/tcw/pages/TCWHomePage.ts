@@ -23,8 +23,7 @@ export class TCWHomePage extends CSBasePage {
         CSReporter.debug('Trust Connect Home Page elements initialized');
     }
 
-    waitForPageLoad(){
-        super.waitForPageLoad();
+    public async waitForPageReady(){
         return this.cpuLogo.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
     }
 }

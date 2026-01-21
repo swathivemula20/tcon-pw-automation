@@ -35,7 +35,6 @@ export class LoginSteps{
         CSReporter.info(`Logging in with username: ${username}`);
         await this.loginPage.enterUsername(username);
         await this.loginPage.enterPassword(password);
-        this.loginPage.waitTwoSeconds();
         this.homePage = await this.loginPage.clickNextButton();
         CSReporter.pass('Login successful');
     }

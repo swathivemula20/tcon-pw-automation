@@ -64,8 +64,7 @@ export class TCWLoginPage extends CSBasePage {
         CSReporter.debug('Trust Connect Login Page elements initialized');
     }
 
-    public async waitForPageLoad() {
-        super.waitForPageLoad();
+    public async waitForPageReady() {
         return this.computershareLogo.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
     }
 
@@ -99,6 +98,7 @@ export class TCWLoginPage extends CSBasePage {
         await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
         const homePage = new TCWHomePage();
         await homePage.waitForPageLoad();
+        await homePage.waitForPageReady();
         CSReporter.pass('Navigated to Trust Connect Home Page');
         return homePage;
     }
