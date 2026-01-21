@@ -1,20 +1,130 @@
-# Introduction 
-TODO: Give a short introduction of your project. Let this section explain the objectives or the motivation behind this project. 
+# tcon-pw-automation
 
-# Getting Started
-TODO: Guide users through getting your code up and running on their own system. In this section you can talk about:
-1.	Installation process
-2.	Software dependencies
-3.	Latest releases
-4.	API references
+## CS Playwright Test Automation Framework
 
-# Build and Test
-TODO: Describe and show how to build your code and run the tests. 
+This project uses the CS Playwright Test Framework (@computershare.cct/cs-playwright-test-framework) for automated testing.
 
-# Contribute
-TODO: Explain how other users and developers can contribute to make your code better. 
+### 🚀 Getting Started
 
-If you want to learn more about creating good readme files then refer the following [guidelines](https://docs.microsoft.com/en-us/azure/devops/repos/git/create-a-readme?view=azure-devops). You can also seek inspiration from the below readme files:
-- [ASP.NET Core](https://github.com/aspnet/Home)
-- [Visual Studio Code](https://github.com/Microsoft/vscode)
-- [Chakra Core](https://github.com/Microsoft/ChakraCore)
+#### 1. Install Dependencies
+
+```bash
+npm install
+```
+
+#### 2. Configure Environments
+
+Update the environment files in `config/tcpw/environments/`:
+
+- `DEV.env` - DEV environment settings
+- `SIT.env` - SIT environment settings
+- `UAT.env` - UAT environment settings
+
+Edit the `BASE_URL` and other settings for each environment.
+
+#### 3. Run Tests
+
+```bash
+- `npm run test:tcpw:dev` - Run tests in DEV
+- `npm run test:tcpw:sit` - Run tests in SIT
+- `npm run test:tcpw:uat` - Run tests in UAT
+
+# Run specific feature
+npm run test:tcpw:feature
+```
+
+### 📁 Project Structure
+
+```
+tcon-pw-automation/
+├── config/                           # Configuration files
+│   ├── global.env                   # Global settings
+│   └── tcpw/
+│       └── environments/            # Environment-specific configs
+│           ├── DEV.env
+│           ├── SIT.env
+│           ├── UAT.env
+├── test/
+│   └── tcpw/
+│       ├── features/                # Cucumber feature files (.feature)
+│       ├── steps/                   # Step definitions (.steps.ts)
+│       ├── pages/                   # Page objects
+│       └── data/                    # Test data files
+├── reports/                         # Test execution reports
+├── tools/                          # Utility tools
+├── package.json
+├── tsconfig.json
+├── cucumber.js
+└── README.md
+```
+
+### 🎯 Writing Tests
+
+#### Feature Files
+Create feature files in `test/tcpw/features/` using Gherkin syntax.
+
+#### Step Definitions
+Implement steps in `test/tcpw/steps/` using TypeScript.
+
+#### Page Objects
+Create page objects in `test/tcpw/pages/` following the Page Object Model pattern.
+
+### ⚙️ Configuration
+
+#### Global Settings
+Edit `config/global.env` for framework-wide settings:
+- Browser type (chromium, firefox, webkit)
+- Timeouts
+- Reporting options
+- Logging levels
+
+#### Environment Settings
+Edit `config/tcpw/environments/*.env` for environment-specific settings:
+- Base URLs
+- API endpoints
+- Environment-specific credentials (encrypted)
+
+### 🛠️ Available Scripts
+
+- `npm run test:tcpw:dev` - Run tests in DEV
+- `npm run test:tcpw:sit` - Run tests in SIT
+- `npm run test:tcpw:uat` - Run tests in UAT
+
+### 📊 Reports
+
+Test reports are generated in the `reports/` directory after each test run.
+
+### 🔧 Tools
+
+Open `tools/index.html` in a browser to access:
+- Encryption Tool - Encrypt sensitive data for configs
+- Base64 Tool - Encode/decode Base64 strings
+
+### 📚 Documentation
+
+- Framework Documentation: See @computershare.cct/cs-playwright-test-framework
+- Cucumber Documentation: https://cucumber.io/docs/cucumber/
+- Playwright Documentation: https://playwright.dev/
+
+### 🐛 Troubleshooting
+
+**Tests not running:**
+- Verify npm dependencies are installed
+- Check environment configuration files
+- Ensure BASE_URL is correct
+
+**Authentication issues:**
+- Check .npmrc configuration
+- Verify Azure DevOps feed access
+
+### 📝 Best Practices
+
+1. **Use Page Objects** - Keep selectors in page objects, not in step definitions
+2. **Tag Scenarios** - Use @smoke, @regression tags for selective test execution
+3. **Environment Variables** - Never commit sensitive data, use encrypted values
+4. **Descriptive Names** - Use clear, descriptive names for features and scenarios
+5. **Small Steps** - Keep step definitions focused and reusable
+
+---
+
+**Happy Testing! 🎭**
