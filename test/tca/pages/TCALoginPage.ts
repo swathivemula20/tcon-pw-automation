@@ -86,7 +86,8 @@ export class TCALoginPage extends CSBasePage {
      */
     public async enterPassword(password: string) {
         CSReporter.info('Entering password');
-        await this.passwordInput.fill(password);
+        const processedPassword = Buffer.from(password, 'base64').toString('utf-8');
+        await this.passwordInput.fill(processedPassword);
         CSReporter.pass('Password entered');
     }
 
