@@ -1,0 +1,92 @@
+import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwright-test-framework/core';
+import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
+import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
+import { TCWLoginPage } from './TCWLoginPage';
+
+@CSPage('tcw-landing')
+export class TCWLandingPage extends CSBasePage {
+
+    @CSGetElement({
+        css: 'a[href*="/help"]',
+        description: 'Trust Connect Help button',
+        waitForVisible: true,
+        selfHeal: true
+    })
+    private readonly helpButton!: CSWebElement;
+
+    @CSGetElement({
+        css: 'form[name="login-form"] .login-btn',
+        description: 'Trust Connect Login Button',
+        waitForVisible: true,
+        selfHeal: true,
+        alternativeLocators: [
+            'css:form[name="login-form"] button.primary:nth-of-type(1)'
+        ]
+    })
+    private readonly loginButton!: CSWebElement;
+
+    @CSGetElement({
+        css: 'img[src="/assets/images/computershare_white.svg"]',
+        description: 'Computershare Logo',
+        waitForVisible: true,
+        selfHeal: true
+    })
+    private readonly computershareLogo!: CSWebElement;
+
+    @CSGetElement({
+        css: '.standard-main-class h1',
+        description: 'TrustConnect title',
+        waitForVisible: true
+    })
+    private readonly trustConnectTitle!: CSWebElement;
+
+    @CSGetElement({
+        css: '.standard-main-class p',
+        description: 'Welcome message',
+        waitForVisible: true
+    })
+    private readonly welcomeMessage!: CSWebElement;
+
+    @CSGetElement({
+        css: 'footer div > span',
+        description: 'Learn more at a website message',
+        waitForVisible: true
+    })
+    private readonly learnMoreMessage!: CSWebElement;
+
+    @CSGetElement({
+        css: 'a[href*="https://www.computershare.com/trustconnect"]',
+        description: 'Trust Connect link',
+        waitForVisible: true,
+        selfHeal: true
+    })
+    private readonly trustConnectLink!: CSWebElement;
+
+    protected initializeElements(): void {
+        CSReporter.debug('Trust Connect Landing Page elements initialized');
+    }
+
+    /**
+     * Navigates to the TCW landing page
+     */
+    public async navigate(){
+        const baseUrl = this.config.get('BASE_TCW_URL');
+        CSReporter.info(`Navigating to TCW landing page: ${baseUrl}`);
+
+        await this.page.goto(baseUrl, {
+            timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000),
+            waitUntil: 'domcontentloaded'
+        });
+
+        await this.waitForPageLoad();
+        await this.computershareLogo.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+    }
+
+    public async clickLoginButton() {
+        await this.loginButton.waitFor({ state: 'visible', timeout: this.config.getNumber('ACTION_TIMEOUT', 10000) });
+        await this.loginButton.click();
+        CSReporter.info(`Login button clicked`);
+        await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
+        return new TCWLoginPage(); 
+    }
+}
