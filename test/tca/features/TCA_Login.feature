@@ -1,0 +1,13 @@
+Feature: TCA Login Feature
+  
+  As a QA engineer
+  I want to verify the login functionality works correctly
+  So that users can access the application securely
+
+  @smoke @loginTCA
+  Scenario Outline: Verify that a user can login successfully to TCA
+    Given I navigate to the TCA
+    Then I login with user "<Username>" and password "<Password>" 
+   
+
+  Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "TrustConnect"}
