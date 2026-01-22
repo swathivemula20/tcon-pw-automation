@@ -6,23 +6,22 @@ import { TCAHomePage } from "../pages/TCAHomePage";
 @StepDefinitions
 export class LoginSteps{
    
-    @Page("tcw-login")
+    @Page("tca-login")
     private loginPage!: TCALoginPage;
 
-    @Page("tcw-home")
+    @Page("tca-home")
     private homePage!: TCAHomePage;
 
     @CSBDDStepDef("I navigate to the TCA")
-    async navigateToTCW() {
-        CSReporter.info('Navigating to TCW application');
+    async navigateToTCA() {
+        CSReporter.info('Navigating to TCA application');
         await this.loginPage.navigate();
-        CSReporter.pass('Navigated to TCW application');
+        CSReporter.pass('Navigated to TCA application');
     }
 
   
-
-     @CSBDDStepDef("I login with user {string} and password {string}")
-    async loginWithCredentials(username: string, password: string) {
+     @CSBDDStepDef("I login to TCA with user {string} and password {string}")
+    async loginWithUserDetails(username: string, password: string) {
         CSReporter.info(`Logging in with username: ${username}`);
         await this.loginPage.enterUsername(username);
         await this.loginPage.enterPassword(password);
