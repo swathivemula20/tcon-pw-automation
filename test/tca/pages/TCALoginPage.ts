@@ -51,7 +51,7 @@ export class TCALoginPage extends CSBasePage {
     
 
     /**
-     * Navigates to the TCW landing page
+     * Navigates to the TCA landing page
      */
     public async navigate(){
         const baseUrl = this.config.get('BASE_TCA_URL');
@@ -76,6 +76,7 @@ export class TCALoginPage extends CSBasePage {
      */
     public async enterUsername(username: string) {
         CSReporter.info('Entering username');
+        await this.usernameInput.waitForVisible();
         await this.usernameInput.fill(username);
         CSReporter.pass('Username entered');
     }

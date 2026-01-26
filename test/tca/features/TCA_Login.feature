@@ -10,4 +10,4 @@ Feature: TCA Login Feature
     Then I login to TCA with user "<Username>" and password "<Password>" 
    
 
-  Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "TrustConnect"}
+  Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "TrustConnect", "filter": "Role=Superuser"}
