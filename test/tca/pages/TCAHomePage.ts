@@ -4,26 +4,97 @@ import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/repo
 
 @CSPage('tcw-home')
 export class TCAHomePage extends CSBasePage {
+    @CSGetElement({ 
+        xpath: '//div[@class="trust-connect"]',
+        description: 'home Page Header',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+        alternativeLocators: [
+            'css:.form-control[autocomplete="homePageHeader"]',
+        ]
+    })
+        private readonly homePageHeader!: CSWebElement;
 
     @CSGetElement({ 
-        css: '.tcon-www-header .logo-div .logo-img',
-        description: 'Computershare Landing Logo',
-        waitForVisible: true
+        xpath: '//div[@class="trust-connect"]',
+        description: 'home Page Footer',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+        alternativeLocators: [
+            'css:.form-control[autocomplete="homePageFooter"]',
+        ]
     })
-    public readonly cpuLogo!: CSWebElement;
-    
+    private readonly homePageFooter!: CSWebElement;
+
     @CSGetElement({ 
-        css: '.user-text span',
-        description: 'Account Holder Full Name',
-        waitForVisible: true
+        xpath: '//div[@id="ctsjvNavigatorBody"]',
+        description: 'home Page SideBar',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+        alternativeLocators: [
+            'css:.form-control[autocomplete="homePageSideBar"]',
+        ]
     })
-    public readonly fullNameText!: CSWebElement;
+    private readonly homePageSideBar!: CSWebElement;
+
+    @CSGetElement({ 
+        xpath: '//span[text()="CCT_TEST CPUTEST14"]', // TODO update selector to be universal
+        description: 'home Page UserName Display',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+        alternativeLocators: [
+            'css:.form-control[autocomplete="homePageUserNameDisplay"]',
+        ]
+    })
+    private readonly homePageUserNameDisplay!: CSWebElement;    
+
+    @CSGetElement({ 
+        xpath: '//span[text()="ROLE:TCONAPPADMIN:BUSINESS_SUPER_USER"]', // TODO update selector to be universal
+        description: 'home Page Role Display',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+        alternativeLocators: [
+            'css:.form-control[autocomplete="homePageRoleDisplay"]',
+        ]
+    })
+    private readonly homePageRoleDisplay!: CSWebElement; 
+
+    @CSGetElement({ 
+        xpath: '//*[text()="Email"]', // TODO update selector to be universal
+        description: 'home Page Email Display',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+        alternativeLocators: [
+            'css:.form-control[autocomplete="homePageEmailDisplay"]',
+        ]
+    })
+    private readonly homePageEmailDisplay!: CSWebElement; 
+
+    @CSGetElement({ 
+        xpath: '//span[text()="Security Role Description"]', // TODO update selector to be universal
+        description: 'home Page Role Description Display',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+        alternativeLocators: [
+            'css:.form-control[autocomplete="homePageRoleDescriptionDisplay"]',
+        ]
+    })
+    private readonly homePageRoleDescriptionDisplay!: CSWebElement; 
+
 
     protected initializeElements(): void {
-        CSReporter.debug('Trust Connect Home Page elements initialized');
+        CSReporter.debug('Trust Connect Admin Home Page elements initialized');
+
+    }
+    public async waitForPageReady(){
+        return this.homePageHeader.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
     }
 
-    public async waitForPageReady(){
-        return this.cpuLogo.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
-    }
 }
