@@ -210,15 +210,33 @@ export class TCWHomePage extends CSBasePage {
      * @returns A list of strings containing all relationship team members info
      */
     public async getAllRelationshipTeamMembersInfo() {
-        // TODO create logic to collect all relationship team members info
-        // TODO return it as a list of strings
+        const teamMembersInfo: string[][] = [];
+        // create logic to collect all relationship team members info
+        const teamMembers = await this.page.locator(this.relationshipMemberRoot).all();
+        for (const member of teamMembers) {
+            const name = await member.locator(this.relationshipMemberName).innerText();
+            const phone = await member.locator(this.relationshipMemberPhone).innerText();
+            const email = await member.locator(this.relationshipMemberEmail).innerText();
+            teamMembersInfo.push([name, phone, email]);
+        }
+        // return it as a list of strings
+        return teamMembersInfo;
     }
 
     /**
      * @returns A list of strings containing all application card text
      */
     public async getAllApplicationCardText() {
+        const cardsInfo: string[] = [];
         // TODO create logic to collect all application card text
-        // TODO return it as a list of string[]    
+        const applicationCards = await this.page.$$(this.applicationCardRoot);
+        for (const card of applicationCards) {
+            const name = await card.$(this.relationshipMemberName).innerText();
+            const phone = await card.$(this.relationshipMemberPhone).innerText();
+            const email = await card.$(this.relationshipMemberEmail).innerText();
+            cardsInfo.push(`Name: ${name}, Phone: ${phone}, Email: ${email}`);
+        }
+        // return it as a list of string[]    
+        return cardsInfo;
     }
 }
