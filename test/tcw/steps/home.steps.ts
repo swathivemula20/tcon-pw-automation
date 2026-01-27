@@ -54,31 +54,46 @@ export class HomeSteps{
 
         const appCardsInfo = await this.homePage.getAllApplicationCardText();
         for (const application of applications) {
-            switch(application) {
-                case "Account Activity":
+            switch(application.toLowerCase()) {
+                case "account activity":
                     expect.soft(appCardsInfo).toContain("Account Information");
                     expect.soft(appCardsInfo).toContain("Account Activity");
                     expect.soft(appCardsInfo).toContain("View, filter, search, and export transactions and balances.");
                     break;
-                case "Account Statements":
+                case "account statements":
                     expect.soft(appCardsInfo).toContain("Account Information");
                     expect.soft(appCardsInfo).toContain("Account Statements");
                     expect.soft(appCardsInfo).toContain("View and download monthly, quarterly, or annual statements.");
                     break;
-                case "CLO-ABL":
+                case "clo-abl":
                     expect.soft(appCardsInfo).toContain("Portfolio Information");
                     expect.soft(appCardsInfo).toContain("CLO-ABL Direct");
                     expect.soft(appCardsInfo).toContain("Full suite of customizable data views and exports along with communications and self-service tools.");
                     break;
-                case "Trade Settlement":
+                case "trade settlement":
                     expect.soft(appCardsInfo).toContain("Account Information");
                     expect.soft(appCardsInfo).toContain("Trade Settlement");
                     expect.soft(appCardsInfo).toContain("Initiate and approve trades.");
                     break;
-                case "Cash Movement":
+                case "cash movement":
                     expect.soft(appCardsInfo).toContain("Account Information");
                     expect.soft(appCardsInfo).toContain("Cash Movement");
                     expect.soft(appCardsInfo).toContain("Initiate and approve cash movement.");
+                    break;
+                case "asset backed embtrust":
+                    expect.soft(appCardsInfo).toContain("Collateral File Information");
+                    expect.soft(appCardsInfo).toContain("Asset Backed Document Custody emBTRUST");
+                    expect.soft(appCardsInfo).toContain("View, filter, search, and export collateral file information.");
+                    break;
+                case "mortgage embtrust":
+                    expect.soft(appCardsInfo).toContain("Collateral File Information");
+                    expect.soft(appCardsInfo).toContain("Mortgage Document Custody emBTRUST");
+                    expect.soft(appCardsInfo).toContain("View, filter, search, and export collateral file information.");
+                    break;
+                case "ctslink":
+                    expect.soft(appCardsInfo).toContain("CTSLink");
+                    expect.soft(appCardsInfo).toContain("CTSLink");
+                    expect.soft(appCardsInfo).toContain("Secure reporting and data delivery for collateral and bond information.");
                     break;
                 default:
                     CSReporter.fail(`Application card validation for ${application} is not implemented.`);
