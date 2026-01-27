@@ -28,4 +28,5 @@ export class LoginSteps{
         this.homePage = await this.loginPage.clickLoginButton();
         CSReporter.pass('Login successful');
     }
+
 }

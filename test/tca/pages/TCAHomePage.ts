@@ -17,7 +17,7 @@ export class TCAHomePage extends CSBasePage {
         private readonly homePageHeader!: CSWebElement;
 
     @CSGetElement({ 
-        xpath: '//div[@class="trust-connect"]',
+        xpath: '//div[@class="col-9 pl-2_5"]',
         description: 'home Page Footer',
         waitForVisible: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
