@@ -45,7 +45,7 @@ export class TCWHomePage extends CSBasePage {
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
         selfHeal: true
     })
-    public readonly tesourcesLabelText!: CSWebElement;
+    public readonly resourcesLabelText!: CSWebElement;
     
     @CSGetElement({ 
         css: '.home-content-right > .home-content-right-h2',
@@ -172,13 +172,31 @@ export class TCWHomePage extends CSBasePage {
     public readonly applicationCardIcon!: CSWebElement;
     
     @CSGetElement({ 
-        css: '.account-info-grid',
-        description: 'Application Card Text',
+        css: '.account-info-grid-text1',
+        description: 'Application Card Category',
         waitForVisible: true,
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
         selfHeal: true
     })
-    public readonly applicationCardText!: CSWebElement;
+    public readonly applicationCardCategoryText!: CSWebElement;
+    
+    @CSGetElement({ 
+        css: '.account-info-grid-text2',
+        description: 'Application Card Title',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly applicationCardTitleText!: CSWebElement;
+    
+    @CSGetElement({ 
+        css: '.account-info-grid-text3',
+        description: 'Application Card Description Text',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly applicationCardDescriptionText!: CSWebElement;
     
     @CSGetElement({ 
         css: '.account-open-btn',
@@ -191,6 +209,33 @@ export class TCWHomePage extends CSBasePage {
         ]
     })
     public readonly applicationCardOpenButton!: CSWebElement;
+    
+    @CSGetElement({ 
+        css: '.tcon-www-footer .w-30',
+        description: 'Copyright Text',
+        waitForClickable: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly copyrightLabel!: CSWebElement;
+    
+    @CSGetElement({ 
+        css: '.tcon-www-footer .privacy-statement',
+        description: 'Privacy Statement Link',
+        waitForClickable: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly privacyStatementLink!: CSWebElement;
+    
+    @CSGetElement({ 
+        css: '.tcon-www-footer .terms-conditions',
+        description: 'Terms and Conditions Link',
+        waitForClickable: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly termsConditionsLink!: CSWebElement;
 
 
 
@@ -217,7 +262,7 @@ export class TCWHomePage extends CSBasePage {
             const name = await member.locator(this.relationshipMemberName).innerText();
             const phone = await member.locator(this.relationshipMemberPhone).innerText();
             const email = await member.locator(this.relationshipMemberEmail).innerText();
-            teamMembersInfo.push([name, phone, email]);
+            teamMembersInfo.push(name, phone, email);
         }
         // return it as a list of strings
         return teamMembersInfo;
@@ -228,13 +273,13 @@ export class TCWHomePage extends CSBasePage {
      */
     public async getAllApplicationCardText() {
         const cardsInfo: string[] = [];
-        // TODO create logic to collect all application card text
+        // create logic to collect all application card text
         const applicationCards = await this.page.$$(this.applicationCardRoot);
         for (const card of applicationCards) {
-            const name = await card.$(this.relationshipMemberName).innerText();
-            const phone = await card.$(this.relationshipMemberPhone).innerText();
-            const email = await card.$(this.relationshipMemberEmail).innerText();
-            cardsInfo.push(`Name: ${name}, Phone: ${phone}, Email: ${email}`);
+            const category = await card.locator(this.applicationCardCategoryText).innerText();
+            const title = await card.locator(this.applicationCardTitleText).innerText();
+            const description = await card.locator(this.applicationCardDescriptionText).innerText();
+            cardsInfo.push(category, title, description);
         }
         // return it as a list of string[]    
         return cardsInfo;
