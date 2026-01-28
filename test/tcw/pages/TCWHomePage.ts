@@ -45,7 +45,7 @@ export class TCWHomePage extends CSBasePage {
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
         selfHeal: true
     })
-    public readonly resourcesLabelText!: CSWebElement;
+    public resourcesLabelText!: CSWebElement;
     
     @CSGetElement({ 
         css: '.home-content-right > .home-content-right-h2',
@@ -257,12 +257,12 @@ export class TCWHomePage extends CSBasePage {
     public async getAllRelationshipTeamMembersInfo() {
         const teamMembersInfo: string[][] = [];
         // create logic to collect all relationship team members info
-        const teamMembers = await this.page.locator(this.relationshipMemberRoot).all();
+        const teamMembers = await this.page.locator((await this.relationshipMemberRoot.getLocatorInfo()).selectorValue).all();
         for (const member of teamMembers) {
             const name = await member.locator(this.relationshipMemberName).innerText();
             const phone = await member.locator(this.relationshipMemberPhone).innerText();
             const email = await member.locator(this.relationshipMemberEmail).innerText();
-            teamMembersInfo.push(name, phone, email);
+            teamMembersInfo.push([name, phone, email]);
         }
         // return it as a list of strings
         return teamMembersInfo;

@@ -9,8 +9,8 @@ Feature: TCW Homepage Validation Feature
     Given I navigate to the TCW
     When I click on the Login button
     Then I login with user "<Username>" and password "<Password>"
-    And I validate the Home Page is displayed for user {string}
-    And I validate the Home Page contains the correct relationship managers {string[]}
-    And I validate the Home Page contains the correct app access cards {string[]}
+    And I validate the Home Page is displayed for user "<Full Name>"
+    And I validate the Home Page contains the correct relationship managers "<Relationship Manager Data>"
+    And I validate the Home Page contains the correct app access cards "<Application Access>"
 
 Examples: {"type": "excel", "source": "test/tcw/data/TCWTestData.xlsx", "sheet": "Credentials Testing", "filter":"Username=qaauq5733"}

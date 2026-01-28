@@ -5,6 +5,10 @@
 module.exports = {
   default: {
     requireModule: ['ts-node/register'],
+    require: [
+      'test/**/**/*.steps.ts',
+      'test/**/**/*.ts'
+    ],
     publish: false
   }
 };

@@ -6,10 +6,11 @@
   "scripts": {
     "test:tcw:dev": "cross-env PROJECT=tcpw ENVIRONMENT=dev npx cs-playwright-test --feature=test/tcw/features",
     "test:tcw:sit": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tcw/features",
-    "debug:tcw:sit": "cross-env PROJECT=tcpw ENVIRONMENT=sit PWDEBUG=1 npx cs-playwright-test --feature=test/tcw/features --debug",
+    "debug:tcw:sit": "cross-env PROJECT=tcpw ENVIRONMENT=sit PWDEBUG=1 npx cs-playwright-test --feature=test/tcw/features --inspect",
     "test:tcw:uat": "cross-env PROJECT=tcpw ENVIRONMENT=uat npx cs-playwright-test --feature=test/tcw/features",
-    "debug:tcw:uat": "cross-env PROJECT=tcpw ENVIRONMENT=uat PWDEBUG=1 npx cs-playwright-test --feature=test/tcw/features --debug",
-    "test:tcw:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tcw/features/TCW_Login.feature"
+    "debug:tcw:uat": "cross-env PROJECT=tcpw ENVIRONMENT=uat PWDEBUG=1 npx cs-playwright-test --feature=test/tcw/features --inspect",
+    "test:tcw:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tcw/features/TCW_Homepage_Validation.feature",
+    "debug:tcw:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit PWDEBUG=1 npx cs-playwright-test --feature=test/tcw/features/TCW_Homepage_Validation.feature --inspect"
   },
   "keywords": [
     "automation",
@@ -22,7 +23,8 @@
   "license": "ISC",
   "dependencies": {
     "@computershare.cct/cs-playwright-test-framework": "^1.0.1",
-    "@faker-js/faker": "^8.4.1"
+    "@faker-js/faker": "^8.4.1",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",

@@ -9,37 +9,39 @@ export class HomeSteps{
     @Page("tcw-home")
     homePage!: TCWHomePage;
   
-     @CSBDDStepDef("I validate the Home Page is displayed for user {string}")
+    @CSBDDStepDef("I validate the Home Page is displayed for user {string}")
     async validateHomePageIsDisplayed(appAccess: string) {
         CSReporter.info('Validating the Home Page is displayed with correct universal elements');
         expect.soft(this.homePage.cpuLogo.isVisible()).toBeTruthy();
         expect.soft(this.homePage.trustConnectLogo.isVisible()).toBeTruthy();
         expect.soft(this.homePage.techSupportHelpLink.isVisible()).toBeTruthy();
-        expect.soft(this.homePage.logoutButton.innerText).toContain("Logout");
-        expect.soft(this.homePage.resourcesLabelText.innerHTML).toContain("Resources");
-        expect.soft(this.homePage.techSupportLabel.innerText).toContain("Computershare Technical Support");
-        expect.soft(this.homePage.techSupportEmailLabel.innerText).toContain("Email: trustconnectsupport@computershare.com");
-        expect.soft(this.homePage.techSupportPhoneLabel.innerText).toContain("Phone: 1-800-344-5128");
-        expect.soft(this.homePage.inquiriesLeadTextLabel.innerText).toContain("Need help with your portfolio or have a question for the Relationship Team?");
-        expect.soft(this.homePage.clientInquiriesLink.innerText).toContain("Submit or View Inquiries");
-        expect.soft(this.homePage.relationshipTeamLabel.innerText).toContain("My Relationship Team");
+        expect.soft(await this.homePage.logoutButton.innerText()).toContain("Logout");
+        expect.soft(await this.homePage.resourcesLabelText.innerText()).toContain("Resources");
+        expect.soft(await this.homePage.techSupportLabel.innerText()).toContain("Computershare Technical Support");
+        expect.soft(await this.homePage.techSupportEmailLabel.innerText()).toContain("Email: trustconnectsupport@computershare.com");
+        expect.soft(await this.homePage.techSupportPhoneLabel.innerText()).toContain("Phone: 1-800-344-5128");
+        expect.soft(await this.homePage.inquiriesLeadTextLabel.innerText()).toContain("Need help with your portfolio or have a question for the Relationship Team?");
+        expect.soft(await this.homePage.clientInquiriesLink.innerText()).toContain("Submit or View Inquiries");
+        expect.soft(await this.homePage.relationshipTeamLabel.innerText()).toContain("My Relationship Team");
         expect.soft(this.homePage.copyrightLabel.isVisible()).toBeTruthy();
-        expect.soft(this.homePage.termsConditionsLink.innerText).toContain("Terms and Conditions");
-        expect.soft(this.homePage.privacyStatementLink.innerHTML).toContain("Privacy Statement");
-        CSReporter.pass('Home Page is displayed with correct universal elements');
+        expect.soft(await this.homePage.termsConditionsLink.innerText()).toContain("Terms and Conditions");
+        expect.soft(await this.homePage.privacyStatementLink.innerText()).toContain("Privacy Statement");
+        CSReporter.pass('Home Page is displayed with correct universal elements'); 
         
-        expect.soft(this.homePage.fullNameText.innerText).toContain(appAccess[0]);
+        expect.soft(await this.homePage.fullNameText.innerText()).toContain(appAccess[0]);
+
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Home Page is displayed with correct user specific elements');
-        expect(CSReporter.getCurrentTest()?.status).toBe('pass');
         
     }
 
-    @CSBDDStepDef("I validate the Home Page contains the correct relationship managers {string[]}")
-    async validateRelationshipManagers(managers: string[]) {
+    @CSBDDStepDef("I validate the Home Page contains the correct relationship managers {string}")
+    async validateRelationshipManagers(managers: string) {
+        const managerList = managers.split(',');
         CSReporter.info('Validating the Home Page is displayed with correct relationship managers');
         const managersInfo = await this.homePage.getAllRelationshipTeamMembersInfo();
         for (const managerDetail of managersInfo) {
-            for(const manager of managers){
+            for(const manager of managerList){
                expect.soft(managerDetail).toContain(manager);
             }
         }
@@ -48,12 +50,13 @@ export class HomeSteps{
 
     }
 
-    @CSBDDStepDef("I validate the Home Page contains the correct app access cards {string[]}")
-    async validateApplicationCards(applications: string[]) {
+    @CSBDDStepDef("I validate the Home Page contains the correct app access cards {string}")
+    async validateApplicationCards(applications: string) {
+        const appList = applications.split(',');
         CSReporter.info('Validating the Home Page is displayed with correct app access cards');
 
         const appCardsInfo = await this.homePage.getAllApplicationCardText();
-        for (const application of applications) {
+        for (const application of appList) {
             switch(application.toLowerCase()) {
                 case "account activity":
                     expect.soft(appCardsInfo).toContain("Account Information");
