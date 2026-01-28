@@ -41,10 +41,9 @@ export class TCAHomePage extends CSBasePage {
     private readonly homePageSideBar!: CSWebElement;
 
     @CSGetElement({ 
-        xpath: '//span[text()="CCT_TEST CPUTEST14"]', // TODO update selector to be universal
-        description: 'home Page UserName Display',
+        xpath: '//span[text()="Name"]/following-sibling::span',
         waitForVisible: true,
-        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
         selfHeal: true,
         alternativeLocators: [
             'css:.form-control[autocomplete="homePageUserNameDisplay"]',
@@ -53,10 +52,10 @@ export class TCAHomePage extends CSBasePage {
     private readonly homePageUserNameDisplay!: CSWebElement;    
 
     @CSGetElement({ 
-        xpath: '//span[text()="ROLE:TCONAPPADMIN:BUSINESS_SUPER_USER"]', // TODO update selector to be universal
+        xpath: '//span[text()="Security Role"]/following-sibling::span', 
         description: 'home Page Role Display',
         waitForVisible: true,
-        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
         selfHeal: true,
         alternativeLocators: [
             'css:.form-control[autocomplete="homePageRoleDisplay"]',
@@ -65,10 +64,10 @@ export class TCAHomePage extends CSBasePage {
     private readonly homePageRoleDisplay!: CSWebElement; 
 
     @CSGetElement({ 
-        xpath: '//*[text()="Email"]', // TODO update selector to be universal
+        xpath: '//*[text()="Email"]',
         description: 'home Page Email Display',
         waitForVisible: true,
-        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
         selfHeal: true,
         alternativeLocators: [
             'css:.form-control[autocomplete="homePageEmailDisplay"]',
@@ -77,10 +76,10 @@ export class TCAHomePage extends CSBasePage {
     private readonly homePageEmailDisplay!: CSWebElement; 
 
     @CSGetElement({ 
-        xpath: '//span[text()="Security Role Description"]', // TODO update selector to be universal
+        xpath: '//span[text()="Security Role Description"]',
         description: 'home Page Role Description Display',
         waitForVisible: true,
-        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
         selfHeal: true,
         alternativeLocators: [
             'css:.form-control[autocomplete="homePageRoleDescriptionDisplay"]',

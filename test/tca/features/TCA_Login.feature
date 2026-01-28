@@ -4,7 +4,7 @@ Feature: TCA Login Feature
   I want to verify the login functionality works correctly
   So that users can access the application securely
 
-  @smoke @loginTCA
+  @smoke @login @TCA
   Scenario Outline: Verify that a user can login successfully to TCA
     Given I navigate to the TCA
     Then I login to TCA with user "<Username>" and password "<Password>" 
