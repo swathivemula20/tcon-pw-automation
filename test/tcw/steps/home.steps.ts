@@ -22,6 +22,7 @@ export class HomeSteps{
         expect.soft((await this.homePage.techSupportEmailLabel.innerText())).toContain("trustconnectsupport@computershare.com");
         expect.soft((await this.homePage.techSupportPhoneLabel.innerText())).toContain("Phone:");
         expect.soft((await this.homePage.techSupportPhoneLabel.innerText())).toContain("1-800-344-5128");
+        expect.soft(await this.homePage.techSupportHelpLink.innerText()).toContain("Help");
         expect.soft(await this.homePage.relationshipTeamLabel.innerText()).toContain("My Relationship Team");
         expect.soft(this.homePage.copyrightLabel.isVisible()).toBeTruthy();
         expect.soft(await this.homePage.termsConditionsLink.innerText()).toContain("Terms and Conditions");
