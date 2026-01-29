@@ -175,13 +175,13 @@ export class TCWHomePage extends CSBasePage {
      * @returns A list of strings containing all relationship team members info
      */
     public async getAllRelationshipTeamMembersInfo() {
-        const teamMembersInfo: string[][] = [];
+        const teamMembersInfo: string[] = [];
         // create logic to collect all relationship team members info
         for (const member of await this.page.locator(this.relationshipMemberRoot).all()) {
             const name = await member.locator(this.relationshipMemberName).innerText();
             const phone = await member.locator(this.relationshipMemberPhone).innerText();
             const email = await member.locator(this.relationshipMemberEmail).innerText();
-            teamMembersInfo.push([name, phone, email]);
+            teamMembersInfo.push(name, phone, email);
         }
         // return it as a list of strings
         return teamMembersInfo;

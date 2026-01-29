@@ -39,12 +39,11 @@ export class HomeSteps{
 
     @CSBDDStepDef("I validate the Home Page contains the correct relationship managers {string}")
     async validateRelationshipManagers(managers: string) {
+        const managerList = managers.split(',');
         CSReporter.info('Validating the Home Page is displayed with correct relationship managers');
         const managersInfo = await this.homePage.getAllRelationshipTeamMembersInfo();
-        for (const managerDetail of managersInfo) {
-            for(const info of managerDetail){
-                expect.soft(managers).toContain(info);
-            }
+        for (const managerInfo of managerList) {
+            expect.soft(managersInfo.toString()).toContain(managerInfo.trim());
         }
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Home Page contains the correct relationship managers');
