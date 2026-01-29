@@ -9,7 +9,7 @@ Feature: TCW Homepage Validation Feature
     Given I navigate to the TCW
     When I click on the Login button
     Then I login with user "<Username>" and password "<Password>"
-    And I validate the Home Page is displayed for user "<Full Name>"
+    And I validate the Home Page is displayed for user "<Full Name>" with "<Application Access>"
     And I validate the Home Page contains the correct app access cards "<Application Access>"
     And I validate the Home Page contains the correct relationship managers "<Relationship Manager Data>"
 
