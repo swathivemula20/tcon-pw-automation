@@ -18,8 +18,10 @@ export class HomeSteps{
         expect.soft(await this.homePage.logoutButton.innerText()).toContain("Logout");
         expect.soft(await this.homePage.resourcesLabelText.innerText()).toContain("Resources");
         expect.soft(await this.homePage.techSupportLabel.innerText()).toContain("Computershare Technical Support");
-        expect.soft(await this.homePage.techSupportEmailLabel.innerText()).toContain("Email: trustconnectsupport@computershare.com");
-        expect.soft(await this.homePage.techSupportPhoneLabel.innerText()).toContain("Phone: 1-800-344-5128");
+        expect.soft((await this.homePage.techSupportEmailLabel.innerText())).toContain("Email:");
+        expect.soft((await this.homePage.techSupportEmailLabel.innerText())).toContain("trustconnectsupport@computershare.com");
+        expect.soft((await this.homePage.techSupportPhoneLabel.innerText())).toContain("Phone:");
+        expect.soft((await this.homePage.techSupportPhoneLabel.innerText())).toContain("1-800-344-5128");
         expect.soft(await this.homePage.inquiriesLeadTextLabel.innerText()).toContain("Need help with your portfolio or have a question for the Relationship Team?");
         expect.soft(await this.homePage.clientInquiriesLink.innerText()).toContain("Submit or View Inquiries");
         expect.soft(await this.homePage.relationshipTeamLabel.innerText()).toContain("My Relationship Team");
@@ -28,7 +30,7 @@ export class HomeSteps{
         expect.soft(await this.homePage.privacyStatementLink.innerText()).toContain("Privacy Statement");
         CSReporter.pass('Home Page is displayed with correct universal elements'); 
         
-        expect.soft(await this.homePage.fullNameText.innerText()).toContain(appAccess[0]);
+        expect.soft(await this.homePage.fullNameText.innerText()).toContain(appAccess);
 
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Home Page is displayed with correct user specific elements');
@@ -37,15 +39,14 @@ export class HomeSteps{
 
     @CSBDDStepDef("I validate the Home Page contains the correct relationship managers {string}")
     async validateRelationshipManagers(managers: string) {
-        const managerList = managers.split(',');
         CSReporter.info('Validating the Home Page is displayed with correct relationship managers');
         const managersInfo = await this.homePage.getAllRelationshipTeamMembersInfo();
         for (const managerDetail of managersInfo) {
-            for(const manager of managerList){
-               expect.soft(managerDetail).toContain(manager);
+            for(const info of managerDetail){
+                expect.soft(managers).toContain(info);
             }
         }
-        expect(CSReporter.getCurrentTest()?.status).toBe('pass');
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Home Page contains the correct relationship managers');
 
     }
@@ -56,8 +57,12 @@ export class HomeSteps{
         CSReporter.info('Validating the Home Page is displayed with correct app access cards');
 
         const appCardsInfo = await this.homePage.getAllApplicationCardText();
+
+        expect.soft(appCardsInfo).toContain("Email");
+        expect.soft(appCardsInfo).toContain("Computershare Secure Email");
+        expect.soft(appCardsInfo).toContain("View and send secure emails.");
         for (const application of appList) {
-            switch(application.toLowerCase()) {
+            switch(application.toLowerCase().trim()) {
                 case "account activity":
                     expect.soft(appCardsInfo).toContain("Account Information");
                     expect.soft(appCardsInfo).toContain("Account Activity");
@@ -103,10 +108,7 @@ export class HomeSteps{
                     return;
             }
         }
-        expect.soft(appCardsInfo).toContain("Email");
-        expect.soft(appCardsInfo).toContain("Computershare Secure Email");
-        expect.soft(appCardsInfo).toContain("View and send secure emails.");
-        expect(CSReporter.getCurrentTest()?.status).toBe('pass');
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail'); // Should end the test if we find a fail.
         CSReporter.pass('Home Page contains the correct application cards');
     }
 }

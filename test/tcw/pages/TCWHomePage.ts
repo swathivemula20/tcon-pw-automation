@@ -118,99 +118,6 @@ export class TCWHomePage extends CSBasePage {
     public readonly relationshipTeamLabel!: CSWebElement;
     
     @CSGetElement({ 
-        css: '.rel-team-details .rel-team-name',
-        description: 'Relationship Team Member Name',
-        waitForVisible: true,
-        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
-        selfHeal: true
-    })
-    public readonly relationshipMemberRoot!: CSWebElement;
-    
-    @CSGetElement({ 
-        css: '.rel-team-details .rel-team-name',
-        description: 'Relationship Team Member Name',
-        waitForVisible: true,
-        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
-        selfHeal: true
-    })
-    public readonly relationshipMemberName!: CSWebElement;
-    
-    @CSGetElement({ 
-        css: '.rel-team-details .email-phone:nth-of-type(2)',
-        description: 'Relationship Team Member Phone Number',
-        waitForVisible: true,
-        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
-        selfHeal: true
-    })
-    public readonly relationshipMemberPhone!: CSWebElement;
-    
-    @CSGetElement({ 
-        css: '.rel-team-details .email-phone:last-of-type',
-        description: 'Relationship Team Member Email Address Link',
-        waitForClickable: true,
-        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
-        selfHeal: true
-    })
-    public readonly relationshipMemberEmail!: CSWebElement;
-    
-    @CSGetElement({ 
-        css: '.account-info-card',
-        description: 'Application Card Root',
-        waitForVisible: true,
-        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
-        selfHeal: true
-    })
-    public readonly applicationCardRoot!: CSWebElement;
-    
-    @CSGetElement({ 
-        css: '.account-img',
-        description: 'Application Card Icon',
-        waitForVisible: true,
-        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
-        selfHeal: true
-    })
-    public readonly applicationCardIcon!: CSWebElement;
-    
-    @CSGetElement({ 
-        css: '.account-info-grid-text1',
-        description: 'Application Card Category',
-        waitForVisible: true,
-        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
-        selfHeal: true
-    })
-    public readonly applicationCardCategoryText!: CSWebElement;
-    
-    @CSGetElement({ 
-        css: '.account-info-grid-text2',
-        description: 'Application Card Title',
-        waitForVisible: true,
-        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
-        selfHeal: true
-    })
-    public readonly applicationCardTitleText!: CSWebElement;
-    
-    @CSGetElement({ 
-        css: '.account-info-grid-text3',
-        description: 'Application Card Description Text',
-        waitForVisible: true,
-        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
-        selfHeal: true
-    })
-    public readonly applicationCardDescriptionText!: CSWebElement;
-    
-    @CSGetElement({ 
-        css: '.account-open-btn',
-        description: 'Application Card Open Button',
-        waitForClickable: true,
-        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
-        selfHeal: true,
-        alternativeLocators: [
-            'css:.account-open-div a'
-        ]
-    })
-    public readonly applicationCardOpenButton!: CSWebElement;
-    
-    @CSGetElement({ 
         css: '.tcon-www-footer .w-30',
         description: 'Copyright Text',
         waitForClickable: true,
@@ -237,6 +144,19 @@ export class TCWHomePage extends CSBasePage {
     })
     public readonly termsConditionsLink!: CSWebElement;
 
+    // Relationship Team Member Selectors
+    private readonly relationshipMemberRoot: string = ".rel-team-section";
+    private readonly relationshipMemberName: string = ".rel-team-details .rel-team-name";
+    private readonly relationshipMemberPhone: string = ".rel-team-details .email-phone:nth-of-type(2)";
+    private readonly relationshipMemberEmail: string = ".rel-team-details .email-phone:last-of-type";
+    
+    // Application Card Selectors
+    private readonly applicationCardsRoot: string = '.account-info-card';
+    private readonly applicationCardIcon: string = '.account-img';
+    private readonly applicationCardTitleText: string = '.account-info-grid-text2';
+    private readonly applicationCardCategoryText: string = '.account-info-grid-text1';
+    private readonly applicationCardDescriptionText: string = '.account-info-grid-text3';
+    private readonly applicationCardOpenButton: string = '.account-open-btn';
 
 
     protected initializeElements(): void {
@@ -257,8 +177,7 @@ export class TCWHomePage extends CSBasePage {
     public async getAllRelationshipTeamMembersInfo() {
         const teamMembersInfo: string[][] = [];
         // create logic to collect all relationship team members info
-        const teamMembers = await this.page.locator((await this.relationshipMemberRoot.getLocatorInfo()).selectorValue).all();
-        for (const member of teamMembers) {
+        for (const member of await this.page.locator(this.relationshipMemberRoot).all()) {
             const name = await member.locator(this.relationshipMemberName).innerText();
             const phone = await member.locator(this.relationshipMemberPhone).innerText();
             const email = await member.locator(this.relationshipMemberEmail).innerText();
@@ -274,8 +193,7 @@ export class TCWHomePage extends CSBasePage {
     public async getAllApplicationCardText() {
         const cardsInfo: string[] = [];
         // create logic to collect all application card text
-        const applicationCards = await this.page.$$(this.applicationCardRoot);
-        for (const card of applicationCards) {
+        for (const card of await this.page.locator(this.applicationCardsRoot).all()) {
             const category = await card.locator(this.applicationCardCategoryText).innerText();
             const title = await card.locator(this.applicationCardTitleText).innerText();
             const description = await card.locator(this.applicationCardDescriptionText).innerText();
