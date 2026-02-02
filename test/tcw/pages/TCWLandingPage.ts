@@ -17,8 +17,9 @@ export class TCWLandingPage extends CSBasePage {
     @CSGetElement({
         css: 'form[name="login-form"] .login-btn',
         description: 'Trust Connect Login Button',
-        waitForVisible: true,
+        waitForClickable: true,
         selfHeal: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         alternativeLocators: [
             'css:form[name="login-form"] button.primary:nth-of-type(1)'
         ]
@@ -29,36 +30,41 @@ export class TCWLandingPage extends CSBasePage {
         css: 'img[src="/assets/images/computershare_white.svg"]',
         description: 'Computershare Logo',
         waitForVisible: true,
-        selfHeal: true
+        selfHeal: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000
     })
     private readonly computershareLogo!: CSWebElement;
 
     @CSGetElement({
         css: '.standard-main-class h1',
         description: 'TrustConnect title',
-        waitForVisible: true
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000
     })
     private readonly trustConnectTitle!: CSWebElement;
 
     @CSGetElement({
         css: '.standard-main-class p',
         description: 'Welcome message',
-        waitForVisible: true
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000
     })
     private readonly welcomeMessage!: CSWebElement;
 
     @CSGetElement({
         css: 'footer div > span',
         description: 'Learn more at a website message',
-        waitForVisible: true
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000
     })
     private readonly learnMoreMessage!: CSWebElement;
 
     @CSGetElement({
         css: 'a[href*="https://www.computershare.com/trustconnect"]',
         description: 'Trust Connect link',
-        waitForVisible: true,
-        selfHeal: true
+        waitForClickable: true,
+        selfHeal: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000
     })
     private readonly trustConnectLink!: CSWebElement;
 

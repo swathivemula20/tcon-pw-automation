@@ -1,15 +1,18 @@
 {
   "name": "tcon-pw-automation",
-  "version": "1.0.0",
-  "description": "TCPW Playwright Automation Framework",
+  "version": "1.0.2",
+  "description": "Trust Connect Playwright Automation Framework",
   "main": "index.js",
   "scripts": {
-    "test:tcpw:dev": "cross-env PROJECT=tcpw ENVIRONMENT=dev npx cs-playwright-test --feature=test/tcw/features",
-    "test:tcpw:sit": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tca/features",
-    "debug:tcpw:sit": "cross-env PROJECT=tcpw ENVIRONMENT=sit PWDEBUG=1 npx cs-playwright-test --feature=test/tcw/features",
-    "test:tcpw:uat": "cross-env PROJECT=tcpw ENVIRONMENT=uat npx cs-playwright-test --feature=test/tcw/features",
-    "debug:tcpw:uat": "cross-env PROJECT=tcpw ENVIRONMENT=uat PWDEBUG=1 npx cs-playwright-test --feature=test/tcw/features",
-    "test:tcpw:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tca/features/TCA_Login.feature"
+    "test:tcw:dev": "cross-env PROJECT=tcpw ENVIRONMENT=dev npx cs-playwright-test --feature=test/tcw/features",
+    "test:tcw:sit": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tcw/features",
+    "test:tcw:uat": "cross-env PROJECT=tcpw ENVIRONMENT=uat npx cs-playwright-test --feature=test/tcw/features",
+    "test:tcw:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tcw/features/TCW_Homepage_Validation.feature",
+    "debug:tcw:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit PWDEBUG=1 npx cs-playwright-test --feature=test/tcw/features/TCW_Homepage_Validation.feature --inspect"
+    "test:tca:sit": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tca/features",
+    "test:tca:uat": "cross-env PROJECT=tcpw ENVIRONMENT=uat npx cs-playwright-test --feature=test/tca/features",
+    "test:tca:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tca/features/TCA_Login.feature"
+    "debug:tca:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit PWDEBUG=1 npx cs-playwright-test --feature=test/tca/features/TCA_Login.feature --inspect"
   },
   "keywords": [
     "automation",
@@ -21,8 +24,9 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@computershare.cct/cs-playwright-test-framework": "^2.0.0-beta.508345",
-    "@faker-js/faker": "^8.4.1"
+    "@computershare.cct/cs-playwright-test-framework": "^1.0.1",
+    "@faker-js/faker": "^8.4.1",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
