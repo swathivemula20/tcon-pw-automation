@@ -7,13 +7,12 @@
     "test:tcw:dev": "cross-env PROJECT=tcpw ENVIRONMENT=dev npx cs-playwright-test --feature=test/tcw/features",
     "test:tcw:sit": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tcw/features",
     "test:tcw:uat": "cross-env PROJECT=tcpw ENVIRONMENT=uat npx cs-playwright-test --feature=test/tcw/features",
-    "test:tcw:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tcw/features/TCW_Homepage_Validation.feature",
-    "debug:tcw:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit PWDEBUG=1 npx cs-playwright-test --feature=test/tcw/features/TCW_Homepage_Validation.feature --inspect",
+    "test:tcw:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tcw/features/TCW_Client_Inquiries_Display_Validation.feature",
+    "debug:tcw:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit PWDEBUG=1 npx cs-playwright-test --feature=test/tcw/features/TCW_Client_Inquiries_Display_Validation.feature --inspect",
     "test:tca:sit": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tca/features",
     "test:tca:uat": "cross-env PROJECT=tcpw ENVIRONMENT=uat npx cs-playwright-test --feature=test/tca/features",
     "test:tca:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tca/features/TCA_Login.feature",
-    "debug:tca:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit PWDEBUG=1 npx cs-playwright-test --feature=test/tca/features/TCA_Login.feature --inspect",
-    "test:tcwcidv:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tcw/features/TCW_Client_Inquiries_Display_Validation.feature"
+    "debug:tca:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit PWDEBUG=1 npx cs-playwright-test --feature=test/tca/features/TCA_Login.feature --inspect"
   },
   "keywords": [
     "automation",
@@ -25,7 +24,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@computershare.cct/cs-playwright-test-framework": "^2.0.0-beta.508345",
+    "@computershare.cct/cs-playwright-test-framework": "^1.0.1",
     "@faker-js/faker": "^8.4.1",
     "xlsx": "^0.18.5"
   },
