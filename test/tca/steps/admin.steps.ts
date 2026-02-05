@@ -53,7 +53,7 @@ export class adminsteps{
         CSReporter.info('validating Last Updated Header');
         expect.soft(await this.adminnews.lastUpdatedHeader.isEnabled()).toBeTruthy();
         CSReporter.pass('Validate successfull');
+    
     }
-
 
 }
