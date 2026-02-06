@@ -2,17 +2,9 @@ import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwrig
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 
-@CSPage('tca-home')
+@CSPage('tca-help-content')
 export class TCAAdminHelpContent extends CSBasePage {
-    @CSGetElement({ 
-        xpath: '//*[@href="/admin"]',
-        description: 'Admin Module',
-        waitForVisible: true,
-        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
-        selfHeal: true,
-        
-    })
-        public readonly adminModule!: CSWebElement;
+    
 
      @CSGetElement({ 
         xpath: '//span[text()="Help Content"]',
@@ -22,7 +14,7 @@ export class TCAAdminHelpContent extends CSBasePage {
         selfHeal: true,
         
     })
-        public readonly helpContent!: CSWebElement;    
+        public readonly helpContentTab!: CSWebElement;    
 
     @CSGetElement({ 
         xpath: '//table//th[contains(text(),"Active")]',
@@ -42,7 +34,7 @@ export class TCAAdminHelpContent extends CSBasePage {
         selfHeal: true,
         
     })
-    public readonly newsContentHeader!: CSWebElement;
+    public readonly categoryHeader!: CSWebElement;
 
     @CSGetElement({ 
         xpath: '//span[contains(text(),"Title")]',

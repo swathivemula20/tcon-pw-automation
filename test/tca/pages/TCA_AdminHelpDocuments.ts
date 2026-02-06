@@ -2,17 +2,17 @@ import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwrig
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 
-@CSPage('tca-home')
-export class TCAAdminHelpdocuments extends CSBasePage {
-    @CSGetElement({ 
-        xpath: '//*[@href="/admin"]',
-        description: 'Admin Module',
+@CSPage('tca-help-documents')
+export class TCAAdminHelpDocuments extends CSBasePage {
+      @CSGetElement({ 
+        xpath: '//span[text()="Help Documents"]',
+        description: 'Help Documents',
         waitForVisible: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true,
         
     })
-        public readonly adminModule!: CSWebElement;
+        public readonly helpDocumentsTab!: CSWebElement; 
 
     @CSGetElement({ 
         xpath: '//table//th[contains(text(),"Active")]',

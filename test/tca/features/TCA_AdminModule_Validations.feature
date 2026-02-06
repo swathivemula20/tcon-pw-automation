@@ -10,9 +10,9 @@ Feature: TCA Login Feature
     Then I login to TCA with user "<Username>" and password "<Password>" 
     And click on Admin Module
     And Validate all the table headers on News Tab
-    #And Validate all the table headers on Help Content Tab
-    #And Validate all the table headers on Help Documents Tab
-    #And Validate the headers on Reports Tab
+    And Validate all the table headers on Help Content Tab
+    And Validate all the table headers on Help Documents Tab
+    And Validate the table headers on Reports Tab
     
 
  
