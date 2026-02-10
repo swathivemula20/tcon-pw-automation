@@ -5,7 +5,7 @@ import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/repo
 @CSPage('tca-help-documents')
 export class TCAAdminHelpDocuments extends CSBasePage {
       @CSGetElement({ 
-        xpath: '//span[text()="Help Documents"]',
+        xpath: '//span[contains(text(),"Help Documents")]',
         description: 'Help Documents',
         waitForVisible: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,

@@ -44,13 +44,22 @@ export class adminsteps{
          expect.soft(this.adminnews.dateAddedHeader.isVisible()).toBeTruthy();
          expect.soft(this.adminnews.lastUpdatedHeader.isVisible()).toBeTruthy();
         CSReporter.pass('Validate All the table headers on News Tab successfull');
+
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('Home Page is displayed with correct user specific elements');
+    }
+
+      @CSBDDStepDef("click on Help Content Tab")
+    async clickInHelpContent() {
+        CSReporter.info('clicking on Help Content Tab');
+        await this.helpContent.helpContentTab.click();
+        await this.helpContent.waitForPageReady();
+        CSReporter.pass('Clicked on Help Content Tab');
     }
      
      @CSBDDStepDef("Validate all the table headers on Help Content Tab")
     async validateHelpContentTabHeaders() {
         CSReporter.info('validating Help Content Tab Headers');
-        await this.helpContent.helpContentTab.click();
-        await this.helpContent.waitForPageReady();
         expect.soft(this.helpContent.activeHeader.isVisible()).toBeTruthy();
         expect.soft(this.helpContent.displayHeader.isVisible()).toBeTruthy();
         expect.soft(this.helpContent.typeHeader.isVisible()).toBeTruthy();
@@ -59,26 +68,49 @@ export class adminsteps{
         expect.soft(this.helpContent.categoryHeader.isVisible()).toBeTruthy();
         expect.soft(this.helpContent.lastUpdatedHeader.isVisible()).toBeTruthy();
         CSReporter.pass('Validate All the table headers on Help Content Tab successfull');
+
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('Home Page is displayed with correct user specific elements');
     }
+
+    @CSBDDStepDef("click on Help Documents Tab")
+    async clickInHelpDocuments() {
+        CSReporter.info('clicking on Help Documents Tab');
+        await this.helpDocuments.helpDocumentsTab.click();
+        await this.helpDocuments.waitForPageReady();
+        CSReporter.pass('Clicked on Help Documents Tab');
+    }
+
         @CSBDDStepDef("Validate all the table headers on Help Documents Tab")
     async validateHelpDocumentsTabHeaders() {
         CSReporter.info('validating Help Documents Tab Headers');
-        await this.helpDocuments.helpDocumentsTab.click();
-        await this.helpDocuments.waitForPageReady();
         expect.soft(this.helpDocuments.activeHeader.isVisible()).toBeTruthy();
         expect.soft(this.helpDocuments.fileNameHeader.isVisible()).toBeTruthy();
         expect.soft(this.helpDocuments.addedByHeader.isVisible()).toBeTruthy();
         expect.soft(this.helpDocuments.dateAddedHeader.isVisible()).toBeTruthy();
         CSReporter.pass('Validate All the table headers on Help Documents Tab successfull');
+
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('Home Page is displayed with correct user specific elements');
+    }
+
+
+      @CSBDDStepDef("click on Reports Tab")
+    async clickInReports() {
+        CSReporter.info('clicking on Reports Tab');
+        await this.reportsPage.reportsTab.click();
+        await this.reportsPage.waitForPageReady();
+        CSReporter.pass('Clicked on Reports Tab');
     }
      @CSBDDStepDef("Validate the table headers on Reports Tab")
     async validateReportsTabHeaders() {
         CSReporter.info('validating Reports Tab Headers');
-        await this.reportsPage.reportsTab.click();
-        await this.reportsPage.waitForPageReady();
        expect.soft(this.reportsPage.reportsHeader.isVisible()).toBeTruthy();
         CSReporter.pass('Validate the table headers on Reports Tab successfull');
-    }
-    
 
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('Report Tab is displayed with correct user specific elements');
+    }
+
+   
 }
