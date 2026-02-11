@@ -101,7 +101,6 @@ export class TCWLoginPage extends CSBasePage {
         const homePage = new TCWHomePage();
         await homePage.waitForPageLoad();
         await homePage.waitForPageReady();
-         await homePage.waitForPageLoad();
         CSReporter.pass('Navigated to Trust Connect Home Page');
         return homePage;
     }

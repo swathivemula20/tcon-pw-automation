@@ -31,7 +31,7 @@ export class TCWInquiryPage extends CSBasePage {
         await this.inquiryLink.click();
     }
 
-    public async submitInquiryPagesDisplayed(): Promise<void> {
-        await this.submitInquiryPage.isVisible();
+     public async submitInquiryPagesDisplayed(): Promise<boolean> {
+        return await this.submitInquiryPage.isVisible();
     }
 }

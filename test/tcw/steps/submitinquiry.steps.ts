@@ -4,6 +4,8 @@ import { TCWLandingPage } from "../pages/TCWLandingPage";
 import { TCWLoginPage } from "../pages/TCWLoginPage";
 import { TCWHomePage } from "../pages/TCWHomePage";
 import { TCWInquiryPage } from "../pages/TCWInquiryPage"; // <-- Import the inquiry page
+import { expect } from "@computershare.cct/cs-playwright-test-framework/assertions";
+import { assert } from "console";
 
 @StepDefinitions
 export class SubmitInquirySteps{
@@ -21,6 +23,11 @@ export class SubmitInquirySteps{
             this.inquiryPage.getPage().context().waitForEvent('page'),
             this.inquiryPage.clickSubmitLink()
         ]);
+
+         if (!this.newPage) {
+            throw new Error('New page not found. Make sure you clicked the Submit Inquiry link first.');
+        }
+        
         
         // Store the new page reference
         this.newPage = newPage;
@@ -39,8 +46,9 @@ export class SubmitInquirySteps{
             throw new Error('New page not found. Make sure you clicked the Submit Inquiry link first.');
         }
         
-        // Verify the page is displayed
-        await this.inquiryPage.submitInquiryPagesDisplayed();
+    // Verify the page is displayed
+  const isDisplayed = await this.inquiryPage.submitInquiryPagesDisplayed();
+        assert(isDisplayed, "Submitted Inquires page is not displayed in the new tab");
         CSReporter.pass("Submitted Inquires page is displayed with new tab");
     }    
 }
