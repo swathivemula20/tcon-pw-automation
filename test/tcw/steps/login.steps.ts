@@ -38,23 +38,5 @@ export class LoginSteps{
         this.homePage = await this.loginPage.clickNextButton();
         CSReporter.pass('Login successful');
     }
-    
-     @CSBDDStepDef("I click on the Link Submit or View Inquiries")
-  public async clickOnSubmitOrViewInquiries(): Promise<void> {
-    CSReporter.info("Clicking Submit or View Inquiry link");
-    await this.loginPage.clickSubmitLink();
-    CSReporter.pass("Clicked on Submit or View Inquiry link");
-  }
-
-  @CSBDDStepDef("Submitted Inquires page is displayed with new tab")
-  public async submittedInquiresPageIsDisplayedWithNewTab(): Promise<void> {
-    await this.loginPage.submitInquiryPagesDisplayed();
-    CSReporter.pass("Submitted Inquires page is displayed with new tab");
-  }
-
-   @CSBDDStepDef("I click on the Inquiry ID link")
-  public async clickontheInquiryIDlink(): Promise<void> {
-    await this.loginPage.clickontheInquiryIDlink();
-    CSReporter.pass("clicked on the Inquiry ID link");
-  }
+   
 }

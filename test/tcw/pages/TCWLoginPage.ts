@@ -6,7 +6,6 @@ import { TCWHomePage } from './TCWHomePage';
 @CSPage('tcw-login')
 export class TCWLoginPage extends CSBasePage {
    
-
     @CSGetElement({ 
         css: '.card-header .ping-logo',
         description: 'Computershare Logo',
@@ -62,24 +61,6 @@ export class TCWLoginPage extends CSBasePage {
         selfHeal: true
     })
     private readonly nextButton!: CSWebElement;
-
-      @CSGetElement({
-    css: ".inquiry-link",
-    description: "Inquiry Link",
-    waitForClickable: true,
-    timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
-    selfHeal: true
-  })
-  private inquiryLink!: CSWebElement;
-
-  @CSGetElement({
-    xpath: "(//h2)[1]",
-    description: "Title on Submit Inquiry page",
-    waitForClickable: true,
-    timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
-    selfHeal: true
-  })
-  private submitInquiryPage!: CSWebElement;
   
     protected initializeElements(): void {
         CSReporter.debug('Trust Connect Login Page elements initialized');
@@ -124,25 +105,4 @@ export class TCWLoginPage extends CSBasePage {
         CSReporter.pass('Navigated to Trust Connect Home Page');
         return homePage;
     }
-
-       public async clickSubmitLink(): Promise<void> {
-    await this.inquiryLink.click();
-  }
-       public async submitInquiryPagesDisplayed(): Promise<void> {
-    await this.submitInquiryPage.isVisible();
-  }
-
-  public async clickontheInquiryIDlink(): Promise<void> {
-    await this.inquiryID.click();
-  } 
-
-   @CSGetElement({
-    xpath:"//span[text()='Inquiry ID']",
-    description: "Inquiry ID link on Submitted Inquiries page",
-    waitForClickable: true,
-    timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
-    selfHeal: true
-  })
-  private inquiryID!: CSWebElement;
-
 }
