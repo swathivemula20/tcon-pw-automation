@@ -3,7 +3,6 @@ Feature: TCA Admin Validations Feature
   As a QA engineer
   I want to verify the Admin Module Display Validations works correctly
   
-
   @smoke @TCA @Admin
   Scenario Outline: Verify that a user can login successfully to TCA
     Given I navigate to the TCA
