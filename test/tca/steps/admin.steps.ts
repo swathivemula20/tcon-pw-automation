@@ -1,15 +1,15 @@
 import { CSBDDStepDef, Page, StepDefinitions } from "@computershare.cct/cs-playwright-test-framework";
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
-import { TCAAdminNews } from "../pages/TCA_AdminNews";
-import { TCAAdminModule } from "../pages/TCA_AdminModule";
+import { TCAAdminNews } from "../pages/admin/TCA_AdminNews";
+import { TCAAdminModule } from "../pages/admin/TCA_AdminModule";
 import { expect } from "@playwright/test";
-import { TCAAdminHelpContent } from "../pages/TCAAdminHelpContent";
-import { TCAAdminHelpDocuments } from "../pages/TCA_AdminHelpDocuments";
-import { TCAAdminReports } from "../pages/TCA_AdminReports";
+import { TCAAdminHelpContent } from "../pages/admin/TCAAdminHelpContent";
+import { TCAAdminHelpDocuments } from "../pages/admin/TCA_AdminHelpDocuments";
+import { TCAAdminReports } from "../pages/admin/TCA_AdminReports";
 
 
 @StepDefinitions
-export class adminsteps{
+export class AdminSteps{
    
     @Page("tca-adminnews")
      adminnews!: TCAAdminNews;

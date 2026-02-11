@@ -7,7 +7,7 @@ import { TCAHomePage } from "../pages/TCAHomePage";
 export class LoginSteps{
    
     @Page("tca-login")
-    private loginPage!: TCALoginPage;
+    private readonly loginPage!: TCALoginPage;
 
     @Page("tca-home")
     private homePage!: TCAHomePage;
