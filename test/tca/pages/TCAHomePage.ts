@@ -2,7 +2,7 @@ import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwrig
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 
-@CSPage('tcw-home')
+@CSPage('tca-home')
 export class TCAHomePage extends CSBasePage {
     @CSGetElement({ 
         xpath: '//div[@class="trust-connect"]',
