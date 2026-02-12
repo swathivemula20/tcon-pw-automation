@@ -1,7 +1,7 @@
 import { CSBDDStepDef, Page, StepDefinitions } from "@computershare.cct/cs-playwright-test-framework";
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 import { TCAAdminNews } from "../pages/admin/TCA_AdminNews";
-import { TCAAdminModule } from "../pages/admin/TCA_AdminModule";
+import { TCAModuleNavigation } from "../pages/TCA_AdminModule";
 import { expect } from "@playwright/test";
 import { TCAAdminHelpContent } from "../pages/admin/TCAAdminHelpContent";
 import { TCAAdminHelpDocuments } from "../pages/admin/TCA_AdminHelpDocuments";
@@ -15,7 +15,7 @@ export class AdminSteps{
      adminnews!: TCAAdminNews;
 
     @Page("tca-admin")
-    admin!: TCAAdminModule;
+    admin!: TCAModuleNavigation;
 
      @Page("tca-help-content")
       helpContent!: TCAAdminHelpContent;

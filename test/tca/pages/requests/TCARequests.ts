@@ -17,6 +17,51 @@ export class TCARequestsPage extends CSBasePage {
         public readonly requestPageHeader!: CSWebElement;
 
     @CSGetElement({ 
+        css: '.search-input #requestSearch',
+        description: 'Search Field',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+        public readonly searchRequestsField!: CSWebElement; 
+
+    @CSGetElement({ 
+        css: '.ctsjv-field__label[for="requestSearch"]',
+        description: 'Search Field Label',
+        waitForClickable: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+        public readonly searchRequestsLabel!: CSWebElement; 
+
+    @CSGetElement({ 
+        css: '.search-input .ctsjv-field-footer__hint',
+        description: 'Search Field Instructions',
+        waitForClickable: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+        public readonly searchRequestsInstructions!: CSWebElement; 
+
+    @CSGetElement({ 
+        css: 'button[name="requestStatusCode"]',
+        description: 'Search Status Dropdown',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+        public readonly searchStatusDropdown!: CSWebElement; 
+
+    @CSGetElement({ 
+        css: '.ctsjv-select .ctsjv-select__label',
+        description: 'Search Status label',
+        waitForClickable: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+        public readonly searchStatusLabel!: CSWebElement; 
+
+    @CSGetElement({ 
         css: '.search-filter-buttons .ctsjv-button--outline',
         description: 'Search Button',
         waitForClickable: true,
@@ -32,7 +77,16 @@ export class TCARequestsPage extends CSBasePage {
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true
     })
-        public readonly clearButton!: CSWebElement;   
+        public readonly clearButton!: CSWebElement;      
+
+    @CSGetElement({ 
+        css: '.main-pg-text + .ctsjv-row .ctsjv-button',
+        description: 'Send to IDP Button',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+        public readonly sendToIDPButton!: CSWebElement;  
 
     @CSGetElement({ 
         css: 'a[href="/createrequests/"] .ctsjv-button',
@@ -41,7 +95,7 @@ export class TCARequestsPage extends CSBasePage {
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true
     })
-        public readonly newRequestButton!: CSWebElement;      
+        public readonly newRequestButton!: CSWebElement;       
 
     protected initializeElements(): void {
         CSReporter.debug('Trust Connect Admin Requests Page elements initialized');
