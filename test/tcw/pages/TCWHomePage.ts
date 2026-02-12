@@ -202,4 +202,8 @@ export class TCWHomePage extends CSBasePage {
         // return it as a list of string[]    
         return cardsInfo;
     }
+
+public async clickSubmitLink(){
+         await this.clientInquiriesLink.click();
+    }
 }
