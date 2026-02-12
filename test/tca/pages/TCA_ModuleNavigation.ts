@@ -4,6 +4,7 @@ import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/repo
 import { TCAAdminNews } from './adminModule/TCA_AdminNews';
 import { TCARequestsPage } from './requestsModule/TCARequests';
 
+@CSPage('tca-module-navigation')
 export class TCAModuleNavigation extends CSBasePage {
     @CSGetElement({ 
         xpath: '//*[@href="/admin"]',

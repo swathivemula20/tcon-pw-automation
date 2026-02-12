@@ -2,7 +2,7 @@ import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwrig
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 
-@CSPage('tcw-requests')
+@CSPage('tca-requests')
 export class TCARequestsPage extends CSBasePage {
     @CSGetElement({ 
         xpath: '//div[@class="main-pg-text"]',

@@ -7,7 +7,7 @@ Feature: TCA Requests Validations
   Scenario Outline: Verify that the Requests page is displayed as expected
     Given I navigate to the TCA
     When I login to TCA with user "<Username>" and password "<Password>" 
-    And click on Requests Module
+    And I click on Requests Module
     Then I validate the Request Page is displayed with correct elements 
 
   Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "TrustConnect", "filter": "Role=Superuser"}

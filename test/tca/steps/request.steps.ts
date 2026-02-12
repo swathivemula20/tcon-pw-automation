@@ -9,9 +9,10 @@ export class RequestSteps{
     @Page("tca-request")
     private requestPage!: TCARequestsPage;
     
+    @Page('tca-module-navigation')
     private readonly moduleNav!: TCAModuleNavigation;
 
-    @CSBDDStepDef("click on Requests Module")
+    @CSBDDStepDef("I click on Requests Module")
     async clickInRequestsModule() {
         CSReporter.info('clicking on Requests Module');
         this.requestPage = await this.moduleNav.clickRequestsButton();
