@@ -1,15 +1,22 @@
 import { CSBDDStepDef, Page, StepDefinitions } from "@computershare.cct/cs-playwright-test-framework";
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
-import { TCARequestsPage } from "../pages/requests/TCARequests";
+import { TCARequestsPage } from "../pages/requestsModule/TCARequests";
 import { expect } from "playwright/test";
-import { TCAModuleNavigation } from "../pages/TCA_AdminModule";
+import { TCAModuleNavigation } from "../pages/TCA_ModuleNavigation";
 
 @StepDefinitions
 export class RequestSteps{ 
     @Page("tca-request")
-    requestPage!: TCARequestsPage;
+    private requestPage!: TCARequestsPage;
     
-    admin!: TCAModuleNavigation;
+    private readonly moduleNav!: TCAModuleNavigation;
+
+    @CSBDDStepDef("click on Requests Module")
+    async clickInRequestsModule() {
+        CSReporter.info('clicking on Requests Module');
+        this.requestPage = await this.moduleNav.clickRequestsButton();
+        CSReporter.pass('Clicked on Requests Module');
+    }
       
     @CSBDDStepDef("I validate the Request Page is displayed with correct elements")
     async validateRequestsPageIsDisplayed() {

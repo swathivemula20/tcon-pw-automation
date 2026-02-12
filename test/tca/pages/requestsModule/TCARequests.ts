@@ -101,4 +101,7 @@ export class TCARequestsPage extends CSBasePage {
         CSReporter.debug('Trust Connect Admin Requests Page elements initialized');
     }
 
+    public async waitForPageReady(){
+        return this.clearButton.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+    }
 }

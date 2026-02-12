@@ -18,7 +18,6 @@ export class LoginSteps{
         await this.loginPage.navigate();
         CSReporter.pass('Navigated to TCA application');
     }
-
   
      @CSBDDStepDef("I login to TCA with user {string} and password {string}")
     async loginWithUserDetails(username: string, password: string) {
