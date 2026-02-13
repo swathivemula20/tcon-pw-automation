@@ -1,10 +1,9 @@
 import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwright-test-framework/core';
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
+
 @CSPage('tcw-inquiry')
 export class TCWInquiryPage extends CSBasePage {
-    private newpage: any;
-
     @CSGetElement({
         css: ".inquiry-link",
         description: "Inquiry Link",

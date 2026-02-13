@@ -9,10 +9,11 @@ import { TCWInquiryPage } from "../pages/TCWInquiryPage ";
 @StepDefinitions
 export class SubmitInquirySteps{
     @Page("tcw-inquiry")
-    private inquiryPage!: TCWInquiryPage; // <-- Add inquiry page property
+    private readonly inquiryPage!: TCWInquiryPage; // <-- Add inquiry page property
     newPage: any;
 
-    private homePage!: TCWHomePage;
+    @Page("tcw-home")
+    private readonly homePage!: TCWHomePage;
     
     @CSBDDStepDef("I click on the Link Submit or View Inquiries")
     public async clickOnSubmitOrViewInquiries(): Promise<void> {
