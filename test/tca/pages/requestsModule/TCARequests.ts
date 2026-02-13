@@ -80,7 +80,7 @@ export class TCARequestsPage extends CSBasePage {
         public readonly clearButton!: CSWebElement;      
 
     @CSGetElement({ 
-        css: '.main-pg-text + .ctsjv-row .ctsjv-button',
+        css: '.main-pg-text + .ctsjv-row > div:nth-of-type(2) .ctsjv-button',
         description: 'Send to IDP Button',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
