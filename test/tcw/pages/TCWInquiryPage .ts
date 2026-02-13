@@ -3,7 +3,7 @@ import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/el
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 @CSPage('tcw-inquiry')
 export class TCWInquiryPage extends CSBasePage {
-    private newpage: any;
+    //private newpage: any;
 
     @CSGetElement({
         css: ".inquiry-link",
@@ -81,6 +81,9 @@ export class TCWInquiryPage extends CSBasePage {
     protected initializeElements(): void {
         CSReporter.debug('Trust Connect Inquiry Page elements initialized');
     }
+    // public async clickSubmitLink(): Promise<void> {
+    //      await this.inquiryLink.click();
+    // }
         
     public async submitInquiryPagesDisplayed(): Promise<boolean> {
         return await this.submitInquiryPage.isVisible();

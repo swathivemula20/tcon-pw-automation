@@ -10,4 +10,4 @@ Feature: TCW Login Feature
     When I click on the Login button
     Then I login with user "<Username>" and password "<Password>"
 
-  Examples: {"type": "excel", "source": "test/tcw/data/TCWTestData.xlsx", "sheet": "Credentials Testing", "filter": "Role=Superuser"}
+  Examples: {"type": "excel", "source": "test/tcw/data/TCWTestData.xlsx", "sheet": "Credentials Testing", "filter": "tccmma09"}

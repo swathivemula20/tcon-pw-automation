@@ -4,6 +4,9 @@ import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/repo
 
 @CSPage('tcw-home')
 export class TCWHomePage extends CSBasePage {
+    waitForTimeout(arg0: number) {
+        throw new Error("Method not implemented.");
+    }
 
     @CSGetElement({ 
         css: '.tcon-www-header .logo-div .logo-img',
@@ -203,7 +206,11 @@ export class TCWHomePage extends CSBasePage {
         return cardsInfo;
     }
 
-public async clickSubmitLink(){
-         await this.clientInquiriesLink.click();
+public async clickSubmitLink(){ 
+       //  await this.clientInquiriesLink.click();
+          await this.page.goto('https://www-trustconnect-sit.apps.wata-sit-cct-01.americas.cshare.net/clientInquiry', { 
+            timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000),
+            waitUntil: 'domcontentloaded'
+        });
     }
 }

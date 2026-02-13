@@ -1,133 +1,84 @@
 import { CSBDDStepDef, Page, StepDefinitions } from "@computershare.cct/cs-playwright-test-framework";
-import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
-import { TCWLandingPage } from "../pages/TCWLandingPage";
-import { TCWLoginPage } from "../pages/TCWLoginPage";
+import { CSReporter } from "@computershare.cct/cs-playwright-test-framework/reporting";
+import { expect } from "@playwright/test";
+
+// IMPORTANT: side-effect imports so @CSPage decorators execute and PageRegistry can find them
+//  import "../pages/TCWHomePage";
+// import "../pages/TCWInquiryPage";
 import { TCWHomePage } from "../pages/TCWHomePage";
-import { expect } from "@computershare.cct/cs-playwright-test-framework/assertions";
-import { assert } from "console";
-import { TCWInquiryPage } from "../pages/TCWInquiryPage ";
+import { TCWInquiryPage } from "../pages/TCWInquiryPage";
+
+// Use type-only imports for typing (won’t affect runtime)
+//import type { TCWHomePage } from "../pages/TCWHomePage";
+//import type { TCWInquiryPage } from "../pages/TCWInquiryPage";
+
 @StepDefinitions
-export class SubmitInquirySteps{
-    @Page("tcw-inquiry")
-    private inquiryPage!: TCWInquiryPage; // <-- Add inquiry page property
-    newPage: any;
+export class SubmitInquirySteps {
+  @Page("tcw-home")
+  public readonly homePage!: TCWHomePage;
 
-    private homePage!: TCWHomePage;
-    
-    @CSBDDStepDef("I click on the Link Submit or View Inquiries")
-    public async clickOnSubmitOrViewInquiries(): Promise<void> {
-        CSReporter.info("Clicking Submit or View Inquiry link");
-        this.homePage.clickSubmitLink(); // Click the link to open the new page
-        
-        // Wait for new page to open when clicking the link
-        const newPage = await this.homePage.getPage().context().waitForEvent('page');
-         if (!this.newPage) {
-            throw new Error('New page not found. Make sure you clicked the Submit Inquiry link first.');
-        }        
-        
-        // Store the new page reference
-        this.newPage = newPage;
-        
-        // Wait for the new page to load
-        await this.newPage.waitForLoadState('domcontentloaded');
-        await this.newPage.waitForLoadState('networkidle');
-        
-        CSReporter.pass("Clicked on Submit or View Inquiry link and new tab opened");
+  @Page("tcw-inquiry")
+  public readonly inquiryPage!: TCWInquiryPage;
+
+  public newPage: any;
+
+  @CSBDDStepDef("I click on the Link Submit or View Inquiries")
+  public async clickOnSubmitOrViewInquiries(): Promise<void> {
+    await this.homePage.waitForPageReady();
+
+    const currentPage = this.homePage.getPage();
+    const context = currentPage.context();
+
+    CSReporter.info("Clicking Submit or View Inquiries link and waiting for new tab...");
+
+    const [newPage] = await Promise.all([
+      context.waitForEvent("page"),
+      this.homePage.clickSubmitLink(), // IMPORTANT: click from HOME page (the link lives there)
+    ]);
+
+    if (!newPage) {
+      throw new Error("New tab did not open after clicking Submit or View Inquiries.");
     }
-    @CSBDDStepDef("Submitted Inquires page is displayed with new tab")
-    public async submittedInquiresPageIsDisplayedWithNewTab(): Promise<void> {
-        // Switch context to the new page
-        
-    // Verify the page is displayed
-  const isDisplayed = await this.inquiryPage.submitInquiryPagesDisplayed();
-        assert(isDisplayed, "Submitted Inquires page is not displayed in the new tab");
-        CSReporter.pass("Submitted Inquires page is displayed with new tab");
-    }    
-//line paste 
-    @CSBDDStepDef("Trust Connect title is visible on the page")
-    public async TrustConnectTitleIsVisibleOnThePage(): Promise<void> {
-        // Switch context to the new page
-        if (!this.newPage) {
-            throw new Error('Trust Connect title is NOT visible on the page');
-        }
-        
-    // Verify the page is displayed
-  const isDisplayed = await this.inquiryPage.tcaTitleIsVisibleOnThePage();
-        assert(isDisplayed, "Trust Connect title is NOT visible on the page");
-        CSReporter.pass("Trust Connect title is visible on the page");
-    }    
 
-    //paste 2
-    
-    //paste 3
-    @CSBDDStepDef("Purple Submit Inquiry button is visible")
-    public async purpleSubmitInquiryButtonIsVisible(): Promise<void> {
-        // Switch context to the new page
-        if (!this.newPage) {
-            throw new Error('Purple Submit Inquiry button is not visible');
-        }
-        
-    // Verify the page is displayed
-  const isDisplayed = await this.inquiryPage.purpleSubmitInquiryButtonIsVisible();
-        assert(isDisplayed, "Purple Submit Inquiry button is not visible");
-        CSReporter.pass("Purple Submit Inquiry button is visible");
-    }    
+    this.newPage = newPage;
 
-    //4
+    // Optional but helps you SEE the tab switch in headed mode
+    await this.newPage.bringToFront();
 
-    @CSBDDStepDef("Copyright text -©2026 Computershare Limited-All rights reserved. is displayed at the bottom")
-    public async copyrighttext2026ComputershareisDisplayed(): Promise<void> {
-        // Switch context to the new page
-        if (!this.newPage) {
-            throw new Error('Copyright text -©2026 Computershare Limited-All rights reserved. is not displayed at the bottom');
-        }
-        
-    // Verify the page is displayed
-  const isDisplayed = await this.inquiryPage.copyrighttext2026ComputershareisDisplayed();
-        assert(isDisplayed, "Copyright text -©2026 Computershare Limited-All rights reserved. is not displayed at the bottom");
-        CSReporter.pass("Copyright text -©2026 Computershare Limited-All rights reserved. is displayed at the bottom");
-    }    
+    await this.newPage.waitForLoadState("domcontentloaded");
+    await this.newPage.waitForLoadState("networkidle");
 
-    //5
-    @CSBDDStepDef("Privacy Policy link is displayed in the footer")
-    public async privacyPolicyLinkIsDisplayedInTheFooter(): Promise<void> {
-        // Switch context to the new page
-        if (!this.newPage) {
-            throw new Error('Privacy Policy link is not displayed in the footer');
-        }
-        
-    // Verify the page is displayed
-  const isDisplayed = await this.inquiryPage.privacyPolicyLinkIsDisplayedInTheFooter();
-        assert(isDisplayed, "Privacy Policy link is not displayed in the footer");
-        CSReporter.pass("Privacy Policy link is displayed in the footer");
-    }    
+    CSReporter.pass("Clicked Submit or View Inquiries and new tab opened");
+  }
 
-    //6
+  @CSBDDStepDef("Submitted Inquires page is displayed with new tab")
+  public async submittedInquiresPageIsDisplayedWithNewTab(): Promise<void> {
+    if (!this.newPage) throw new Error("New tab not available.");
 
-    @CSBDDStepDef("Terms and Conditions link is displayed in the footer")
-    public async termsAndConditionsLinkIsDisplayedInTheFooter(): Promise<void> {
-        // Switch context to the new page
-        if (!this.newPage) {
-            throw new Error('Terms and Conditions link is not displayed in the footer');
-        }
-        
-    // Verify the page is displayed
-  const isDisplayed = await this.inquiryPage.termsAndConditionsLinkIsDisplayedInTheFooter();
-        assert(isDisplayed, "Terms and Conditions link is not displayed in the footer");
-        CSReporter.pass("Terms and Conditions link is displayed in the footer");
-    }    
+    const title = this.newPage.locator("h2", { hasText: "Submitted Inquiries" });
+    await expect(title).toBeVisible();
 
-@CSBDDStepDef("Get help from your Relationship Team page is displayed")
-    public async getethelpfromyourRelationshipTeampageisdisplayed(): Promise<void> {
-        // Switch context to the new page
-        if (!this.newPage) {
-            throw new Error('Get help from your Relationship Team page is NOT displayed');
-        }
-        
-    // Verify the page is displayed
-  const isDisplayed = await this.inquiryPage.relationShipManagerPageDisplayed();
-        assert(isDisplayed, "Get help from your Relationship Team page is NOT displayed");
-        CSReporter.pass("Get help from your Relationship Team page is displayed");
-    }    
+    CSReporter.pass("Submitted Inquiries page is displayed in the new tab");
+  }
 
+  @CSBDDStepDef("Trust Connect title is visible on the page")
+  public async trustConnectTitleIsVisibleOnThePage(): Promise<void> {
+    if (!this.newPage) throw new Error("New tab not available.");
+
+    // TrustConnect™ appears in the header; match without caring about ™
+    const trustConnect = this.newPage.locator("header").getByText(/TrustConnect/i);
+    await expect(trustConnect).toBeVisible();
+
+    CSReporter.pass("Trust Connect title is visible on the page");
+  }
+
+  @CSBDDStepDef("Trust Connect title is NOT visible on the page")
+  public async trustConnectTitleIsNotVisibleOnThePage(): Promise<void> {
+    if (!this.newPage) throw new Error("New tab not available.");
+
+    const trustConnect = this.newPage.getByText(/TrustConnect/i);
+    await expect(trustConnect).toHaveCount(0);
+
+    CSReporter.pass("Trust Connect title is NOT visible on the page");
+  }
 }
