@@ -1,6 +1,7 @@
 import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwright-test-framework/core';
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
+import { TCWInquiryPage } from './TCWInquiryPage ';
 
 @CSPage('tcw-home')
 export class TCWHomePage extends CSBasePage {
@@ -206,11 +207,36 @@ export class TCWHomePage extends CSBasePage {
         return cardsInfo;
     }
 
+<<<<<<< HEAD
 public async clickSubmitLink(){ 
        //  await this.clientInquiriesLink.click();
           await this.page.goto('https://www-trustconnect-sit.apps.wata-sit-cct-01.americas.cshare.net/clientInquiry', { 
             timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000),
             waitUntil: 'domcontentloaded'
         });
+=======
+    /**
+     * Clicks the Submit Inquiry link on the Home Page
+     */
+    public async clickSubmitLink(){
+       // Wait for new page to open when clicking the link
+        const [newPage] = await Promise.all([
+            this.getPage().context().waitForEvent('page'),
+            this.clientInquiriesLink.click()
+        ]);
+        
+        if (!newPage) {
+            throw new Error('New page not found. Make sure you clicked the Submit Inquiry link first.');
+        }  
+
+        // Wait for the new page to load
+        await newPage.waitForLoadState('domcontentloaded');
+        await newPage.waitForLoadState('networkidle');   
+        
+        const inquiryPage = new TCWInquiryPage();
+        if(await inquiryPage.submitInquiryPagesDisplayed()){
+            return inquiryPage;
+        }
+>>>>>>> efb9345be4d20c9359e87dbeb2d4f7da7b9148c1
     }
 }

@@ -13,6 +13,7 @@ import { TCWInquiryPage } from "../pages/TCWInquiryPage";
 //import type { TCWInquiryPage } from "../pages/TCWInquiryPage";
 
 @StepDefinitions
+<<<<<<< HEAD
 export class SubmitInquirySteps {
   @Page("tcw-home")
   public readonly homePage!: TCWHomePage;
@@ -38,6 +39,35 @@ export class SubmitInquirySteps {
 
     if (!newPage) {
       throw new Error("New tab did not open after clicking Submit or View Inquiries.");
+=======
+export class SubmitInquirySteps{
+    @Page("tcw-inquiry")
+    private readonly inquiryPage!: TCWInquiryPage; // <-- Add inquiry page property
+    newPage: any;
+
+    @Page("tcw-home")
+    private readonly homePage!: TCWHomePage;
+    
+    @CSBDDStepDef("I click on the Link Submit or View Inquiries")
+    public async clickOnSubmitOrViewInquiries(): Promise<void> {
+        CSReporter.info("Clicking Submit or View Inquiry link");
+        this.homePage.clickSubmitLink(); // Click the link to open the new page
+        
+        // Wait for new page to open when clicking the link
+        const newPage = await this.homePage.getPage().context().waitForEvent('page');
+         if (!this.newPage) {
+            throw new Error('New page not found. Make sure you clicked the Submit Inquiry link first.');
+        }        
+        
+        // Store the new page reference
+        this.newPage = newPage;
+        
+        // Wait for the new page to load
+        await this.newPage.waitForLoadState('domcontentloaded');
+        await this.newPage.waitForLoadState('networkidle');
+        
+        CSReporter.pass("Clicked on Submit or View Inquiry link and new tab opened");
+>>>>>>> efb9345be4d20c9359e87dbeb2d4f7da7b9148c1
     }
 
     this.newPage = newPage;
