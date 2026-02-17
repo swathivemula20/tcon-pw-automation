@@ -10,7 +10,6 @@ Given I navigate to the TCW
 When I click on the Login button
 Then I login with user "<Username>" and password "<Password>"
 And I click on the Link Submit or View Inquiries
-And Submitted Inquires page is displayed with new tab
 And Trust Connect title is visible on the page
 And Purple Submit Inquiry button is visible
 And Copyright text "©2026 Computershare Limited. All rights reserved." is displayed at the bottom

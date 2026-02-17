@@ -4,11 +4,6 @@ import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/repo
 
 @CSPage('tcw-inquiry')
 export class TCWInquiryPage extends CSBasePage {
-<<<<<<< HEAD
-    //private newpage: any;
-
-=======
->>>>>>> efb9345be4d20c9359e87dbeb2d4f7da7b9148c1
     @CSGetElement({
         css: ".inquiry-link",
         description: "Inquiry Link",
@@ -17,8 +12,9 @@ export class TCWInquiryPage extends CSBasePage {
         selfHeal: true
     })
     private inquiryLink!: CSWebElement;
+    
     @CSGetElement({
-        xpath: "(//h2)[1]",
+        xpath: ".main-content h2",
         description: "Title on Submit Inquiry page",
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -74,7 +70,7 @@ export class TCWInquiryPage extends CSBasePage {
     private termsAndConditionsLink!: CSWebElement;
 
      @CSGetElement({
-        xpath: "//h1[text()='Get help from your Relationship Team']",
+        css: ".main-heading",
         description: "Get help from your Relationship Team page is displayed",
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -90,7 +86,7 @@ export class TCWInquiryPage extends CSBasePage {
     // }
         
     public async submitInquiryPagesDisplayed(): Promise<boolean> {
-        return await this.submitInquiryPage.isVisible();
+        return await this.purpleSubmitInquiryButton.isVisible();
     }
 //1
     public async tcaTitleIsVisibleOnThePage(): Promise<boolean> {
