@@ -1,21 +1,21 @@
 import { CSBDDStepDef, Page, StepDefinitions } from "@computershare.cct/cs-playwright-test-framework";
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
-import { TCAAdminNews } from "../pages/TCA_AdminNews";
-import { TCAAdminModule } from "../pages/TCA_AdminModule";
+import { TCAAdminNews } from "../pages/adminModule/TCA_AdminNews";
+import { TCAModuleNavigation } from "../pages/TCA_ModuleNavigation";
 import { expect } from "@playwright/test";
-import { TCAAdminHelpContent } from "../pages/TCAAdminHelpContent";
-import { TCAAdminHelpDocuments } from "../pages/TCA_AdminHelpDocuments";
-import { TCAAdminReports } from "../pages/TCA_AdminReports";
+import { TCAAdminHelpContent } from "../pages/adminModule/TCAAdminHelpContent";
+import { TCAAdminHelpDocuments } from "../pages/adminModule/TCA_AdminHelpDocuments";
+import { TCAAdminReports } from "../pages/adminModule/TCA_AdminReports";
 
 
 @StepDefinitions
-export class adminsteps{
+export class AdminSteps{
    
     @Page("tca-adminnews")
      adminnews!: TCAAdminNews;
 
     @Page("tca-admin")
-    admin!: TCAAdminModule;
+    admin!: TCAModuleNavigation;
 
      @Page("tca-help-content")
       helpContent!: TCAAdminHelpContent;
@@ -29,7 +29,7 @@ export class adminsteps{
     @CSBDDStepDef("click on Admin Module")
     async clickInAdminModule() {
         CSReporter.info('clicking on Admin Module');
-        await this.admin.adminModule.click();
+        this.adminnews = await this.admin.clickAdminButton();
         CSReporter.pass('Clicked on Admin Module');
     }
 

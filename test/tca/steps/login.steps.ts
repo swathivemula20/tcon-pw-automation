@@ -7,7 +7,7 @@ import { TCAHomePage } from "../pages/TCAHomePage";
 export class LoginSteps{
    
     @Page("tca-login")
-    private loginPage!: TCALoginPage;
+    private readonly loginPage!: TCALoginPage;
 
     @Page("tca-home")
     private homePage!: TCAHomePage;
@@ -18,7 +18,6 @@ export class LoginSteps{
         await this.loginPage.navigate();
         CSReporter.pass('Navigated to TCA application');
     }
-
   
      @CSBDDStepDef("I login to TCA with user {string} and password {string}")
     async loginWithUserDetails(username: string, password: string) {

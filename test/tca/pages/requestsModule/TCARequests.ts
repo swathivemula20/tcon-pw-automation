@@ -1,0 +1,107 @@
+import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwright-test-framework/core';
+import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
+import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
+
+@CSPage('tca-requests')
+export class TCARequestsPage extends CSBasePage {
+    @CSGetElement({ 
+        xpath: '//div[@class="main-pg-text"]',
+        description: 'Request Page Header',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true,
+        alternativeLocators: [
+            'css:.tc-admin-main .name-text',
+        ]
+    })
+        public readonly requestPageHeader!: CSWebElement;
+
+    @CSGetElement({ 
+        css: '.search-input #requestSearch',
+        description: 'Search Field',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+        public readonly searchRequestsField!: CSWebElement; 
+
+    @CSGetElement({ 
+        css: '.ctsjv-field__label[for="requestSearch"]',
+        description: 'Search Field Label',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+        public readonly searchRequestsLabel!: CSWebElement; 
+
+    @CSGetElement({ 
+        css: '.search-input .ctsjv-field-footer__hint',
+        description: 'Search Field Instructions',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+        public readonly searchRequestsInstructions!: CSWebElement; 
+
+    @CSGetElement({ 
+        css: 'button[name="requestStatusCode"]',
+        description: 'Search Status Dropdown',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+        public readonly searchStatusDropdown!: CSWebElement; 
+
+    @CSGetElement({ 
+        css: '.ctsjv-select .ctsjv-select__label',
+        description: 'Search Status label',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+        public readonly searchStatusLabel!: CSWebElement; 
+
+    @CSGetElement({ 
+        css: '.search-filter-buttons .ctsjv-button--outline',
+        description: 'Search Button',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+        public readonly searchButton!: CSWebElement;    
+
+    @CSGetElement({ 
+        css: '.search-filter-buttons .ctsjv-button--simple',
+        description: 'Clear Button',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+        public readonly clearButton!: CSWebElement;      
+
+    @CSGetElement({ 
+        css: '.main-pg-text + .ctsjv-row > div:nth-of-type(2) .ctsjv-button',
+        description: 'Send to IDP Button',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+        public readonly sendToIDPButton!: CSWebElement;  
+
+    @CSGetElement({ 
+        css: 'a[href="/createrequests/"] .ctsjv-button',
+        description: 'New Request Button',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+        public readonly newRequestButton!: CSWebElement;       
+
+    protected initializeElements(): void {
+        CSReporter.debug('Trust Connect Admin Requests Page elements initialized');
+    }
+
+    public async waitForPageReady(){
+        return this.clearButton.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+    }
+}
