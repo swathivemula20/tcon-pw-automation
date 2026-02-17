@@ -19,7 +19,7 @@ export class TCARequestsPage extends CSBasePage {
     @CSGetElement({ 
         css: '.search-input #requestSearch',
         description: 'Search Field',
-        waitForClickable: true,
+        waitForVisible: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true
     })
@@ -28,7 +28,7 @@ export class TCARequestsPage extends CSBasePage {
     @CSGetElement({ 
         css: '.ctsjv-field__label[for="requestSearch"]',
         description: 'Search Field Label',
-        waitForClickable: true,
+        waitForVisible: true,
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
         selfHeal: true
     })
@@ -37,7 +37,7 @@ export class TCARequestsPage extends CSBasePage {
     @CSGetElement({ 
         css: '.search-input .ctsjv-field-footer__hint',
         description: 'Search Field Instructions',
-        waitForClickable: true,
+        waitForVisible: true,
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
         selfHeal: true
     })
@@ -55,7 +55,7 @@ export class TCARequestsPage extends CSBasePage {
     @CSGetElement({ 
         css: '.ctsjv-select .ctsjv-select__label',
         description: 'Search Status label',
-        waitForClickable: true,
+        waitForVisible: true,
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
         selfHeal: true
     })
