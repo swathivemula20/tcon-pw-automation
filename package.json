@@ -8,11 +8,24 @@
     "test:tcw:sit": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tcw/features",
     "test:tcw:uat": "cross-env PROJECT=tcpw ENVIRONMENT=uat npx cs-playwright-test --feature=test/tcw/features",
     "test:tcw:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tcw/features/TCW_Homepage_Validation.feature",
+
     "debug:tcw:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit PWDEBUG=1 npx cs-playwright-test --feature=test/tcw/features/TCW_Homepage_Validation.feature --inspect",
+
+    "debug:tcw:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit PWDEBUG=1 npx cs-playwright-test --feature=test/tcw/features/TCW_Client_Inquiries_Display_Validation.feature --inspect",
+
     "test:tca:sit": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tca/features",
     "test:tca:uat": "cross-env PROJECT=tcpw ENVIRONMENT=uat npx cs-playwright-test --feature=test/tca/features",
+
     "test:tca:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tca/features/TCA_RequestsModule_Validations.feature",
     "debug:tca:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit PWDEBUG=1 npx cs-playwright-test --feature=test/tca/features/TCA_AdminModule_Validations.feature --inspect"
+
+    "test:tca:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tca/features/TCA_Login.feature",
+    "debug:tca:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit PWDEBUG=1 npx cs-playwright-test --feature=test/tca/features/TCA_Login.feature --inspect",
+    "test:tcwinquiry:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tcw/features/TCW_Client_Inquiries_Display_Validation.feature",
+    "test:TCWFirstTimeInquiry.feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tcw/features/TCWgethelprelationship.feature"
+
+
+    
   },
   "keywords": [
     "automation",

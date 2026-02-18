@@ -1,6 +1,7 @@
 import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwright-test-framework/core';
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
+import { TCWInquiryPage } from './TCWInquiryPage';
 
 @CSPage('tcw-home')
 export class TCWHomePage extends CSBasePage {
@@ -201,5 +202,20 @@ export class TCWHomePage extends CSBasePage {
         }
         // return it as a list of string[]    
         return cardsInfo;
+    }
+
+    public async clickSubmitLink(){ 
+        await this.clientInquiriesLink.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+       //  await this.clientInquiriesLink.click(); // TODO restore this when we better understand why clicking the link from the home page does not find  new tab that opened
+          await this.page.goto('https://www-trustconnect-sit.apps.wata-sit-cct-01.americas.cshare.net/clientInquiry', { 
+            timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000),
+            waitUntil: 'domcontentloaded'
+        });
+
+        const newPage = new TCWInquiryPage();
+        await newPage.waitForPageLoad();
+        await newPage.submitInquiryPagesDisplayed();
+        CSReporter.pass('Navigated to Client Inquiries Page');
+        return newPage;
     }
 }
