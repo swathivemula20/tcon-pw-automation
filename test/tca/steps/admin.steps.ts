@@ -30,8 +30,8 @@ export class AdminSteps{
       @Page("tca-admin-reports")
       reportsPage!: TCAAdminReports;
 
-      paragraph = faker.word.words(10);
-      sentence = faker.word.words(5);
+      paragraph = faker.word.words(2);
+      sentence = faker.word.words(2);
 
     @CSBDDStepDef("click on Admin Module")
     async clickAdminButton() {
