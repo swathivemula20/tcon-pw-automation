@@ -1,9 +1,12 @@
 import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwright-test-framework/core';
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
+import { CTSTableUtilityPage } from '../utilities/CTSTableUtility';
 
 @CSPage('tca-requests')
 export class TCARequestsPage extends CSBasePage {
+    private readonly tableUtility: CTSTableUtilityPage = new CTSTableUtilityPage();
+
     @CSGetElement({ 
         xpath: '//div[@class="main-pg-text"]',
         description: 'Request Page Header',
@@ -103,5 +106,14 @@ export class TCARequestsPage extends CSBasePage {
 
     public async waitForPageReady(){
         return this.clearButton.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+    }
+
+    /**
+     * Checks that the Requests Table is ready for interaction and returns the table utility object to interact with it
+     * @returns A CTSTableUtilityPage object to interact with
+     */
+    public async getRequestTable(): Promise<CTSTableUtilityPage> {
+        await this.tableUtility.waitForPageReady();
+        return this.tableUtility;
     }
 }
