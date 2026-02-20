@@ -1,4 +1,4 @@
-import { CSBDDStepDef, CSPage, CSWebElement, Page, StepDefinitions } from "@computershare.cct/cs-playwright-test-framework";
+import { CSBDDStepDef, CSPage, CSWebElement, Page, StepDefinitions, CSBasePage } from "@computershare.cct/cs-playwright-test-framework";
 import { expect } from "@playwright/test";
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 import { TCAAdminNews } from "../pages/adminModule/TCA_AdminNews";
@@ -7,11 +7,11 @@ import { TCAAdminHelpContent } from "../pages/adminModule/TCAAdminHelpContent";
 import { TCAAdminHelpDocuments } from "../pages/adminModule/TCA_AdminHelpDocuments";
 import { TCAAdminReports } from "../pages/adminModule/TCA_AdminReports";
 import { faker } from "@faker-js/faker";  
-import { CTSTableUtilityPage } 
+
 
 
 @CSPage('tca-table-utility')
-export class CTSTableUtilityPage extends CSBasePage {
+export class AdminSteps extends CSBasePage {
 
 @StepDefinitions
 export class AdminSteps{
