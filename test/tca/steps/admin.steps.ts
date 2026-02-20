@@ -6,9 +6,12 @@ import { TCAModuleNavigation } from "../pages/TCA_ModuleNavigation";
 import { TCAAdminHelpContent } from "../pages/adminModule/TCAAdminHelpContent";
 import { TCAAdminHelpDocuments } from "../pages/adminModule/TCA_AdminHelpDocuments";
 import { TCAAdminReports } from "../pages/adminModule/TCA_AdminReports";
-import { faker } from "@faker-js/faker";   
+import { faker } from "@faker-js/faker";  
+import { CTSTableUtilityPage } 
 
 
+@CSPage('tca-table-utility')
+export class CTSTableUtilityPage extends CSBasePage {
 
 @StepDefinitions
 export class AdminSteps{
@@ -147,7 +150,8 @@ export class AdminSteps{
     @CSBDDStepDef("User adds news for {string}")
     async addNewsForApplicationAccess(ApplicationAccess: string) {
         CSReporter.info('Selecting Application Access');
-        await this.page.locator(`//span[contains(text(),"${ApplicationAccess}")]`).click();
+        //await this.page.locator(`//span[contains(text(),"${ApplicationAccess}")]`).click();
+        await this.page.locator("//span[contains(text(), " + ApplicationAccess +")]").click();
         CSReporter.pass('Application Access selected successfully');
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Report Tab is displayed with correct user specific elements');
@@ -191,6 +195,7 @@ export class AdminSteps{
 
 
 }
+
 
 
    
