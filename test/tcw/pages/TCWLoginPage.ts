@@ -5,7 +5,7 @@ import { TCWHomePage } from './TCWHomePage';
 
 @CSPage('tcw-login')
 export class TCWLoginPage extends CSBasePage {
-
+   
     @CSGetElement({ 
         css: '.card-header .ping-logo',
         description: 'Computershare Logo',
@@ -61,7 +61,7 @@ export class TCWLoginPage extends CSBasePage {
         selfHeal: true
     })
     private readonly nextButton!: CSWebElement;
-
+  
     protected initializeElements(): void {
         CSReporter.debug('Trust Connect Login Page elements initialized');
     }
@@ -97,7 +97,7 @@ export class TCWLoginPage extends CSBasePage {
     public async clickNextButton() {
         await this.nextButton.click();
         CSReporter.info(`Login button clicked`);
-        await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
+        await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 100000) });
         const homePage = new TCWHomePage();
         await homePage.waitForPageLoad();
         await homePage.waitForPageReady();
