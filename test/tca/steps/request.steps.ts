@@ -36,4 +36,20 @@ export class RequestSteps{
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Requests Page is displayed with correct user specific elements');       
     }
+
+    @CSBDDStepDef("I verify that the Requests Table has the correct headers")
+    async requestTableHeaderValidation() {
+        CSReporter.info('Accessing the Requests Table Utility');
+        const table = await this.requestPage.getRequestTable();
+        expect.soft(await table.isColumnNameInHeader("TCI ID")).toEqual(0);
+        expect.soft(await table.isColumnNameInHeader("BPM Instance ID")).toEqual(1);
+        expect.soft(await table.isColumnNameInHeader("Company Name")).toEqual(2);
+        expect.soft(await table.isColumnNameInHeader("Business Key")).toEqual(3);
+        expect.soft(await table.isColumnNameInHeader("Request Type")).toEqual(4);
+        expect.soft(await table.isColumnNameInHeader("Requested")).toEqual(5);
+        expect.soft(await table.isColumnNameInHeader("Request Status")).toEqual(6);
+        expect.soft(await table.isColumnNameInHeader("Last Updated")).toEqual(7);
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('Requests Table has the correct headers');
+    }
 }
