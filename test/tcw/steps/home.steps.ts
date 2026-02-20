@@ -2,12 +2,18 @@ import { CSBDDStepDef, Page, StepDefinitions } from "@computershare.cct/cs-playw
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 import { TCWHomePage } from "../pages/TCWHomePage";
 import { expect } from "@playwright/test";
+import {AdminSteps} from "..//../tca/steps/admin.steps";
+
 
 @StepDefinitions
 export class HomeSteps{
 
     @Page("tcw-home")
     homePage!: TCWHomePage;
+
+    page!: any;
+    sentence = AdminSteps.prototype.sentence;
+    paragraph = AdminSteps.prototype.paragraph;
   
     @CSBDDStepDef("I validate the Home Page is displayed for user {string} with {string}")
     async validateHomePageIsDisplayed(username: string, appAccess: string) {
@@ -115,5 +121,19 @@ export class HomeSteps{
         }
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail'); // Should end the test if we find a fail.
         CSReporter.pass('Home Page contains the correct application cards');
+    }
+
+    @CSBDDStepDef("Validate the News Headline and Description in Trustconnect")
+    async validateNewsHeadlineAndDescription() {
+       expect.soft(this.page.locator(`//span[contains(text(),"${this.sentence}")]`).isVisible()).toBeTruthy();
+        expect.soft(this.page.locator(`//span[contains(text(),"${this.paragraph}")]`).isVisible()).toBeTruthy();
+        CSReporter.pass('News Headline and Description are visible');
+    }
+
+    @CSBDDStepDef("Validate the News Headline and Description hide in Trustconnect {string}")
+    async validateNewsHeadlineAndDescriptionHidden() {
+       expect.soft(this.page.locator(`//span[contains(text(),"${this.sentence}")]`).isVisible()).toBeFalsy();
+        expect.soft(this.page.locator(`//span[contains(text(),"${this.paragraph}")]`).isVisible()).toBeFalsy();
+        CSReporter.pass('News Headline and Description are hidden');
     }
 }

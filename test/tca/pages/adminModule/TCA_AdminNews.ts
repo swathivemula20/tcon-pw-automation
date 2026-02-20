@@ -64,7 +64,217 @@ export class TCAAdminNews extends CSBasePage {
     })
     public readonly lastUpdatedHeader!: CSWebElement;
 
+      @CSGetElement({ 
+        xpath: '//span[text()="ADD NEWS"]',
+        description: 'Add News Button',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+        
+    })
+    public readonly addNewsButton!: CSWebElement;
+
+     @CSGetElement({ 
+        xpath: '//input[@name="enNewsHeadline"]',
+        description: 'News Headline Input',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+        
+    })
+    public readonly newsHeadlineInput!: CSWebElement;
+
+    @CSGetElement({     
+        xpath: '//*[@name="enNewsContent"]',
+        description: 'News Description',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+    })
+    public readonly newsDescription!: CSWebElement;
     
+
+    @CSGetElement({     
+        xpath: '//input[@name="frNewsHeadline"]',
+        description: 'French News Headline',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+    })
+    public readonly frenchNewsHeadline!: CSWebElement;
+
+    @CSGetElement({     
+        xpath: '//*[@name="frNewsContent"]',
+        description: 'French News Description',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+    })
+    public readonly frenchNewsDescription!: CSWebElement;
+
+    @CSGetElement({ 
+        xpath: '//span[text()="Active"]',
+        description: 'Active Status Button',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+    })
+    public readonly activeStatusButton!: CSWebElement;
+
+    @CSGetElement({ 
+        xpath: '//span[text()="Inactive"]',
+        description: 'Inactive Status Button',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+    })
+    public readonly inactiveStatusButton!: CSWebElement;
+
+    @CSGetElement({ 
+        xpath: '//span[text()="Account Activity"]',
+        description: 'Account Activity Radio Button',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+    })
+    public readonly accountActivityRadioButton!: CSWebElement;
+
+
+    @CSGetElement({ 
+        xpath: '//span[text()="Account Statements"]',
+        description: 'Account Statements Radio Button',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+    })
+    public readonly accountStatementsRadioButton!: CSWebElement;
+
+    @CSGetElement({ 
+        xpath: '//span[text()="Mortgage Document Custody emBTRUST"]',
+        description: 'Mortgage Document Custody emBTRUST Button',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+    })
+    public readonly mortgageDocumentCustodyButton!: CSWebElement;
+
+    @CSGetElement({ 
+        xpath: '//span[text()="Cash Movement"]',
+        description: 'Cash Movement Button',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+    })
+    public readonly cashMovementButton!: CSWebElement;
+
+    @CSGetElement({ 
+        xpath: '//span[text()="Trade Settlement"]',
+        description: 'Trade Settlement Button',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+    })
+    public readonly tradeSettlementButton!: CSWebElement;
+
+    @CSGetElement({ 
+        xpath: '//span[text()="CLO-ABL Direct"]',
+        description: 'CLO-ABL Direct Button',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+    })
+    public readonly cloAblDirectButton!: CSWebElement;
+
+    @CSGetElement({ 
+        xpath: '//span[text()="Asset Backed Document Custody emBTRUST"]',
+        description: 'Asset Backed Document Custody emBTRUST Button',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+    })
+    public readonly assetBackedDocumentCustodyButton!: CSWebElement;
+
+    @CSGetElement({ 
+        xpath: '//span[text()="Public (Pre-login)"]',
+        description: 'Public (Pre-login) Button',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+    })
+    public readonly publicPreLoginButton!: CSWebElement;
+
+    @CSGetElement({ 
+        xpath: "(//button[contains(@id,'MenuButton')])[1]",
+        description: 'First Menu Button',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+    })
+    public readonly menuButton!: CSWebElement;
+
+    @CSGetElement({ 
+        xpath: '(//span[contains(text(),"Delete")])[1]',
+        description: 'Delete Button',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+    })
+    public readonly deleteButton!: CSWebElement;
+
+    
+    @CSGetElement({ 
+        xpath: '(//span[contains(text(),"Edit")])[1]',
+        description: 'Edit Button',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+    })
+    public readonly editButton!: CSWebElement;
+
+    @CSGetElement({ 
+        xpath: '//span[text()="SAVE"]',
+        description: 'Save Button',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+    })
+    public readonly saveButton!: CSWebElement;
+
+    @CSGetElement({ 
+        xpath: '//span[contains(@class,"ctsjv-row news-content-headline")][1]',
+        description: 'English News Headline Validation',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+    })
+    public readonly englishNewsValidationHeadline!: CSWebElement;
+
+    @CSGetElement({ 
+        xpath: '//span[contains(@class,"ctsjv-row text")][1]',
+        description: 'English News Description Validation',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+    })
+    public readonly englishNewsValidationDescription!: CSWebElement;
+
+    @CSGetElement({ 
+        xpath: '(//*[@class="ctsjv-toggleswitchknob"])[1]',
+        description: 'News Status Toggle Button',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+    })
+    public readonly newsStatusToggle!: CSWebElement;
+
+    @CSGetElement({ 
+        xpath: '//span[text()="Confirm"]',
+        description: 'Confirm Button',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+    })
+    public readonly confirmButton!: CSWebElement;
 
     protected initializeElements(): void {
         CSReporter.debug('Trust Connect Admin Home Page elements initialized');
