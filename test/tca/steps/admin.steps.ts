@@ -8,18 +8,13 @@ import { TCAAdminHelpDocuments } from "../pages/adminModule/TCA_AdminHelpDocumen
 import { TCAAdminReports } from "../pages/adminModule/TCA_AdminReports";
 import { faker } from "@faker-js/faker";  
 
-
-
-@CSPage('tca-table-utility')
-export class AdminSteps extends CSBasePage {
-
 @StepDefinitions
 export class AdminSteps{
 
   
    
     @Page("tca-adminnews")
-     adminnews!: TCAAdminNews;
+    private readonly adminnews!: TCAAdminNews;
 
     @Page("tca-module-navigation")
     admin!: TCAModuleNavigation;
@@ -149,14 +144,10 @@ export class AdminSteps{
 
     @CSBDDStepDef("User adds news for {string}")
     async addNewsForApplicationAccess(ApplicationAccess: string) {
-        CSReporter.info('Selecting Application Access');
-        //await this.page.locator(`//span[contains(text(),"${ApplicationAccess}")]`).click();
-        await this.page.locator("//span[contains(text(), " + ApplicationAccess +")]").click();
-        CSReporter.pass('Application Access selected successfully');
+        await this.adminnews.selectApplicationAccessForNews(ApplicationAccess);
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
-        CSReporter.pass('Report Tab is displayed with correct user specific elements');
-
-}
+        CSReporter.pass('Application Access selected successfully');
+    }
 
     @CSBDDStepDef("User clicks on save button to save the added news")
     async clickOnSaveNews() {
@@ -170,8 +161,8 @@ export class AdminSteps{
     @CSBDDStepDef("Validate the News Headline and Description in News tab")
     async validateNewsDetails() {
         CSReporter.info('Validating News Headline and Description');
-        expect.soft(this.page.locator(`//span[contains(text(),"${this.sentence}")]`).isVisible()).toBeTruthy();
-        expect.soft(this.page.locator(`//span[contains(text(),"${this.paragraph}")]`).isVisible()).toBeTruthy();
+        expect.soft(this.adminnews.verifyNewSentenceExists(this.sentence)).toBeTruthy();
+        expect.soft(this.page.locator(`//span[contains(text(),"${this.paragraph}")]`).isVisible()).toBeTruthy(); // TODO
         CSReporter.pass('News Headline and Description are visible');
     }
     @CSBDDStepDef("User update News status")

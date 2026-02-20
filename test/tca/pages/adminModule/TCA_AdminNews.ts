@@ -275,4 +275,19 @@ export class TCAAdminNews extends CSBasePage {
         return this.activeHeader.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
     }
 
+    /**
+     * Selects a specific Application Access option for the news being added or edited
+     * @param ApplicationAccess The access to select
+     */
+    public async selectApplicationAccessForNews(ApplicationAccess: string){     // TODO Needs a more appropriate name  
+        CSReporter.info('Selecting Application Access');
+        await this.page.locator(`//span[contains(text(),"${ApplicationAccess}")]`).click();
+        // TODO Add something to verify that the click worked. A refresh, something loading, etc.
+        
+        CSReporter.pass(`Application Access ${ApplicationAccess} selected successfully`);
+    }
+
+    public async verifyNewSentenceExists(sentence: string){
+        return this.page.locator(`//span[contains(text(),"${sentence}")]`).isVisible(); // Once I have the table class finished, we should update this to use that instead of searching this way. Prevents catching a duplicate data on the screen.
+    }
 }
