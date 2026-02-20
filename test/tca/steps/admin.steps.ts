@@ -147,7 +147,7 @@ export class AdminSteps{
     @CSBDDStepDef("User adds news for {string}")
     async addNewsForApplicationAccess(ApplicationAccess: string) {
         CSReporter.info('Selecting Application Access');
-        await this.adminnews.accountActivityRadioButton.click();
+        await this.page.locator(`//span[contains(text(),"${ApplicationAccess}")]`).click();
         CSReporter.pass('Application Access selected successfully');
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Report Tab is displayed with correct user specific elements');
