@@ -1,5 +1,5 @@
-import { CSBDDStepDef, CSPage, Page, StepDefinitions } from "@computershare.cct/cs-playwright-test-framework";
-import { expect, test } from "@playwright/test";
+import { CSBDDStepDef, CSPage, CSWebElement, Page, StepDefinitions } from "@computershare.cct/cs-playwright-test-framework";
+import { expect } from "@playwright/test";
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 import { TCAAdminNews } from "../pages/adminModule/TCA_AdminNews";
 import { TCAModuleNavigation } from "../pages/TCA_ModuleNavigation";
@@ -147,7 +147,7 @@ export class AdminSteps{
     @CSBDDStepDef("User adds news for {string}")
     async addNewsForApplicationAccess(ApplicationAccess: string) {
         CSReporter.info('Selecting Application Access');
-        await this.page.locator(`//span[contains(text(),"${ApplicationAccess}")]`).click();
+        await this.adminnews.accountActivityRadioButton.click();
         CSReporter.pass('Application Access selected successfully');
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Report Tab is displayed with correct user specific elements');
