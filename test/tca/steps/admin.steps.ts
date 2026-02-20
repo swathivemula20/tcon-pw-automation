@@ -1,5 +1,5 @@
 import { CSBDDStepDef, CSPage, Page, StepDefinitions } from "@computershare.cct/cs-playwright-test-framework";
-import { expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 import { TCAAdminNews } from "../pages/adminModule/TCA_AdminNews";
 import { TCAModuleNavigation } from "../pages/TCA_ModuleNavigation";
@@ -9,15 +9,16 @@ import { TCAAdminReports } from "../pages/adminModule/TCA_AdminReports";
 import { faker } from "@faker-js/faker";   
 
 
+
 @StepDefinitions
 export class AdminSteps{
 
-    page!: any;
+  
    
     @Page("tca-adminnews")
      adminnews!: TCAAdminNews;
 
-    @Page("tca-admin")
+    @Page("tca-module-navigation")
     admin!: TCAModuleNavigation;
 
      @Page("tca-help-content")
@@ -29,13 +30,14 @@ export class AdminSteps{
       @Page("tca-admin-reports")
       reportsPage!: TCAAdminReports;
 
-      paragraph = faker.lorem.paragraph();
-      sentence = faker.lorem.sentence();
+      paragraph = faker.word.words(10);
+      sentence = faker.word.words(5);
 
     @CSBDDStepDef("click on Admin Module")
-    async clickInAdminModule() {
+    async clickAdminButton() {
         CSReporter.info('clicking on Admin Module');
-        this.adminnews = await this.admin.clickAdminButton();
+        await this.admin.clickAdminButton();
+        await this.admin.waitForPageReady();
         CSReporter.pass('Clicked on Admin Module');
     }
 

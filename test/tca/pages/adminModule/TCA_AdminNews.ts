@@ -1,20 +1,11 @@
 import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwright-test-framework/core';
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
+import { TCAModuleNavigation } from '../TCA_ModuleNavigation';
 
 @CSPage('tca-adminnews')
 export class TCAAdminNews extends CSBasePage {
-    @CSGetElement({ 
-        xpath: '//*[@href="/admin"]',
-        description: 'Admin Module',
-        waitForVisible: true,
-        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
-        selfHeal: true,
-        
-    })
-        private readonly adminModule!: CSWebElement;
-
-    @CSGetElement({ 
+     @CSGetElement({ 
         xpath: '//table//th[contains(text(),"Active")]',
         description: 'Active Header',
         waitForVisible: true,
