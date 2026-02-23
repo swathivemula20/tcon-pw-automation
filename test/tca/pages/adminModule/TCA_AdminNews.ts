@@ -2,6 +2,7 @@ import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwrig
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 import { TCAModuleNavigation } from '../TCA_ModuleNavigation';
+import { expect } from '@computershare.cct/cs-playwright-test-framework/dist/assertions/CSExpect.js';
 
 @CSPage('tca-adminnews')
 export class TCAAdminNews extends CSBasePage {
@@ -281,13 +282,15 @@ export class TCAAdminNews extends CSBasePage {
      */
     public async selectApplicationAccessForNews(ApplicationAccess: string){     // TODO Needs a more appropriate name  
         CSReporter.info('Selecting Application Access');
-        await this.page.locator(`//span[contains(text(),"${ApplicationAccess}")]`).click();
-        // TODO Add something to verify that the click worked. A refresh, something loading, etc.
-        
+        await this.page.locator(`//span[contains(text(),"${ApplicationAccess}")]/parent::label/preceding-sibling::input`).click({force: true});
         CSReporter.pass(`Application Access ${ApplicationAccess} selected successfully`);
     }
 
     public async verifyNewSentenceExists(sentence: string){
         return this.page.locator(`//span[contains(text(),"${sentence}")]`).isVisible(); // Once I have the table class finished, we should update this to use that instead of searching this way. Prevents catching a duplicate data on the screen.
+    }
+
+    public async verifyNewParagraphExists(paragraph: string){
+        return this.page.locator(`//span[contains(text(),"${paragraph}")]`).isVisible(); 
     }
 }

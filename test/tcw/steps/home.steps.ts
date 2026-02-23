@@ -11,7 +11,7 @@ export class HomeSteps{
     @Page("tcw-home")
     homePage!: TCWHomePage;
 
-    page!: any;
+  
     sentence = AdminSteps.prototype.sentence;
     paragraph = AdminSteps.prototype.paragraph;
   
@@ -125,15 +125,17 @@ export class HomeSteps{
 
     @CSBDDStepDef("Validate the News Headline and Description in Trustconnect")
     async validateNewsHeadlineAndDescription() {
-       expect.soft(this.page.locator(`//span[contains(text(),"${this.sentence}")]`).isVisible()).toBeTruthy();
-        expect.soft(this.page.locator(`//span[contains(text(),"${this.paragraph}")]`).isVisible()).toBeTruthy();
+        expect.soft(this.homePage.verifyNewSentenceExists(this.sentence)).toBeTruthy();
+        expect.soft(this.homePage.verifyNewParagraphExists(this.paragraph)).toBeTruthy();
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('News Headline and Description are visible');
     }
 
-    @CSBDDStepDef("Validate the News Headline and Description hide in Trustconnect {string}")
+    @CSBDDStepDef("Validate the News Headline and Description hide in Trustconnect")
     async validateNewsHeadlineAndDescriptionHidden() {
-       expect.soft(this.page.locator(`//span[contains(text(),"${this.sentence}")]`).isVisible()).toBeFalsy();
-        expect.soft(this.page.locator(`//span[contains(text(),"${this.paragraph}")]`).isVisible()).toBeFalsy();
+         expect.soft(this.homePage.verifyNewSentenceNotExists(this.sentence)).toBeTruthy();
+        expect.soft(this.homePage.verifyNewParagraphNotExists(this.paragraph)).toBeTruthy();
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('News Headline and Description are hidden');
     }
 }

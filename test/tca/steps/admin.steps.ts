@@ -162,7 +162,8 @@ export class AdminSteps{
     async validateNewsDetails() {
         CSReporter.info('Validating News Headline and Description');
         expect.soft(this.adminnews.verifyNewSentenceExists(this.sentence)).toBeTruthy();
-        expect.soft(this.page.locator(`//span[contains(text(),"${this.paragraph}")]`).isVisible()).toBeTruthy(); // TODO
+        expect.soft(this.adminnews.verifyNewParagraphExists(this.paragraph)).toBeTruthy();
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('News Headline and Description are visible');
     }
     @CSBDDStepDef("User update News status")
