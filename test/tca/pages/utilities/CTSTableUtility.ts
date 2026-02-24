@@ -75,7 +75,7 @@ export class CTSTableUtilityPage extends CSBasePage {
     private readonly tablePaginationDisplayOptions: string = "//ul[@class='ctsjv-paginator__items-list']//li";
     private readonly tableRoot: string = ".ctsjv-table";
 
-    private readonly baseWebElementRoot!: any; // This will be set to the root of the table if provided in the constructor, otherwise it will default to the page root
+    private baseWebElementRoot: any; // This will be set to the root of the table if provided in the constructor, otherwise it will default to the page root
 
     /**
      * Optional constructor allows injecting a base `CSWebElement` root at runtime.
@@ -84,6 +84,8 @@ export class CTSTableUtilityPage extends CSBasePage {
     constructor(baseWebElementRoot?: CSWebElement) {
         super();
         if (baseWebElementRoot) {
+            this.baseWebElementRoot = baseWebElementRoot;
+        } else {
             this.baseWebElementRoot = this.page.locator(this.tableRoot);
         }
     }
@@ -97,7 +99,8 @@ export class CTSTableUtilityPage extends CSBasePage {
      * @returns True if the table was ready for interactions
      */
     public async waitForPageReady(){
-        return await this.page.locator(this.tableRow).isPresentWithTimeout(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+        const element = this.baseWebElementRoot.locator(this.tableRow);
+        return await element.first().waitFor({ state: 'visible', timeout: Number(process.env.EXPECT_TIMEOUT) || 10000 });
     }
 
     /**
@@ -111,8 +114,9 @@ export class CTSTableUtilityPage extends CSBasePage {
         
         CSReporter.info("Looking for a header with the name: " + columnName);
         for (let i = 0; i < headerElements.length; i++) {
-            const elementText = await headerElements[i].innerText();
-            if (elementText === columnName) {
+            const elementText = (await headerElements[i].innerText()).trim();
+            CSReporter.info("Found header with the name: " + elementText + " at column number: " + i);
+            if (elementText.includes(columnName)) {
                 return i;
             }
         }
@@ -126,12 +130,12 @@ export class CTSTableUtilityPage extends CSBasePage {
      */
     public async clickOnHeader(columnName: string) {
         const headerLocator = (await this.tableHeaderCell.getLocatorInfo()).selectorValue;
-        const headerElements = await this.page.locator(headerLocator).all();  
+        const headerElements = await this.baseWebElementRoot.locator(headerLocator).all();  
         
         CSReporter.info("Looking for a header to click on with the name: " + columnName);
         for (const element of headerElements) {
-            const elementText = await element.innerText();
-            if (elementText === columnName) {
+            const elementText = await element.innerText().trim();
+            if (elementText.includes(columnName)) {
                 await element.click();
                 CSReporter.pass("Clicked on the header with the name: " + columnName);
                 await this.page.locator(this.tableRow).waitForVisible(); // Make sure the table has reloaded
@@ -151,12 +155,12 @@ export class CTSTableUtilityPage extends CSBasePage {
             throw new Error("Could not find the header with the name: " + headerName);
         }
 
-        const rows = await this.page.locator(this.tableRow).all();
+        const rows = await this.baseWebElementRoot.locator(this.tableRow).all();
         for (const row of rows) {
             const cells = await row.locator(this.tableRowCell).all();
             if (cells.length > headerIndex) {
-                const cellText = await cells[headerIndex].innerText();
-                if (cellText === cellValue) {
+                const cellText = await cells[headerIndex].innerText().trim();
+                if (cellText.includes(cellValue)) {
                     await cells[headerIndex].locator(this.clickObject).click();
                     CSReporter.pass("Clicked on the cell with the value: " + cellValue);
                     return;
