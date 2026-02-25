@@ -5,7 +5,6 @@ import { CTSTableUtilityPage } from '../utilities/CTSTableUtility';
 
 @CSPage('tca-requests')
 export class TCARequestsPage extends CSBasePage {
-    private readonly tableUtility: CTSTableUtilityPage = new CTSTableUtilityPage();
 
     @CSGetElement({ 
         xpath: '//div[@class="main-pg-text"]',
@@ -98,7 +97,9 @@ export class TCARequestsPage extends CSBasePage {
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true
     })
-        public readonly newRequestButton!: CSWebElement;       
+        public readonly newRequestButton!: CSWebElement; 
+        
+    private readonly tableUtility: CTSTableUtilityPage = new CTSTableUtilityPage();      
 
     protected initializeElements(): void {
         CSReporter.debug('Trust Connect Admin Requests Page elements initialized');
@@ -113,7 +114,10 @@ export class TCARequestsPage extends CSBasePage {
      * @returns A CTSTableUtilityPage object to interact with
      */
     public async getRequestTable(): Promise<CTSTableUtilityPage> {
-        await this.tableUtility.waitForPageReady();
-        return this.tableUtility;
+        const ready = await this.tableUtility.waitForPageReady();
+        if(ready){
+            return this.tableUtility;
+        }
+        throw new Error('Requests Table was not ready for interaction within the expected time');
     }
 }
