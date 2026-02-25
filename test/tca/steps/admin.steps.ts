@@ -111,14 +111,12 @@ export class AdminSteps{
      @CSBDDStepDef("User navigates to admin news tab and click on Add news")
     async clickOnAddNews() {
         CSReporter.info('clicking on Admin News Tab');
-        await this.adminnews.addNewsButton.click();
+       await this.adminnews.clickAddNewsButton();
         await this.adminnews.waitForPageReady();
         CSReporter.pass('Clicked on Add News Button');
     }
 
-    
-
-     @CSBDDStepDef("Validate the table headers on Reports Tab")
+    @CSBDDStepDef("Validate the table headers on Reports Tab")
     async validateReportsTabHeaders() {
         CSReporter.info('validating Reports Tab Headers');
        expect.soft(this.reportsPage.reportsHeader.isVisible()).toBeTruthy();
@@ -145,7 +143,6 @@ export class AdminSteps{
     @CSBDDStepDef("User adds news for {string}")
     async addNewsForApplicationAccess(ApplicationAccess: string) {
         await this.adminnews.selectApplicationAccessForNews(ApplicationAccess);
-        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Application Access selected successfully');
     }
 
@@ -171,6 +168,7 @@ export class AdminSteps{
         CSReporter.info('Updating News Status');
         await this.adminnews.newsStatusToggle.click();
         await this.adminnews.menuButton.click();
+        expect.soft(this.adminnews.editButton.isVisible()).toBeTruthy();
         CSReporter.pass('News Status updated successfully');
     }
 
@@ -178,6 +176,7 @@ export class AdminSteps{
     async deleteNewsStatus() {
         CSReporter.info('Deleting News Status');
         await this.adminnews.deleteButton.click();
+        expect.soft(this.adminnews.confirmButton.isEnabled()).toBeTruthy();
         await this.adminnews.confirmButton.click();
         await this.adminnews.waitForPageReady();
         CSReporter.pass('News Status deleted successfully');

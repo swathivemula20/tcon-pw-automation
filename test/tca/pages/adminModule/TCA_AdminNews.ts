@@ -293,4 +293,12 @@ export class TCAAdminNews extends CSBasePage {
     public async verifyNewParagraphExists(paragraph: string){
         return this.page.locator(`//span[contains(text(),"${paragraph}")]`).isVisible(); 
     }
+
+    public async clickAddNewsButton(){      
+        CSReporter.info('Clicking Add News Button');
+        await this.addNewsButton.click({force: true});
+        CSReporter.pass('Add News Button clicked successfully');
+        return this.newsHeadlineInput.isVisible(); 
+    }
+
 }
