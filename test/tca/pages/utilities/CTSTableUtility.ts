@@ -1,9 +1,10 @@
 import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwright-test-framework/core';
+import { Locator } from '@computershare.cct/cs-playwright-test-framework/dist/types/playwright-mock.js';
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 
 @CSPage('tca-table-utility')
-export class CTSTableUtilityPage extends CSBasePage {
+export class CTSTableUtility extends CSBasePage {
 
     @CSGetElement({
         css: ".ctsjv-table__header",
@@ -78,8 +79,8 @@ export class CTSTableUtilityPage extends CSBasePage {
     private baseWebElementRoot: any; // This will be set to the root of the table if provided in the constructor, otherwise it will default to the page root
 
     /**
-     * Optional constructor allows injecting a base `CSWebElement` root at runtime.
-     * @param baseWebElementRoot An optional `CSWebElement` to scope element lookups
+     * Optional constructor allows injecting a base `playwright locator` root at runtime. If not provided, the utility will default to using the entire page as the root for element lookups.
+     * @param baseWebElementRoot An optional `locator` to scope element lookups
      */
     constructor(baseWebElementRoot?: CSWebElement) {
         super();
@@ -99,8 +100,10 @@ export class CTSTableUtilityPage extends CSBasePage {
      * @returns True if the table was ready for interactions
      */
     public async waitForPageReady(){
+        CSReporter.debug("Waiting for the table to be ready for interactions. Checking for rows under the root: " + this.baseWebElementRoot);
         const element = this.baseWebElementRoot.locator(this.tableRow);
-        return await element.first().waitFor({ state: 'visible', timeout: Number(process.env.EXPECT_TIMEOUT) || 10000 });
+        CSReporter.debug("Waiting for the table rows to be visible for: " + element);
+        await this.baseWebElementRoot.waitFor({ state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 }); 
     }
 
     /**

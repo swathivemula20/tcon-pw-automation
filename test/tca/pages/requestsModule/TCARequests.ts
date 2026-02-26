@@ -1,7 +1,7 @@
 import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwright-test-framework/core';
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
-import { CTSTableUtilityPage } from '../utilities/CTSTableUtility';
+import { CTSTableUtility } from '../utilities/CTSTableUtility';
 
 @CSPage('tca-requests')
 export class TCARequestsPage extends CSBasePage {
@@ -99,25 +99,22 @@ export class TCARequestsPage extends CSBasePage {
     })
         public readonly newRequestButton!: CSWebElement; 
         
-    private readonly tableUtility: CTSTableUtilityPage = new CTSTableUtilityPage();      
+    private readonly tableUtility: CTSTableUtility = new CTSTableUtility();      
 
     protected initializeElements(): void {
         CSReporter.debug('Trust Connect Admin Requests Page elements initialized');
     }
 
     public async waitForPageReady(){
-        return this.clearButton.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+        return await this.sendToIDPButton.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
     }
 
     /**
      * Checks that the Requests Table is ready for interaction and returns the table utility object to interact with it
-     * @returns A CTSTableUtilityPage object to interact with
+     * @returns A CTSTableUtility object to interact with
      */
-    public async getRequestTable(): Promise<CTSTableUtilityPage> {
-        const ready = await this.tableUtility.waitForPageReady();
-        if(ready){
-            return this.tableUtility;
-        }
-        throw new Error('Requests Table was not ready for interaction within the expected time');
+    public async getRequestTable(): Promise<CTSTableUtility> {
+        await this.tableUtility.waitForPageReady();
+        return this.tableUtility;
     }
 }
