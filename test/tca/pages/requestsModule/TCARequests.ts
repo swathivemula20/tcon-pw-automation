@@ -1,9 +1,11 @@
 import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwright-test-framework/core';
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
+import { CTSTableUtility } from '../utilities/CTSTableUtility';
 
 @CSPage('tca-requests')
 export class TCARequestsPage extends CSBasePage {
+
     @CSGetElement({ 
         xpath: '//div[@class="main-pg-text"]',
         description: 'Request Page Header',
@@ -95,13 +97,24 @@ export class TCARequestsPage extends CSBasePage {
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true
     })
-        public readonly newRequestButton!: CSWebElement;       
+        public readonly newRequestButton!: CSWebElement; 
+        
+    private readonly tableUtility: CTSTableUtility = new CTSTableUtility();      
 
     protected initializeElements(): void {
         CSReporter.debug('Trust Connect Admin Requests Page elements initialized');
     }
 
     public async waitForPageReady(){
-        return this.clearButton.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+        return await this.sendToIDPButton.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+    }
+
+    /**
+     * Checks that the Requests Table is ready for interaction and returns the table utility object to interact with it
+     * @returns A CTSTableUtility object to interact with
+     */
+    public async getRequestTable(): Promise<CTSTableUtility> {
+        await this.tableUtility.waitForPageReady();
+        return this.tableUtility;
     }
 }
