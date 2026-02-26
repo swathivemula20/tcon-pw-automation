@@ -154,7 +154,6 @@ export class AdminSteps{
         CSReporter.pass('Clicked on Save News Button');
     }
 
-    
     @CSBDDStepDef("Validate the News Headline and Description in News tab")
     async validateNewsDetails() {
         CSReporter.info('Validating News Headline and Description');
@@ -168,7 +167,7 @@ export class AdminSteps{
         CSReporter.info('Updating News Status');
         await this.adminnews.newsStatusToggle.click();
         await this.adminnews.menuButton.click();
-        expect.soft(this.adminnews.editButton.isVisible()).toBeTruthy();
+        expect.soft(this.adminnews.deleteButton.isVisible()).toBeTruthy();
         CSReporter.pass('News Status updated successfully');
     }
 
@@ -181,6 +180,17 @@ export class AdminSteps{
         await this.adminnews.waitForPageReady();
         CSReporter.pass('News Status deleted successfully');
     }
+
+    
+    @CSBDDStepDef(" Validate the Public PreLogin news")
+    async validatePublicPreLoginNews() {
+        CSReporter.info('Validating Public PreLogin News');
+        expect.soft(this.adminnews.publicPreLoginButton.isVisible()).toBeTruthy();
+        CSReporter.pass('Public PreLogin News is visible');
+        await this.adminnews.waitForPageReady();
+        CSReporter.pass('News Status deleted successfully');
+    }
+
 
     
 

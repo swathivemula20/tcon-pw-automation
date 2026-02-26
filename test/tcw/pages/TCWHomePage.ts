@@ -145,6 +145,8 @@ export class TCWHomePage extends CSBasePage {
     })
     public readonly termsConditionsLink!: CSWebElement;
 
+     
+
     // Relationship Team Member Selectors
     private readonly relationshipMemberRoot: string = ".rel-team-section";
     private readonly relationshipMemberName: string = ".rel-team-details .rel-team-name";
@@ -235,4 +237,6 @@ export class TCWHomePage extends CSBasePage {
     public async verifyNewParagraphNotExists(paragraph: string){
         return !this.page.locator(`//span[contains(text(),"${paragraph}")]`).isVisible(); 
     }
+
+   
 }
