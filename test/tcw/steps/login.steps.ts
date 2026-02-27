@@ -41,7 +41,7 @@ export class LoginSteps{
     }
     @CSBDDStepDef("Validate the Public PreLogin news")
     async validatePublicNewsPreLogin() {
-         expect.soft(this.landingPage.verifyPublicNewsContentVisible()).toBeTruthy();
+         expect.soft(this.landingPage.publicNewsContent.isVisible()).toBeTruthy();
         await this.landingPage.publicNewsDoneButton.click();
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Public News Content is visible');
@@ -49,7 +49,7 @@ export class LoginSteps{
    
 @CSBDDStepDef("Validate the Public PreLogin news hide in Trustconnect")
     async validatePublicNewsPreLoginHidden() {
-         expect.soft(this.landingPage.verifyPublicNewsContentHidden()).toBeTruthy();
+         expect.soft(this.landingPage.publicNewsContent.isHidden()).toBeTruthy();
          expect.soft(this.landingPage.loginButton.isVisible()).toBeTruthy();
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Public News Content is hidden');

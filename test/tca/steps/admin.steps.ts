@@ -167,7 +167,7 @@ export class AdminSteps{
         CSReporter.info('Updating News Status');
         await this.adminnews.newsStatusToggle.click();
         await this.adminnews.menuButton.click();
-        expect.soft(this.adminnews.deleteButton.isVisible()).toBeTruthy();
+        expect(this.adminnews.deleteButton.isVisible()).toBeTruthy();
         CSReporter.pass('News Status updated successfully');
     }
 
@@ -175,7 +175,7 @@ export class AdminSteps{
     async deleteNewsStatus() {
         CSReporter.info('Deleting News Status');
         await this.adminnews.deleteButton.click();
-        expect.soft(this.adminnews.confirmButton.isEnabled()).toBeTruthy();
+        expect(this.adminnews.deleteConfirmationModal.isVisible()).toBeTruthy();
         await this.adminnews.confirmButton.click();
         await this.adminnews.waitForPageReady();
         CSReporter.pass('News Status deleted successfully');
@@ -185,7 +185,7 @@ export class AdminSteps{
     @CSBDDStepDef(" Validate the Public PreLogin news")
     async validatePublicPreLoginNews() {
         CSReporter.info('Validating Public PreLogin News');
-        expect.soft(this.adminnews.publicPreLoginButton.isVisible()).toBeTruthy();
+        expect(this.adminnews.publicPreLoginButton.isVisible()).toBeTruthy();
         CSReporter.pass('Public PreLogin News is visible');
         await this.adminnews.waitForPageReady();
         CSReporter.pass('News Status deleted successfully');

@@ -186,7 +186,16 @@ export class TCAAdminNews extends CSBasePage {
     public readonly newsStatusToggle!: CSWebElement;
 
     @CSGetElement({ 
-        xpath: '//span[text()="Confirm"]',
+        css: '.tc-admin-modal',
+        description: 'Delete Confirmation Modal',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+    })
+    public readonly deleteConfirmationModal!: CSWebElement;
+
+     @CSGetElement({ 
+        css: 'div > div.ctsjv-panel__footer > div > button.ctsjv-button.ctsjv-button--primary',
         description: 'Confirm Button',
         waitForVisible: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,

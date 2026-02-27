@@ -113,11 +113,5 @@ export class TCWLandingPage extends CSBasePage {
         await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
         return new TCWLoginPage(); 
     }
-      public async verifyPublicNewsContentVisible(){
-        return this.publicNewsContent.isVisible();
-    }
-
-   public async verifyPublicNewsContentHidden(){
-        return !this.publicNewsContent.isVisible();
-    } 
+    
 }

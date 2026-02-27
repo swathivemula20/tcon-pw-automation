@@ -4,7 +4,7 @@ Feature: TCA AdminNews Display Validations
   I want to verify the Admin News Display Validations works correctly in TCW 
   
   @smoke @TCA @AdminNews
-  Scenario Outline: Verify that a user can login successfully to TCA
+  Scenario: Verify that a user can add news to all modules successfully
     Given I navigate to the TCA
     Then I login to TCA with user "<Username>" and password "<Password>" 
     And click on Admin Module
@@ -13,7 +13,6 @@ Feature: TCA AdminNews Display Validations
     And User adds news for "<Application Access>"
     And User clicks on save button to save the added news
     And Validate the News Headline and Description in News tab
-   # And User clicks on Logout Link
     Given I navigate to the TCW
     When I click on the Login button
     Then I login with user "<TCWUsername>" and password "<TCWPassword>"
@@ -23,7 +22,7 @@ Feature: TCA AdminNews Display Validations
  Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "TrustConnect", "filter": "Role=Superuser"}
 
  @TCA @AdminNews
-Scenario Outline: Admin Tab_Add News_In_Active 
+Scenario: Admin Tab_Add News_In_Active for All Modules
    Given I navigate to the TCA
     Then I login to TCA with user "<Username>" and password "<Password>" 
     And click on Admin Module

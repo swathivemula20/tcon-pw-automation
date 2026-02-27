@@ -133,8 +133,8 @@ export class HomeSteps{
 
     @CSBDDStepDef("Validate the News Headline and Description hide in Trustconnect")
     async validateNewsHeadlineAndDescriptionHidden() {
-         expect.soft(this.homePage.verifyNewSentenceNotExists(this.sentence)).toBeTruthy();
-        expect.soft(this.homePage.verifyNewParagraphNotExists(this.paragraph)).toBeTruthy();
+        expect.soft(this.homePage.verifyNewSentenceExists(this.sentence)).toBeFalsy();
+        expect.soft(this.homePage.verifyNewParagraphExists(this.paragraph)).toBeFalsy();
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('News Headline and Description are hidden');
     }

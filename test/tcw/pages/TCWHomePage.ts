@@ -230,13 +230,5 @@ export class TCWHomePage extends CSBasePage {
         return this.page.locator(`//span[contains(text(),"${paragraph}")]`).isVisible(); 
     }
 
-    public async verifyNewSentenceNotExists(sentence: string){
-        return !this.page.locator(`//span[contains(text(),"${sentence}")]`).isVisible(); 
-    }
-
-    public async verifyNewParagraphNotExists(paragraph: string){
-        return !this.page.locator(`//span[contains(text(),"${paragraph}")]`).isVisible(); 
-    }
-
    
 }
