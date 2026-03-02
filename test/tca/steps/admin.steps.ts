@@ -1,20 +1,22 @@
-import { CSBDDStepDef, Page, StepDefinitions } from "@computershare.cct/cs-playwright-test-framework";
+import { CSBDDStepDef, CSPage, CSWebElement, Page, StepDefinitions, CSBasePage } from "@computershare.cct/cs-playwright-test-framework";
+import { expect } from "@playwright/test";
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 import { TCAAdminNews } from "../pages/adminModule/TCA_AdminNews";
 import { TCAModuleNavigation } from "../pages/TCA_ModuleNavigation";
-import { expect } from "@playwright/test";
 import { TCAAdminHelpContent } from "../pages/adminModule/TCAAdminHelpContent";
 import { TCAAdminHelpDocuments } from "../pages/adminModule/TCA_AdminHelpDocuments";
 import { TCAAdminReports } from "../pages/adminModule/TCA_AdminReports";
-
+import { faker } from "@faker-js/faker";  
 
 @StepDefinitions
 export class AdminSteps{
+
+  
    
     @Page("tca-adminnews")
-     adminnews!: TCAAdminNews;
+    private readonly adminnews!: TCAAdminNews;
 
-    @Page("tca-admin")
+    @Page("tca-module-navigation")
     admin!: TCAModuleNavigation;
 
      @Page("tca-help-content")
@@ -26,10 +28,14 @@ export class AdminSteps{
       @Page("tca-admin-reports")
       reportsPage!: TCAAdminReports;
 
+      paragraph = faker.word.words(2);
+      sentence = faker.word.words(2);
+
     @CSBDDStepDef("click on Admin Module")
-    async clickInAdminModule() {
+    async clickAdminButton() {
         CSReporter.info('clicking on Admin Module');
-        this.adminnews = await this.admin.clickAdminButton();
+        await this.admin.clickAdminButton();
+        await this.admin.waitForPageReady();
         CSReporter.pass('Clicked on Admin Module');
     }
 
@@ -102,15 +108,96 @@ export class AdminSteps{
         await this.reportsPage.waitForPageReady();
         CSReporter.pass('Clicked on Reports Tab');
     }
-     @CSBDDStepDef("Validate the table headers on Reports Tab")
+     @CSBDDStepDef("User navigates to admin news tab and click on Add news")
+    async clickOnAddNews() {
+        CSReporter.info('clicking on Admin News Tab');
+       await this.adminnews.clickAddNewsButton();
+        await this.adminnews.waitForPageReady();
+        CSReporter.pass('Clicked on Add News Button');
+    }
+
+    @CSBDDStepDef("Validate the table headers on Reports Tab")
     async validateReportsTabHeaders() {
         CSReporter.info('validating Reports Tab Headers');
        expect.soft(this.reportsPage.reportsHeader.isVisible()).toBeTruthy();
         CSReporter.pass('Validate the table headers on Reports Tab successfull');
+        
 
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Report Tab is displayed with correct user specific elements');
     }
 
-   
+     @CSBDDStepDef("User enters News Headline and Description in Add News screen")
+    async enterNewsDetails() {
+        CSReporter.info('Entering News Headline and Description');
+        await this.adminnews.newsHeadlineInput.fill(this.sentence);
+        await this.adminnews.newsDescription.fill(this.paragraph);
+        await this.adminnews.frenchNewsHeadline.fill(this.sentence);
+        await this.adminnews.frenchNewsDescription.fill(this.paragraph);
+        await this.adminnews.activeStatusButton.click();
+        CSReporter.pass('News Headline and Description entered successfully');
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('Report Tab is displayed with correct user specific elements');
+    }
+
+    @CSBDDStepDef("User adds news for {string}")
+    async addNewsForApplicationAccess(ApplicationAccess: string) {
+        await this.adminnews.selectApplicationAccessForNews(ApplicationAccess);
+        CSReporter.pass('Application Access selected successfully');
+    }
+
+    @CSBDDStepDef("User clicks on save button to save the added news")
+    async clickOnSaveNews() {
+        CSReporter.info('Clicking on Save Button to save the added news');
+        await this.adminnews.saveButton.click();
+        await this.adminnews.waitForPageReady();
+        CSReporter.pass('Clicked on Save News Button');
+    }
+
+    @CSBDDStepDef("Validate the News Headline and Description in News tab")
+    async validateNewsDetails() {
+        CSReporter.info('Validating News Headline and Description');
+        expect.soft(this.adminnews.verifyNewSentenceExists(this.sentence)).toBeTruthy();
+        expect.soft(this.adminnews.verifyNewParagraphExists(this.paragraph)).toBeTruthy();
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('News Headline and Description are visible');
+    }
+    @CSBDDStepDef("User update News status")
+    async updateNewsStatus() {
+        CSReporter.info('Updating News Status');
+        await this.adminnews.newsStatusToggle.click();
+        await this.adminnews.menuButton.click();
+        expect(this.adminnews.deleteButton.isVisible()).toBeTruthy();
+        CSReporter.pass('News Status updated successfully');
+    }
+
+    @CSBDDStepDef("User Delete News status")
+    async deleteNewsStatus() {
+        CSReporter.info('Deleting News Status');
+        await this.adminnews.deleteButton.click();
+        expect(this.adminnews.deleteConfirmationModal.isVisible()).toBeTruthy();
+        await this.adminnews.confirmButton.click();
+        await this.adminnews.waitForPageReady();
+        CSReporter.pass('News Status deleted successfully');
+    }
+
+    
+    @CSBDDStepDef(" Validate the Public PreLogin news")
+    async validatePublicPreLoginNews() {
+        CSReporter.info('Validating Public PreLogin News');
+        expect(this.adminnews.publicPreLoginButton.isVisible()).toBeTruthy();
+        CSReporter.pass('Public PreLogin News is visible');
+        await this.adminnews.waitForPageReady();
+        CSReporter.pass('News Status deleted successfully');
+    }
+
+
+    
+
+
 }
+
+
+
+   
+
