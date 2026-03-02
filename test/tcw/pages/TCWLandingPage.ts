@@ -12,7 +12,7 @@ export class TCWLandingPage extends CSBasePage {
         waitForVisible: true,
         selfHeal: true
     })
-    private readonly helpButton!: CSWebElement;
+    public readonly helpButton!: CSWebElement;
 
     @CSGetElement({
         css: 'form[name="login-form"] .login-btn',
@@ -94,5 +94,12 @@ export class TCWLandingPage extends CSBasePage {
         CSReporter.info(`Login button clicked`);
         await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
         return new TCWLoginPage(); 
+    }
+
+    public async clickHelpButton() {
+        await this.helpButton.waitFor({ state: 'visible', timeout: this.config.getNumber('ACTION_TIMEOUT', 10000) });
+        await this.helpButton.click();
+        CSReporter.info(`Help button clicked`);
+        await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
     }
 }

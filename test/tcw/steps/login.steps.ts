@@ -39,4 +39,10 @@ export class LoginSteps{
         CSReporter.pass('Login successful');
     }
    
+    @CSBDDStepDef("I click on the Help button")
+    async clickOnHelpButton() {
+        CSReporter.info('Clicking on the help button');
+        this.helpPage = await this.landingPage.clickHelpButton();
+        CSReporter.pass('Navigated to the TCW Login Page');
+    }
 }
