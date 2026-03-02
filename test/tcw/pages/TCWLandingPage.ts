@@ -24,7 +24,7 @@ export class TCWLandingPage extends CSBasePage {
             'css:form[name="login-form"] button.primary:nth-of-type(1)'
         ]
     })
-    private readonly loginButton!: CSWebElement;
+    public readonly loginButton!: CSWebElement;
 
     @CSGetElement({
         css: 'img[src="/assets/images/computershare_white.svg"]',
@@ -50,6 +50,24 @@ export class TCWLandingPage extends CSBasePage {
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000
     })
     private readonly welcomeMessage!: CSWebElement;
+
+    @CSGetElement({ 
+        id: 'doneButton',
+        description: 'Done Button',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly publicNewsDoneButton!: CSWebElement;
+
+     @CSGetElement({ 
+        css: '.public-news-content',
+        description: 'Public News Content',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly publicNewsContent!: CSWebElement;
 
     @CSGetElement({
         css: 'footer div > span',
@@ -95,6 +113,7 @@ export class TCWLandingPage extends CSBasePage {
         await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
         return new TCWLoginPage(); 
     }
+<<<<<<< HEAD
 
     public async clickHelpButton() {
         await this.helpButton.waitFor({ state: 'visible', timeout: this.config.getNumber('ACTION_TIMEOUT', 10000) });
@@ -102,4 +121,7 @@ export class TCWLandingPage extends CSBasePage {
         CSReporter.info(`Help button clicked`);
         await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
     }
+=======
+    
+>>>>>>> main
 }

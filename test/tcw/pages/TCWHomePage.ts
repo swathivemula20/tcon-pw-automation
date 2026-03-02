@@ -145,6 +145,8 @@ export class TCWHomePage extends CSBasePage {
     })
     public readonly termsConditionsLink!: CSWebElement;
 
+     
+
     // Relationship Team Member Selectors
     private readonly relationshipMemberRoot: string = ".rel-team-section";
     private readonly relationshipMemberName: string = ".rel-team-details .rel-team-name";
@@ -218,4 +220,15 @@ export class TCWHomePage extends CSBasePage {
         CSReporter.pass('Navigated to Client Inquiries Page');
         return newPage;
     }
+
+    
+    public async verifyNewSentenceExists(sentence: string){
+        return this.page.locator(`//span[contains(text(),"${sentence}")]`).isVisible(); // Once I have the table class finished, we should update this to use that instead of searching this way. Prevents catching a duplicate data on the screen.
+    }
+
+    public async verifyNewParagraphExists(paragraph: string){
+        return this.page.locator(`//span[contains(text(),"${paragraph}")]`).isVisible(); 
+    }
+
+   
 }

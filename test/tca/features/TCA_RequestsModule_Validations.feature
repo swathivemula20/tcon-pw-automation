@@ -8,6 +8,7 @@ Feature: TCA Requests Validations
     Given I navigate to the TCA
     When I login to TCA with user "<Username>" and password "<Password>" 
     And I click on Requests Module
-    Then I validate the Request Page is displayed with correct elements 
+    Then I validate the Request Page is displayed with correct elements
+    And I verify that the Requests Table has the correct headers
 
   Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "TrustConnect", "filter": "Role=Superuser"}
