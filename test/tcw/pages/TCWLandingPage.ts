@@ -113,7 +113,6 @@ export class TCWLandingPage extends CSBasePage {
         await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
         return new TCWLoginPage(); 
     }
-<<<<<<< HEAD
 
     public async clickHelpButton() {
         await this.helpButton.waitFor({ state: 'visible', timeout: this.config.getNumber('ACTION_TIMEOUT', 10000) });
@@ -121,7 +120,5 @@ export class TCWLandingPage extends CSBasePage {
         CSReporter.info(`Help button clicked`);
         await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
     }
-=======
     
->>>>>>> main
 }

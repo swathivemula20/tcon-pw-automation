@@ -4,6 +4,7 @@ import { TCWLandingPage } from "../pages/TCWLandingPage";
 import { TCWLoginPage } from "../pages/TCWLoginPage";
 import { TCWHomePage } from "../pages/TCWHomePage";
 import { expect } from "@playwright/test";
+import { TCWHelpPageBeforeLogin } from "../pages/TCWHelpPageBeforeLogin";
 
 @StepDefinitions
 export class LoginSteps{
@@ -16,6 +17,9 @@ export class LoginSteps{
 
     @Page("tcw-home")
     private homePage!: TCWHomePage;
+
+    @Page("tcw-help-before-login")
+    private helpPage!: TCWHelpPageBeforeLogin;
 
     @CSBDDStepDef("I navigate to the TCW")
     async navigateToTCW() {
@@ -55,10 +59,19 @@ export class LoginSteps{
         CSReporter.pass('Public News Content is hidden');
     }
    
-    @CSBDDStepDef("I click on the Help button")
-    async clickOnHelpButton() {
+    @CSBDDStepDef("I click on the Help button before login")
+    async clickOnHelpButtonBeforeLogin() {
         CSReporter.info('Clicking on the help button');
-        this.helpPage = await this.landingPage.clickHelpButton();
-        CSReporter.pass('Navigated to the TCW Login Page');
+       await this.landingPage.clickHelpButton();
+        CSReporter.pass('Navigated to the TCW Help Page Before Login');
     }
+
+        @CSBDDStepDef("Validate the Contact Us heading in the Help page")
+    async validateContactUsHeading() {
+        CSReporter.info('Validating the Contact Us heading in the Help page');
+       expect.soft(this.helpPage.contactUsHeading.isVisible()).toBeTruthy();
+        CSReporter.pass('Contact Us heading is visible in the Help page');
+    }
+
+
 }
