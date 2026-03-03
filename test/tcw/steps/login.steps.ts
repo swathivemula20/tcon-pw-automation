@@ -71,7 +71,11 @@ export class LoginSteps{
         CSReporter.info('Validating the Contact Us heading in the Help page');
        expect.soft(this.helpPage.contactUsHeading.isVisible()).toBeTruthy();
         CSReporter.pass('Contact Us heading is visible in the Help page');
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail'); // Should end the test if we find a fail.
+        CSReporter.pass('Validated the Contact Us heading in the Help page');
     }
+    
+    
 
 
 }
