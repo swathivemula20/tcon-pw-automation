@@ -13,8 +13,9 @@
     "test:tca:sit": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tca/features",
     "test:tca:uat": "cross-env PROJECT=tcpw ENVIRONMENT=uat npx cs-playwright-test --feature=test/tca/features",
     "test:tca:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tca/features/TCA_ValidateAdminNews_TCW.feature",
-    "debug:tca:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit PWDEBUG=1 npx cs-playwright-test --feature=test/tca/features/TCA_ValidateAdminNews_TCW.feature --inspect"
-    
+    "debug:tca:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit PWDEBUG=1 npx cs-playwright-test --feature=test/tca/features/TCA_ValidateAdminNews_TCW.feature --inspect",
+    "test:tcwinquiry:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tcw/features/TCW_Client_Inquiries_Display_Validation.feature",
+    "test:tcwinquiry:firsttime": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tcw/features/TCWFirstTimeInquiry.feature"
   },
   "keywords": [
     "automation",

@@ -24,6 +24,18 @@ export class LoginSteps{
         CSReporter.pass('Navigated to TCW application');
     }
 
+    @CSBDDStepDef("I click on the OK button")
+    async clickOnOkButton() {
+        CSReporter.info('Dismissing pre-login pop-up (OK/DONE)');
+        const isPopupVisible = await this.landingPage.publicNewsDoneButton.isVisibleWithTimeout(5000);
+        if (isPopupVisible) {
+            await this.landingPage.publicNewsDoneButton.click();
+            CSReporter.pass('Pre-login pop-up dismissed');
+            return;
+        }
+        CSReporter.pass('Pre-login pop-up was not displayed');
+    }
+
     @CSBDDStepDef("I click on the Login button")
     async clickOnLoginButton() {
         CSReporter.info('Clicking on the login button');
@@ -33,7 +45,22 @@ export class LoginSteps{
 
      @CSBDDStepDef("I login with user {string} and password {string}")
     async loginWithCredentials(username: string, password: string) {
-        CSReporter.info(`Logging in with username: ${username}`);
+        const passwordLength = password?.length ?? 0;
+        const maskedPassword = passwordLength > 0 ? '*'.repeat(Math.min(passwordLength, 8)) : '<empty>';
+        const shouldPrintFullCredentials = (process.env.DEBUG_CREDENTIALS ?? '').toLowerCase() === 'true';
+
+        if (shouldPrintFullCredentials) {
+            // WARNING: Do NOT enable DEBUG_CREDENTIALS in shared logs/CI; this prints secrets.
+            // Set DEBUG_CREDENTIALS=true only for local debugging.
+            // eslint-disable-next-line no-console
+            console.log(`[DEBUG][TCW] Login credentials => Username: ${username} | Password: ${password}`);
+            CSReporter.info(`[DEBUG][TCW] Logging in with username: ${username} (password len=${passwordLength})`);
+        } else {
+            // eslint-disable-next-line no-console
+            console.log(`[DEBUG][TCW] Login username: ${username} | Password: ${maskedPassword} (len=${passwordLength})`);
+            CSReporter.info(`Logging in with username: ${username} (password len=${passwordLength})`);
+        }
+
         await this.loginPage.enterUsername(username);
         await this.loginPage.enterPassword(password);
         this.homePage = await this.loginPage.clickNextButton();
