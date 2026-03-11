@@ -2,6 +2,7 @@ import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwrig
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 import { TCWLoginPage } from './TCWLoginPage';
+import { clickWithHighlight } from '../utils/uiHelpers';
 
 @CSPage('tcw-landing')
 export class TCWLandingPage extends CSBasePage {
@@ -108,7 +109,7 @@ export class TCWLandingPage extends CSBasePage {
 
     public async clickLoginButton() {
         await this.loginButton.waitFor({ state: 'visible', timeout: this.config.getNumber('ACTION_TIMEOUT', 10000) });
-        await this.loginButton.click();
+        await clickWithHighlight(this.loginButton, this.page);
         CSReporter.info(`Login button clicked`);
         await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
         return new TCWLoginPage(); 

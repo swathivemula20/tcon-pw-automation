@@ -4,6 +4,7 @@ import { TCWLandingPage } from "../pages/TCWLandingPage";
 import { TCWLoginPage } from "../pages/TCWLoginPage";
 import { TCWHomePage } from "../pages/TCWHomePage";
 import { expect } from "@playwright/test";
+import { clickWithHighlight, isVisibleWithHighlight } from "../utils/uiHelpers";
 
 @StepDefinitions
 export class LoginSteps{
@@ -29,7 +30,7 @@ export class LoginSteps{
         CSReporter.info('Dismissing pre-login pop-up (OK/DONE)');
         const isPopupVisible = await this.landingPage.publicNewsDoneButton.isVisibleWithTimeout(5000);
         if (isPopupVisible) {
-            await this.landingPage.publicNewsDoneButton.click();
+            await clickWithHighlight(this.landingPage.publicNewsDoneButton, (this.landingPage as any).page);
             CSReporter.pass('Pre-login pop-up dismissed');
             return;
         }
@@ -68,8 +69,9 @@ export class LoginSteps{
     }
     @CSBDDStepDef("Validate the Public PreLogin news")
     async validatePublicNewsPreLogin() {
-         expect.soft(this.landingPage.publicNewsContent.isVisible()).toBeTruthy();
-        await this.landingPage.publicNewsDoneButton.click();
+        const page = (this.landingPage as any).page;
+        expect.soft(await isVisibleWithHighlight(this.landingPage.publicNewsContent, page)).toBeTruthy();
+        await clickWithHighlight(this.landingPage.publicNewsDoneButton, page);
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Public News Content is visible');
     }
@@ -77,7 +79,7 @@ export class LoginSteps{
 @CSBDDStepDef("Validate the Public PreLogin news hide in Trustconnect")
     async validatePublicNewsPreLoginHidden() {
          expect.soft(this.landingPage.publicNewsContent.isHidden()).toBeTruthy();
-         expect.soft(this.landingPage.loginButton.isVisible()).toBeTruthy();
+            expect.soft(await isVisibleWithHighlight(this.landingPage.loginButton, (this.landingPage as any).page)).toBeTruthy();
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Public News Content is hidden');
     }

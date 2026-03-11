@@ -75,6 +75,19 @@ export class SubmitInquirySteps {
     CSReporter.pass("Terms and Conditions link is displayed in the footer");
   }
 
+  @CSBDDStepDef("I click on Submit and Inquiry button")
+  public async iClickOnSubmitAndInquiryButton(): Promise<void> {
+    await this.inquiryPage.clickSubmitAnInquiryButton();
+    CSReporter.pass("Submit an Inquiry button clicked");
+  }
+
+  @CSBDDStepDef("Submit an inquiry to your Relationship Team pop up open")
+  public async submitAnInquiryToYourRelationshipTeamPopUpOpen(): Promise<void> {
+    const isOpen = await this.inquiryPage.submitInquiryRelationshipTeamPopupIsOpen();
+    expect(isOpen).toBeTruthy();
+    CSReporter.pass("Submit an inquiry to your Relationship Team popup is open");
+  }
+
   @CSBDDStepDef("Get help from your Relationship Team page is displayed")
   public async getethelpfromyourRelationshipTeampageisdisplayed(): Promise<void> {
     // Verify the page is displayed

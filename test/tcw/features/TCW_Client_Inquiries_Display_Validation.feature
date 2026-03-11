@@ -16,6 +16,8 @@ And Purple Submit Inquiry button is visible
 And Copyright text "©2026 Computershare Limited. All rights reserved." is displayed at the bottom
 And Privacy Policy link is displayed in the footer
 And Terms and Conditions link is displayed in the footer
+And I click on Submit and Inquiry button
+And Submit an inquiry to your Relationship Team pop up open
 
 # --- TABLE PRESENCE ---
 @smoke @displayvalidation @tcw
@@ -45,19 +47,5 @@ And I click on the Link Submit or View Inquiries
       | Deal |
       | Status         |
       | Last Activity  |
-
-
- # --- PAGINATION (existence + minimal behavior) ---
-# ---  @pagination
-# ---  Scenario Outline: Pagination controls are displayed
-# ---  Given I navigate to the TCW
-#And I click on the OK button
-#When I click on the Login button
-#Then I login with user "<Username>" and password "<Password>"
-#And I click on the Link Submit or View Inquiries
- #   Then the pagination section should be visible
-    # And the "Previous" and "Next" buttons should be visible
- 
-
 
 Examples: {"type": "excel", "source": "test/tcw/data/TCWTestData.xlsx", "sheet": "Credentials Testing", "filter":"Username=tccmma09"}

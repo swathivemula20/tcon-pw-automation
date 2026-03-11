@@ -1,9 +1,15 @@
 import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwright-test-framework/core';
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
+import { clickWithHighlight, isVisibleWithHighlight } from '../utils/uiHelpers';
+import type { Locator } from '@playwright/test';
 
 @CSPage('tcw-inquiry')
 export class TCWInquiryPage extends CSBasePage {
+    private readonly clientInquiriesTableSelector: string = '.ctsjv-table';
+    private readonly clientInquiriesHeaderSelector: string = '.ctsjv-table__header';
+    private readonly clientInquiriesRowSelector: string = '.ctsjv-table__row';
+
     @CSGetElement({
         css: ".inquiry-link",
         description: "Inquiry Link",
@@ -41,6 +47,15 @@ export class TCWInquiryPage extends CSBasePage {
         selfHeal: true
     })
     private purpleSubmitInquiryButton!: CSWebElement;
+
+    @CSGetElement({
+        xpath: "//*[contains(normalize-space(),'Submit an inquiry to your Relationship Team')]",
+        description: "Submit an inquiry to your Relationship Team popup title",
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    private submitInquiryRelationshipTeamPopupTitle!: CSWebElement;
     //4
     @CSGetElement({
         xpath: "//div[text()=' Computershare Limited. All rights reserved.']",
@@ -137,54 +152,97 @@ export class TCWInquiryPage extends CSBasePage {
     // }
         
     public async submitInquiryPagesDisplayed(): Promise<boolean> {
-        return await this.purpleSubmitInquiryButton.isVisible();
+        return await isVisibleWithHighlight(this.purpleSubmitInquiryButton, this.page);
     }
 //1
     public async tcaTitleIsVisibleOnThePage(): Promise<boolean> {
-        return await this.tcaTitle.isVisible();
+        return await isVisibleWithHighlight(this.tcaTitle, this.page);
     }
     //2
     
     //3
 
     public async purpleSubmitInquiryButtonIsVisible(): Promise<boolean> {
-        return await this.purpleSubmitInquiryButton.isVisible();
+        return await isVisibleWithHighlight(this.purpleSubmitInquiryButton, this.page);
+    }
+
+    public async clickSubmitAnInquiryButton(): Promise<void> {
+        await clickWithHighlight(this.purpleSubmitInquiryButton, this.page);
+        CSReporter.info('Submit an Inquiry button clicked');
+    }
+
+    public async submitInquiryRelationshipTeamPopupIsOpen(): Promise<boolean> {
+        return await isVisibleWithHighlight(this.submitInquiryRelationshipTeamPopupTitle, this.page);
     }
 
 //4
 public async copyrighttext2026ComputershareisDisplayed(): Promise<boolean> {
-        return await this.copyrighttext2026Computershare.isVisible();
+        return await isVisibleWithHighlight(this.copyrighttext2026Computershare, this.page);
     }
     //5
     public async privacyPolicyLinkIsDisplayedInTheFooter(): Promise<boolean> {
-        return await this.privacyPolicyLink.isVisible();
+        return await isVisibleWithHighlight(this.privacyPolicyLink, this.page);
     }
     //6
     public async termsAndConditionsLinkIsDisplayedInTheFooter(): Promise<boolean> {
-        return await this.termsAndConditionsLink.isVisible();
+        return await isVisibleWithHighlight(this.termsAndConditionsLink, this.page);
     }
 
  public async relationShipManagerPageDisplayed(): Promise<boolean> {
-        return await this.relationShipManage.isVisible();
+     return await isVisibleWithHighlight(this.relationShipManage, this.page);
     }
 
     private normalizeTableHeaderText(headerText: string): string {
         return headerText.replace(/\s+/g, ' ').trim();
     }
 
-    public async clientInquiriesTableIsPresent(): Promise<boolean> {
+    private async resolveClientInquiriesTableLocator(): Promise<Locator> {
+        const timeout = this.config.getNumber('EXPECT_TIMEOUT', 10000);
+        const tables = this.page.locator(this.clientInquiriesTableSelector);
+
         try {
-            return await this.clientInquiriesTable.isVisible();
+            await tables.first().waitFor({ state: 'attached', timeout });
         } catch {
-            return await this.page.locator('table').first().isVisible();
+            // ignore
         }
+
+        const count = await tables.count();
+        if (count === 0) {
+            return this.page.locator('table').first();
+        }
+
+        // Prefer a visible table with the most rows (usually the real table, not a header clone)
+        let bestIndex = 0;
+        let bestScore = Number.NEGATIVE_INFINITY;
+        for (let index = 0; index < count; index++) {
+            const table = tables.nth(index);
+            const isVisible = await table.isVisible().catch(() => false);
+            const rowCount = await table.locator(this.clientInquiriesRowSelector).count().catch(() => 0);
+            const score = (isVisible ? 1000 : 0) + rowCount;
+            if (score > bestScore) {
+                bestScore = score;
+                bestIndex = index;
+            }
+        }
+
+        return tables.nth(bestIndex);
+    }
+
+    public async clientInquiriesTableIsPresent(): Promise<boolean> {
+        const table = await this.resolveClientInquiriesTableLocator();
+        const isPresent = await isVisibleWithHighlight(table, this.page).catch(() => false);
+        if (isPresent) {
+            return true;
+        }
+        return await isVisibleWithHighlight(this.page.locator('table').first(), this.page);
     }
 
     public async getClientInquiriesTableHeaders(): Promise<string[]> {
-        const ctsHeaderTexts: string[] = await this.page.locator('.ctsjv-table__header').allTextContents();
+        const table = await this.resolveClientInquiriesTableLocator();
+        const ctsHeaderTexts: string[] = await table.locator(this.clientInquiriesHeaderSelector).allTextContents();
         const headerTexts: string[] = ctsHeaderTexts.length > 0
             ? ctsHeaderTexts
-            : await this.page.locator('table thead th').allTextContents();
+            : await table.locator('thead th').allTextContents();
 
         return headerTexts
             .map((headerText: string) => this.normalizeTableHeaderText(headerText))
@@ -200,27 +258,27 @@ public async copyrighttext2026ComputershareisDisplayed(): Promise<boolean> {
     }
 
     public async paginationSectionIsVisible(): Promise<boolean> {
-        try {
-            return await this.paginationSection.isVisible();
-        } catch {
-            return await this.page.locator(".pagination, nav[aria-label*='pagination' i]").first().isVisible();
+        const primary = await isVisibleWithHighlight(this.paginationSection, this.page);
+        if (primary) {
+            return true;
         }
+        return await isVisibleWithHighlight(this.page.locator(".pagination, nav[aria-label*='pagination' i]").first(), this.page);
     }
 
     public async paginationPreviousButtonIsVisible(): Promise<boolean> {
-        try {
-            return await this.paginationPreviousButton.isVisible();
-        } catch {
-            return await this.page.locator('button:has-text("Previous")').first().isVisible();
+        const primary = await isVisibleWithHighlight(this.paginationPreviousButton, this.page);
+        if (primary) {
+            return true;
         }
+        return await isVisibleWithHighlight(this.page.locator('button:has-text("Previous")').first(), this.page);
     }
 
     public async paginationNextButtonIsVisible(): Promise<boolean> {
-        try {
-            return await this.paginationNextButton.isVisible();
-        } catch {
-            return await this.page.locator('button:has-text("Next")').first().isVisible();
+        const primary = await isVisibleWithHighlight(this.paginationNextButton, this.page);
+        if (primary) {
+            return true;
         }
+        return await isVisibleWithHighlight(this.page.locator('button:has-text("Next")').first(), this.page);
     }
 
     
