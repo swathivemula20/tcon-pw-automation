@@ -1,5 +1,4 @@
 import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwright-test-framework/core';
-import { Locator } from '@computershare.cct/cs-playwright-test-framework/dist/types/playwright-mock.js';
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 

@@ -50,6 +50,105 @@ export class TCASelectTasks extends CSBasePage {
     })
     public readonly nextButton!: CSWebElement;
 
+    @CSGetElement({
+        xpath: "//span[@aria-label='Add Company']",
+        description: 'Add Company checkbox',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly addCompanyCheckbox!: CSWebElement;
+
+    @CSGetElement({
+        xpath: "//span[@aria-label='Add Deals']",
+        description: 'Add Deals checkbox',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly addDealsCheckbox!: CSWebElement;
+
+    @CSGetElement({
+        xpath: "//span[@aria-label='Add Users']",
+        description: 'Add Users checkbox',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly addUsersCheckbox!: CSWebElement;
+
+    @CSGetElement({
+        xpath: "//span[@aria-label='Add Documents']",
+        description: 'Add Documents checkbox',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly addDocumentsCheckbox!: CSWebElement;
+
+    @CSGetElement({
+        xpath: "//span[@aria-label='Modify Users']",
+        description: 'Modify Users checkbox',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly modifyUsersCheckbox!: CSWebElement;
+
+    @CSGetElement({
+        xpath: "//span[@aria-label='Modify Company']",
+        description: 'Modify Company checkbox',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly modifyCompanyCheckbox!: CSWebElement;
+
+    @CSGetElement({
+        xpath: "//span[@aria-label='Disable Company']",
+        description: 'Disable Company checkbox',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly disableCompanyCheckbox!: CSWebElement;
+
+    @CSGetElement({
+        xpath: "//span[@aria-label='Manage Company Approvals']",
+        description: 'Manage Company Approvals checkbox',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly modifyCompanyApprovalsCheckbox!: CSWebElement;
+
+    @CSGetElement({
+        xpath: "//span[@aria-label='Remove Deals']",
+        description: 'Remove Deals checkbox',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly removeDealsCheckbox!: CSWebElement;
+
+    @CSGetElement({
+        xpath: "//span[@aria-label='Disable Users']",
+        description: 'Disable Users checkbox',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly disableUsersCheckbox!: CSWebElement;
+
+    @CSGetElement({
+        xpath: "//*[@data-testid='Company-key-input']",
+        description: 'Search Company textbox',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly searchCompanyTextbox!: CSWebElement;
+
     protected initializeElements(): void {
         CSReporter.debug('Trust Connect Admin\'s Create Requests Page elements initialized');
     }
@@ -57,6 +156,53 @@ export class TCASelectTasks extends CSBasePage {
     public async waitForPageReady(){
         await this.newRequestHeader.waitForVisible();
     }
+    
+    private async clickCheckbox(element: CSWebElement) {
+        await element.click();
+        CSReporter.info(element.innerText + ` checkbox clicked`);
+        await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
+        await this.searchCompanyTextbox.waitForVisible();
+        CSReporter.debug('Search Company textbox is visible, page is ready for next action');
+    }
 
+    public async clickAddCompanyCheckbox(){
+        await this.clickCheckbox(this.addCompanyCheckbox);
+    }
+
+    public async clickAddDealsCheckbox(){
+        await this.clickCheckbox(this.addDealsCheckbox);
+    }
+
+    public async clickAddUsersCheckbox(){
+        await this.clickCheckbox(this.addUsersCheckbox);
+    }
+
+    public async clickAddDocumentsCheckbox(){
+        await this.clickCheckbox(this.addDocumentsCheckbox);
+    }
+
+    public async clickModifyUsersCheckbox(){
+        await this.clickCheckbox(this.modifyUsersCheckbox);
+    }
+
+    public async clickModifyCompanyCheckbox(){
+        await this.clickCheckbox(this.modifyCompanyCheckbox);
+    }
+
+    public async clickDisableCompanyCheckbox(){
+        await this.clickCheckbox(this.disableCompanyCheckbox);
+    }
+
+    public async clickModifyCompanyApprovalsCheckbox(){
+        await this.clickCheckbox(this.modifyCompanyApprovalsCheckbox);
+    }
+
+    public async clickRemoveDealsCheckbox(){
+        await this.clickCheckbox(this.removeDealsCheckbox);
+    }
+
+    public async clickDisableUsersCheckbox(){
+        await this.clickCheckbox(this.disableUsersCheckbox);
+    }
     
 }
