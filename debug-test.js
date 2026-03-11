@@ -8,30 +8,8 @@
  
 // Set your test configuration here
 const testConfig = {
-    project: 'tcpw',
-    features: 'test/tcw/features/TCW_Login.feature',
+    project: 'tcon',
+    features: 'test/**/features/*.feature',
     env: 'sit',
-    headless: false,
+    headless: false
 };
- 
-// Convert config to command line arguments
-const args = [];
-Object.entries(testConfig).forEach(([key, value]) => {
-    if (value !== undefined && value !== null) {
-        args.push(`--${key}=${value}`);
-    }
-});
- 
-console.log('[DEBUG] Running with arguments:', args);
- 
-// Set process.argv to simulate command line execution
-process.argv = [
-    process.argv[0], // node
-    process.argv[1], // this script
-    ...args
-];
- 
-// Load and run the framework
-const frameworkPath = require.resolve('@computershare.cct/cs-playwright-test-framework/dist/index.js');
-console.log('[DEBUG] Loading framework from:', frameworkPath);
-require(frameworkPath);
