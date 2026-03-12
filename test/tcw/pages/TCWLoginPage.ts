@@ -77,7 +77,7 @@ export class TCWLoginPage extends CSBasePage {
      */
     public async enterUsername(username: string) {
         CSReporter.info('Entering username');
-        await fillWithHighlight(this.usernameInput, this.page, "tccmma09");
+        await fillWithHighlight(this.usernameInput, this.page, username);
         CSReporter.pass('Username entered');
     }
 
@@ -87,7 +87,7 @@ export class TCWLoginPage extends CSBasePage {
      */
     public async enterPassword(password: string) {
         CSReporter.info('Entering password');
-        await fillWithHighlight(this.passwordInput, this.page, "1HCaAC@PI");
+        await fillWithHighlight(this.passwordInput, this.page, password);
         CSReporter.pass('Password entered');
     }
 

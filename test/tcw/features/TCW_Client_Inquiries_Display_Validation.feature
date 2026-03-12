@@ -19,6 +19,8 @@ And Terms and Conditions link is displayed in the footer
 And I click on Submit and Inquiry button
 And Submit an inquiry to your Relationship Team pop up open
 
+Examples: {"type": "excel", "source": "test/tcw/data/TCWTestData.xlsx", "sheet": "Credentials Testing", "filter":"Username=tccmma09"}
+
 # --- TABLE PRESENCE ---
 @smoke @displayvalidation @tcw
 Scenario Outline: Verifying the table does exist
@@ -30,6 +32,8 @@ And I click on the Link Submit or View Inquiries
 Then the Client Inquiries table should be present
 And the table should contain a header row
 And the table should contain at least 1 data column
+
+Examples: {"type": "excel", "source": "test/tcw/data/TCWTestData.xlsx", "sheet": "Credentials Testing", "filter":"Username=tccmma09"}
 
 
   # --- HEADERS (order + presence) ---
