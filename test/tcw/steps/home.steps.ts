@@ -139,6 +139,29 @@ export class HomeSteps{
         CSReporter.pass('News Headline and Description are hidden');
     }
 
+    
+    @CSBDDStepDef("I click on the Help Button in TCW")
+    async clickHelpButton() {
+        await this.homePage.clickHelpLink();
+    }
+
+      @CSBDDStepDef("Validate the Help Content Title and Description in Trustconnect")
+    async validateHelpContentTitleAndDescription() {
+        expect.soft(this.homePage.verifyHelpContentTitleExists(this.sentence)).toBeTruthy();
+        expect.soft(this.homePage.verifyHelpContentDescriptionExists(this.paragraph)).toBeTruthy();
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('Help Content Title and Description are visible');
+    }
+
+    
+    @CSBDDStepDef("Validate the Help Content Title and Description hide in Trustconnect")
+    async validateHelpContentTitleAndDescriptionHidden() {
+        expect.soft(this.homePage.verifyHelpContentTitleNotExists(this.sentence)).toBeTruthy();
+        expect.soft(this.homePage.verifyHelpContentDescriptionNotExists(this.paragraph)).toBeTruthy();
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('Help Content Title and Description are hidden');
+    }
+
  
 
 

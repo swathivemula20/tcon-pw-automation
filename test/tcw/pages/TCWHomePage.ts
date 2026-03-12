@@ -223,12 +223,33 @@ export class TCWHomePage extends CSBasePage {
 
     
     public async verifyNewSentenceExists(sentence: string){
-        return this.page.locator(`//span[contains(text(),"${sentence}")]`).isVisible(); // Once I have the table class finished, we should update this to use that instead of searching this way. Prevents catching a duplicate data on the screen.
+        return this.page.locator(`//span[contains(text(),"${sentence}")]`).isVisible();
     }
 
     public async verifyNewParagraphExists(paragraph: string){
         return this.page.locator(`//span[contains(text(),"${paragraph}")]`).isVisible(); 
     }
 
+     public async verifyHelpContentTitleExists(sentence: string){
+        return this.page.locator(`//span[contains(text(),"${sentence}")]`).isVisible();
+     }
+
+    public async verifyHelpContentDescriptionExists(paragraph: string){
+        return this.page.locator(`//span[contains(text(),"${paragraph}")]`).isVisible(); 
+    }
+
+       public async verifyHelpContentTitleNotExists(sentence: string){
+        return this.page.locator(`//span[contains(text(),"${sentence}")]`).isHidden();
+     }
+
+    public async verifyHelpContentDescriptionNotExists(paragraph: string){
+        return this.page.locator(`//span[contains(text(),"${paragraph}")]`).isHidden(); 
+    }
+       public async clickHelpLink(){ 
+        await this.techSupportHelpLink.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+        await this.techSupportHelpLink.click();
+        CSReporter.pass('Tech Support Help Link clicked successfully');
+    }
+    
    
 }
