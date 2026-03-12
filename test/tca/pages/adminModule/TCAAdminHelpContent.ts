@@ -245,7 +245,7 @@ export class TCAAdminHelpContent extends CSBasePage {
 
       @CSGetElement({ 
         xpath: '//button[@name="frHostedDocumentId"]',
-        description: 'French Document Select',
+       description: 'French Document Select',
         waitForVisible: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true,
@@ -262,7 +262,7 @@ export class TCAAdminHelpContent extends CSBasePage {
     public readonly deleteButtonOnHelpContent!: CSWebElement;
 
      @CSGetElement({ 
-        xpath: '//span[text()="sample.pdf"]',
+        css: 'li.ctsjv-menu-item.ctsjv-select__item.ctsjv-select__item--selected > div',
         description: 'Selected Document in Help Content',
         waitForVisible: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -323,7 +323,9 @@ export class TCAAdminHelpContent extends CSBasePage {
 
    public async selectDocument(){      
         CSReporter.info('Selecting Document');
-        await this.selectedDocumentInHelpContent.click({force: true});
+        await this.page.keyboard.press('ArrowDown');
+        await this.page.keyboard.press('Enter');
+        //await this.selectedDocumentInHelpContent.click({force: true});
         CSReporter.pass('Document selected successfully');
     } 
 
