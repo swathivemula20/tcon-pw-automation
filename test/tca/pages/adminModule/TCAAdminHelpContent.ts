@@ -330,7 +330,7 @@ export class TCAAdminHelpContent extends CSBasePage {
         //await this.selectedDocumentInHelpContent.last().click({force: true});
         //await this.page.locator('body').click(); // Click outside to close the dropdown
         
-        this.page.locator('//div[@class="ctsjv-balloon"]').waitFor({state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000});
+        //this.page.locator('//div[@class="ctsjv-balloon"]').waitFor({state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000});
         const options=this.page.locator('.ctsjv-balloon__content li[role="option"]');
         for(const option of await options.all()){
             CSReporter.debug(`Option found: ${await option.innerText()}`);

@@ -1,10 +1,10 @@
-Feature: TCA Admin Help Content Create Post Authentication Content
+Feature: TCA Admin Help Content Display Validations
   
   As a QA engineer
   I want to verify the Admin Help Content Display Validations works correctly in TCW 
   
   @smoke @TCA @AddAdminHelpContent
-  Scenario: Verify that a user can add help content with a Document to all modules successfully and verify the help content is displayed in TCW Post Authentication
+  Scenario: Verify that a user can add help content to all modules successfully and verify the Document added in the help content is displayed in TCW PostAuthentication
     Given I navigate to the TCA
     Then I login to TCA with user "<Username>" and password "<Password>" 
     And click on Admin Module
@@ -19,11 +19,10 @@ Feature: TCA Admin Help Content Create Post Authentication Content
     And I click on the Help Button in TCW
     And Validate the Help Content Title and Description in Trustconnect
     
-
- Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "TrustConnect", "filter": "Role=Superuser"}
+Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "TrustConnect", "filter": "Role=Superuser"}
 
   @TCA @DeleteAdminHelpContent 
-  Scenario: Deleting the Help Content in TCA and Validate the Help Content with a Document is not displayed in TCW Post Authentication
+  Scenario: Deleting the document in the Help Content in TCA and Validate the Document is not displayed in TCW Post Authentication
     Given I navigate to the TCA
     Then I login to TCA with user "<Username>" and password "<Password>" 
     And click on Admin Module
