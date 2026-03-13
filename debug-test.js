@@ -9,7 +9,7 @@
 // Set your test configuration here
 const testConfig = {
     project: 'tcpw',
-    features: 'test/tcw/features/TCW_Login.feature',
+    features: 'test/tca/features/TCA_ValidateHelpContent_Document_PostTCW.feature',
     env: 'sit',
     headless: false,
 };
