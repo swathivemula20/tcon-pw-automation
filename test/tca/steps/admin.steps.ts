@@ -242,11 +242,11 @@ export class AdminSteps{
         await this.helpContent.englishTitleInput.fill(this.sentence);
         //await this.helpContent.englishDocumentSelect.selectOption({ label: 'sample.pdf' });
         await this.helpContent.englishDocumentSelect.click();
-         await this.helpContent.selectDocument;
+        await this.helpContent.selectDocument();
         await this.helpContent.nextButton.click();
         await this.helpContent.frenchTitleInput.fill(this.sentence);
         await this.helpContent.frenchDocumentSelect.click();
-        await this.helpContent.selectDocument;
+        await this.helpContent.selectDocument();
         //await this.helpContent.frenchDocumentSelect.selectOption({ label: 'sample.pdf' });
         CSReporter.pass('Help Content Title and Description entered successfully');
          expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');

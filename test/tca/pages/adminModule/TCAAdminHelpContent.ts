@@ -291,14 +291,14 @@ export class TCAAdminHelpContent extends CSBasePage {
      * Selects a specific Category Access option for the help content being added or edited
      * @param categoryAccess The access to select
      */
-     public async clickAddHelpContentButton(){      
+    public async clickAddHelpContentButton(){      
         CSReporter.info('Clicking Add Help Content Button');
         await this.addHelpContentButton.click({force: true});
         CSReporter.pass('Add Help Content Button clicked successfully');
         return this.categoryDropdown.isVisible(); 
     }
 
-       public async clickNextButton(){      
+    public async clickNextButton(){      
         CSReporter.info('Clicking Next Button');
         await this.nextButton.click({force: true});
         CSReporter.pass('Next Button clicked successfully');
@@ -313,15 +313,15 @@ export class TCAAdminHelpContent extends CSBasePage {
         return this.page.locator(`//span[contains(text(),"${paragraph}")]`).isVisible(); 
     }
 
-   public async categoryOption(category: string){
-        return this.page.locator(`//span[text()="${category}"]`).last().click();
-   }
+    public async categoryOption(category: string){
+            return this.page.locator(`//span[text()="${category}"]`).last().click();
+    }
 
-   public async typeOption(type: string){
-        return this.page.locator(`//span[text()="${type}"]`).click();
-   }
+    public async typeOption(type: string){
+            return this.page.locator(`//span[text()="${type}"]`).click();
+    }
 
-   public async selectDocument(){      
+    public async selectDocument(optionText: string = 'sample.pdf'){      
         CSReporter.info('Selecting Document');
         //await this.page.keyboard.press('ArrowDown');
         //await this.page.keyboard.press('Enter');
@@ -330,11 +330,12 @@ export class TCAAdminHelpContent extends CSBasePage {
         //await this.selectedDocumentInHelpContent.last().click({force: true});
         //await this.page.locator('body').click(); // Click outside to close the dropdown
         
-            const optionText = 'sample.pdf';
-            const options=this.page.locator('//div[@class="ctsjv-balloon__content"]//ul//li//span');
-        for(const optoin of await options.all()){
-            if(await optoin.innerText() === optionText){
-                await optoin.click();
+        this.page.locator('//div[@class="ctsjv-balloon"]').waitFor({state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000});
+        const options=this.page.locator('.ctsjv-balloon__content li[role="option"]');
+        for(const option of await options.all()){
+            CSReporter.debug(`Option found: ${await option.innerText()}`);
+            if(await option.innerText() === optionText){
+                await option.click();
                 CSReporter.info(`Option ${optionText} selected from dropdown`);
                 break;
             }
