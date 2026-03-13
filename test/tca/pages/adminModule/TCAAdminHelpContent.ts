@@ -262,7 +262,7 @@ export class TCAAdminHelpContent extends CSBasePage {
     public readonly deleteButtonOnHelpContent!: CSWebElement;
 
      @CSGetElement({ 
-        css: 'li.ctsjv-menu-item.ctsjv-select__item.ctsjv-select__item--selected > div',
+        xpath: '//ul//li[2]/div[1]',
         description: 'Selected Document in Help Content',
         waitForVisible: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -323,9 +323,22 @@ export class TCAAdminHelpContent extends CSBasePage {
 
    public async selectDocument(){      
         CSReporter.info('Selecting Document');
-        await this.page.keyboard.press('ArrowDown');
-        await this.page.keyboard.press('Enter');
-        //await this.selectedDocumentInHelpContent.click({force: true});
+        //await this.page.keyboard.press('ArrowDown');
+        //await this.page.keyboard.press('Enter');
+        //await this.page.getByText('sample.pdf').last().click({force: true});
+        //await this.page.locator('//div[@class="ctsjv-balloon__content"]').waitFor({state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000});
+        //await this.selectedDocumentInHelpContent.last().click({force: true});
+        //await this.page.locator('body').click(); // Click outside to close the dropdown
+        
+            const optionText = 'sample.pdf';
+            const options=this.page.locator('//div[@class="ctsjv-balloon__content"]//ul//li//span');
+        for(const optoin of await options.all()){
+            if(await optoin.innerText() === optionText){
+                await optoin.click();
+                CSReporter.info(`Option ${optionText} selected from dropdown`);
+                break;
+            }
+        }
         CSReporter.pass('Document selected successfully');
     } 
 
