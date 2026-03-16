@@ -3,8 +3,11 @@ import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/el
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 import { TCWInquiryPage } from './TCWInquiryPage';
 
+
 @CSPage('tcw-home')
 export class TCWHomePage extends CSBasePage {
+
+
 
     @CSGetElement({ 
         css: '.tcon-www-header .logo-div .logo-img',
@@ -37,7 +40,7 @@ export class TCWHomePage extends CSBasePage {
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
     })
-    public readonly logoutButton!: CSWebElement;
+    public readonly tcwLogoutButton!: CSWebElement;
     
     @CSGetElement({ 
         css: '.home-content-right h1',
@@ -144,7 +147,6 @@ export class TCWHomePage extends CSBasePage {
         selfHeal: true
     })
     public readonly termsConditionsLink!: CSWebElement;
-
      
 
     // Relationship Team Member Selectors
@@ -249,6 +251,12 @@ export class TCWHomePage extends CSBasePage {
         await this.techSupportHelpLink.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
         await this.techSupportHelpLink.click();
         CSReporter.pass('Tech Support Help Link clicked successfully');
+    }
+
+        public async clickTCWLogoutButton(){ 
+        await this.tcwLogoutButton.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+        await this.tcwLogoutButton.click();
+        CSReporter.pass('TCW Logout Button clicked successfully');
     }
     
    

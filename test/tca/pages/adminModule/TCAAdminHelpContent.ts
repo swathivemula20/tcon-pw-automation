@@ -323,14 +323,6 @@ export class TCAAdminHelpContent extends CSBasePage {
 
     public async selectDocument(optionText: string = 'sample.pdf'){      
         CSReporter.info('Selecting Document');
-        //await this.page.keyboard.press('ArrowDown');
-        //await this.page.keyboard.press('Enter');
-        //await this.page.getByText('sample.pdf').last().click({force: true});
-        //await this.page.locator('//div[@class="ctsjv-balloon__content"]').waitFor({state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000});
-        //await this.selectedDocumentInHelpContent.last().click({force: true});
-        //await this.page.locator('body').click(); // Click outside to close the dropdown
-        
-        //this.page.locator('//div[@class="ctsjv-balloon"]').waitFor({state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000});
         const options=this.page.locator('.ctsjv-balloon__content li[role="option"]');
         for(const option of await options.all()){
             CSReporter.debug(`Option found: ${await option.innerText()}`);

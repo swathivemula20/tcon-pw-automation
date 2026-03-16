@@ -231,6 +231,7 @@ export class AdminSteps{
         await this.helpContent.waitForPageReady();
         expect.soft(this.helpContent.verifyHelpContentSentenceExists(this.sentence)).toBeTruthy();
         expect.soft(this.helpContent.verifyHelpContentParagraphExists(this.paragraph)).toBeTruthy();
+        await this.helpContent.waitForPageReady(); // Wait for 2 seconds to ensure the status is updated
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');   
         CSReporter.pass('Help Content validated successfully');
 
