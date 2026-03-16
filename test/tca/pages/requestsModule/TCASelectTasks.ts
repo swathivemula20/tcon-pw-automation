@@ -1,8 +1,10 @@
 import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwright-test-framework/core';
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
+import { TCARequestInformation } from './TCARequestInformation';
+import { TCATasks } from './TCATasks';
 
-@CSPage('tca-requests')
+@CSPage('tca-request-select-tasks')
 export class TCASelectTasks extends CSBasePage {
 
     @CSGetElement({ 
@@ -203,6 +205,32 @@ export class TCASelectTasks extends CSBasePage {
 
     public async clickDisableUsersCheckbox(){
         await this.clickCheckbox(this.disableUsersCheckbox);
+    }    
+
+    /*** 
+     * Clicks the Next buttonand navigates to the Select Tasks page
+     * 
+     * @returns an instance of the TCATasks page object for further interactions on that page
+     */
+    public async clickNextButton(): Promise<TCATasks> {
+        await this.nextButton.click();
+        // Wait for potential navigation or page update after clicking Next
+        const selectTasksPage = new TCATasks();
+        await selectTasksPage.waitForPageLoad();
+        await selectTasksPage.waitForPageReady();
+        CSReporter.info('Navigated to Tasks page after clicking Next on Select Tasks page');
+        return selectTasksPage;
     }
-    
+
+    /***
+     * Clicks the Back button and navigates back to the Request Information page
+     */
+    public async clickBackButton(): Promise<void> {
+        await this.backButton.click();
+        // Wait for potential navigation or page update after clicking Back
+        const requestInformationPage = new TCARequestInformation();
+        await requestInformationPage.waitForPageLoad();
+        await requestInformationPage.waitForPageReady();
+        CSReporter.info('Navigated back to Request Information page after clicking Back on Select Tasks page');
+    }
 }

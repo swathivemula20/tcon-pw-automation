@@ -20,4 +20,38 @@ export class CTSDropDownUtility extends CSBasePage {
         CSReporter.debug('CTS Drop Down elements initialized');
     }
 
+    public async waitForPageReady(): Promise<void> {
+        await this.disableUsersCheckbox.waitForAttached();
+        CSReporter.debug('The drop down was opened and is ready for interaction');
+    }
+
+    /***
+     * Selects an option from the drop-down based on the visible text.
+     */
+    public async selectOption(optionText: string): Promise<void> {
+        const options = await this.page.$$(this.dropdownOption);
+        for (const option of options) {
+            const text = await option.innerText();
+            if (text?.trim() === optionText) {
+                await option.click();
+                CSReporter.info(`Selected option: ${optionText}`);
+                return;
+            }
+        }
+        throw new Error(`Option not found: ${optionText}`);
+    }
+
+    /***
+     * Retrieves the list of all available options in the drop-down.
+     */
+    public async getListOfOptions(): Promise<string[]> {
+        const options = await this.page.$$(this.dropdownOption);
+        const optionTexts: string[] = [];
+        for (const option of options) {
+            const text = await option.innerText();
+            optionTexts.push(text?.trim() || '');
+        }
+        return optionTexts;
+    }
+
 }

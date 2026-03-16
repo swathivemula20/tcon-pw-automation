@@ -1,0 +1,244 @@
+import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwright-test-framework/core';
+import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
+import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
+import { CTSDropDownUtility } from '../../utilities/CTS_DropDownUtility';
+
+@CSPage('tca-company-info-card')
+export class CompanyInfoCard extends CSBasePage {
+
+    @CSGetElement({ 
+        css: '.ctsjv-field__label[for="txtinput"]',
+        description: 'Company Name Label',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly companyNameLabelBy!: CSWebElement;
+	
+    @CSGetElement({
+        xpath: "//label[contains(.,'Company Name')]//following::input[1]",
+        description: 'Company Name Textbox',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly companyNameTextBoxBy!: CSWebElement;
+
+    @CSGetElement({
+        css: "input[name='relationship_manager']",
+        description: 'Relationship Manager Textbox',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly relationshipManagerTextBoxBy!: CSWebElement;
+
+    @CSGetElement({
+        xpath: "(//div[contains(text(),'Account Activity')]/preceding-sibling::div/div/button)[1]",
+        description: 'Access Account Activity Toggle',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly accessAccountActivityToggleBy!: CSWebElement;
+
+    @CSGetElement({
+        xpath: "(//div[contains(text(),'Mortgage Document Custody emBTRUST')]/preceding-sibling::div/div/button)[1]",
+        description: 'Access Mortgage Document Custody emBTRUST Toggle',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly accessMortgageDocumentCustodyemBTRUSTBy!: CSWebElement;
+
+    @CSGetElement({
+        xpath: "(//div[contains(text(),'Trade Settlement')]/preceding-sibling::div/div/button)[1]",
+        description: 'Access Trade Settlement Toggle',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly accessTradeSettlementBy!: CSWebElement;
+
+    @CSGetElement({
+        xpath: "(//div[contains(text(),'Account Statements')]/preceding-sibling::div/div/button)[1]",
+        description: 'Access Account Statements Toggle',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly accessAccountStatementToggleBy!: CSWebElement;
+
+    @CSGetElement({
+        xpath: "(//div[contains(text(),'Cash Movement')]/preceding-sibling::div/div/button)[1]",
+        description: 'Access Cash Movement Toggle',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly accessCashMovementBy!: CSWebElement;
+
+    @CSGetElement({
+        xpath: "(//div[contains(text(),'Future Module A no accounts')]/preceding-sibling::div/div/button)[1]",
+        description: 'Access Future Module A Toggle',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly accessFutureABy!: CSWebElement;
+
+    @CSGetElement({
+        xpath: "(//div[contains(text(),'Future Module B with accounts')]/preceding-sibling::div/div/button)[1]",
+        description: 'Access Future Module B Toggle',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly accessFutureBBy!: CSWebElement;
+
+    @CSGetElement({
+        xpath: "//*[@data-testid='save-company-button']",
+        description: 'Company Save Button',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly companySaveButtonBy!: CSWebElement;
+
+    protected initializeElements(): void {
+        CSReporter.debug('Company Info Card elements initialized');
+    }
+
+    public async waitForPageReady(): Promise<void> {
+        await this.companyNameLabelBy.waitForVisible();
+        CSReporter.debug('The Company Info Card is ready for interaction');
+    }
+
+	/***
+	 * Enter the Company Name
+	 * @param name the name to use
+	 * @param clearFirst True to clear the text first Default: False
+	 */
+	public async inputCompanyName( name: string, clearFirst: boolean = false) {
+		this.companyNameTextBoxBy.highlight();		
+		if(clearFirst) {
+			this.companyNameTextBoxBy.clear();
+			CSReporter.debug("Cleared the textbox");
+		}
+		this.companyNameTextBoxBy.fill(name);
+		CSReporter.info("Entered the Company Name: "+ name);
+	}
+
+	/***
+	 *  Relationship Manager get Text
+	 * @param input the manager to start searching for
+	 * @param clearFirst true to clean out the box first
+	 * @return a CTS_SearchDropdown to get the manager with
+	 */
+	public async inputRelationshipManagerText( name: string, clearFirst: boolean = false) {
+		this.relationshipManagerTextBoxBy.highlight();		
+		if(clearFirst) {
+			this.relationshipManagerTextBoxBy.clear();
+			CSReporter.debug("Cleared the textbox");
+		}
+		this.relationshipManagerTextBoxBy.fill(name);
+		CSReporter.info("Entered the Relationship Manager Text: "+ name);
+        const dropDown = new CTSDropDownUtility();
+        dropDown.waitForPageReady();
+        return dropDown;
+	}
+
+    /***
+     * Toggles the Account Activity access
+     * @return True if it toggled
+     */
+    public async toggleAccessAccountActivity(): Promise<boolean> {
+        const precheck = this.accessAccountActivityToggleBy.getAttribute("class");
+        this.accessAccountActivityToggleBy.highlight();
+        this.accessAccountActivityToggleBy.click();
+        CSReporter.info('Toggled Access Account Activity');
+        return this.accessAccountActivityToggleBy.getAttribute("class") !== precheck;
+    }
+ 
+    /***
+     * Toggles the Mortgage Document Custody emBTRUST access
+     * @return True if it toggled
+     */
+    public async toggleAccessMortgageDocumentCustodyemBTRUST(): Promise<boolean> {
+        const precheck = this.accessMortgageDocumentCustodyemBTRUSTBy.getAttribute("class");
+        this.accessMortgageDocumentCustodyemBTRUSTBy.highlight();
+        this.accessMortgageDocumentCustodyemBTRUSTBy.click();
+        CSReporter.info('Toggled Access Mortgage Document Custody emBTRUST');
+        return this.accessMortgageDocumentCustodyemBTRUSTBy.getAttribute("class") !== precheck;
+    }
+
+     /***
+     * Toggles the Trade Settlement access
+     * @return True if it toggled
+     */
+    public async toggleAccessTradeSettlement(): Promise<boolean> {
+        const precheck = this.accessTradeSettlementBy.getAttribute("class");
+        this.accessTradeSettlementBy.highlight();
+        this.accessTradeSettlementBy.click();
+        CSReporter.info('Toggled Access Trade Settlement');
+        return this.accessTradeSettlementBy.getAttribute("class") !== precheck;
+    }
+
+     /***
+     * Toggles the Account Statements access
+     * @return True if it toggled
+     */
+    public async toggleAccessAccountStatements(): Promise<boolean> {
+        const precheck = this.accessAccountStatementToggleBy.getAttribute("class");
+        this.accessAccountStatementToggleBy.highlight();
+        this.accessAccountStatementToggleBy.click();
+        CSReporter.info('Toggled Access Account Statements');
+        return this.accessAccountStatementToggleBy.getAttribute("class") !== precheck;
+    }
+
+     /***
+     * Toggles the Cash Movement access
+     * @return True if it toggled
+     */
+    public async toggleAccessCashMovement(): Promise<boolean> {
+        const precheck = this.accessCashMovementBy.getAttribute("class");
+        this.accessCashMovementBy.highlight();
+        this.accessCashMovementBy.click();
+        CSReporter.info('Toggled Access Cash Movement');
+        return this.accessCashMovementBy.getAttribute("class") !== precheck;
+    }
+
+     /***
+     * Toggles the Future Module A access
+     * @return True if it toggled
+     */
+    public async toggleAccessFutureA(): Promise<boolean> {
+        const precheck = this.accessFutureABy.getAttribute("class");
+        this.accessFutureABy.highlight();
+        this.accessFutureABy.click();
+        CSReporter.info('Toggled Access Future Module A');
+        return this.accessFutureABy.getAttribute("class") !== precheck;
+    }
+
+     /***
+     * Toggles the Future Module B access
+     * @return True if it toggled
+     */
+    public async toggleAccessFutureB(): Promise<boolean> {
+        const precheck = this.accessFutureBBy.getAttribute("class");
+        this.accessFutureBBy.highlight();
+        this.accessFutureBBy.click();
+        CSReporter.info('Toggled Access Future Module B');
+        return this.accessFutureBBy.getAttribute("class") !== precheck;
+    }
+
+    /***
+     * Clicks the Save button to save the added information.
+     */
+    public async clickSaveButton(): Promise<void> {
+        await this.companySaveButtonBy.highlight();
+        await this.companySaveButtonBy.click();
+        CSReporter.info('Save button clicked');
+        await this.companySaveButtonBy.waitForDetached();
+    }
+}

@@ -1,6 +1,7 @@
 import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwright-test-framework/core';
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
+import { TCASelectTasks } from './TCASelectTasks';
 
 @CSPage('tca-requests')
 export class TCARequestInformation extends CSBasePage {
@@ -49,7 +50,7 @@ export class TCARequestInformation extends CSBasePage {
 
     @CSGetElement({ 
         css: ".input-label:last-of-type label[for='txtinput']",
-        description: 'BPM Instance ID Label',
+        description: 'Business Key Label',
         waitForVisible: true,
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
         selfHeal: true
@@ -58,7 +59,7 @@ export class TCARequestInformation extends CSBasePage {
 
     @CSGetElement({ 
         xpath: '//input[@data-testid="bpmBusinessKey"]',
-        description: 'BPM Instance ID Text Field',
+        description: 'Business Key Text Field',
         waitForVisible: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true,
@@ -98,5 +99,47 @@ export class TCARequestInformation extends CSBasePage {
 
     public async waitForPageReady(){
         await this.newRequestHeader.waitForVisible();
+    }
+
+    /***
+     * Enters the BPM Instance ID into the corresponding text field
+     * 
+     * @param bpmInstanceId - The BPM Instance ID to enter
+     */
+    public async enterBPMInstanceId(bpmInstanceId: string): Promise<void> {
+        await this.bpmInstanceIdTextField.fill(bpmInstanceId);
+        CSReporter.info(`Entered BPM Instance ID: ${bpmInstanceId}`);
+    }
+
+    /***
+     * Enters the Business Key into the corresponding optional text field
+     * 
+     * @param businessKey - The Business Key to enter
+     */
+    public async enterBusinessKey(businessKey: string): Promise<void> {
+        await this.businessKeyTextField.fill(businessKey);
+        CSReporter.info(`Entered Business Key: ${businessKey}`);
+    }
+
+    /*** 
+     * Clicks the Next button on the Request Information page and navigates to the Select Tasks page
+     * 
+     * @returns an instance of the TCASelectTasks page object for further interactions on that page
+     */
+    public async clickNextButton(): Promise<TCASelectTasks> {
+        await this.nextButton.click();
+        // Wait for potential navigation or page update after clicking Next
+        const selectTasksPage = new TCASelectTasks();
+        await selectTasksPage.waitForPageLoad();
+        await selectTasksPage.waitForPageReady();
+        CSReporter.info('Navigated to Select Tasks page after clicking Next on Request Information page');
+        return selectTasksPage;
+    }
+
+    public async clickBackButton(): Promise<void> {
+        await this.backButton.click();
+        // Wait for potential navigation or page update after clicking Back
+        await this.backButton.waitForDetached(); // Wait for the Back button to be removed from the DOM, indicating navigation
+        CSReporter.info('Clicked Back button on Request Information page');
     }
 }
