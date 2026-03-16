@@ -14,7 +14,7 @@ export class TCARequestReview extends CSBasePage {
         timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
         selfHeal: true
     })
-    public readonly requestSummaryTitleBy!: CSWebElement;
+    public readonly requestSummaryTitle!: CSWebElement;
 
 
     @CSGetElement({
@@ -24,7 +24,7 @@ export class TCARequestReview extends CSBasePage {
         timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
         selfHeal: true
     })
-    public readonly requestInformationAccordianBy!: CSWebElement;
+    public readonly requestInformationAccordian!: CSWebElement;
 
     @CSGetElement({
         css: ".tc-accordion-section:first-of-type .rev-row:first-of-type .rev-label",
@@ -33,7 +33,7 @@ export class TCARequestReview extends CSBasePage {
         timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
         selfHeal: true
     })
-    public readonly tcaRequestIDLabelBy!: CSWebElement;
+    public readonly tcaRequestIDLabel!: CSWebElement;
 
     @CSGetElement({
         css: ".tc-accordion-section:first-of-type .rev-row:first-of-type .rev-value",
@@ -42,7 +42,7 @@ export class TCARequestReview extends CSBasePage {
         timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
         selfHeal: true
     })
-    public readonly tcaRequestIDValueBy!: CSWebElement;
+    public readonly tcaRequestIDValue!: CSWebElement;
 
     @CSGetElement({
         css: ".tc-accordion-section:first-of-type .rev-row:nth-of-type(2) .rev-label",
@@ -51,7 +51,7 @@ export class TCARequestReview extends CSBasePage {
         timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
         selfHeal: true
     })
-    public readonly bpmInstanceIDLabelBy!: CSWebElement;
+    public readonly bpmInstanceIDLabel!: CSWebElement;
 
     @CSGetElement({
         css: ".tc-accordion-section:first-of-type .rev-row:nth-of-type(2) .rev-value",
@@ -60,7 +60,7 @@ export class TCARequestReview extends CSBasePage {
         timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
         selfHeal: true
     })
-    public readonly bpmInstanceIDValueBy!: CSWebElement;
+    public readonly bpmInstanceIDValue!: CSWebElement;
 
     @CSGetElement({
         css: ".tc-accordion-section:first-of-type .rev-row:last-of-type .rev-label",
@@ -69,7 +69,7 @@ export class TCARequestReview extends CSBasePage {
         timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
         selfHeal: true
     })
-    public readonly businessKeyLabelBy!: CSWebElement;
+    public readonly businessKeyLabel!: CSWebElement;
 
     @CSGetElement({
         css: ".tc-accordion-section:first-of-type .rev-row:last-of-type .rev-value",
@@ -78,7 +78,7 @@ export class TCARequestReview extends CSBasePage {
         timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
         selfHeal: true
     })
-    public readonly businessKeyValueBy!: CSWebElement;
+    public readonly businessKeyValue!: CSWebElement;
 
     @CSGetElement({
         css: "button[data-testid='submit-request-button']",
@@ -87,23 +87,32 @@ export class TCARequestReview extends CSBasePage {
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true
     })
-    public readonly submitButtonBy!: CSWebElement;
+    public readonly submitButton!: CSWebElement;
+
+    @CSGetElement({
+        xpath: "//span[contains(text(),'OK')]/parent::button",
+        description: 'Confirmation OK Button',
+        waitForVisible: true,   
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly okButton!: CSWebElement;
 
     public readonly requestAccordianRoot: string = ".tc-accordion-section .tc-accordion-content";
-	private readonly requestDetailTitleBy: string = ".fw-bold, div:first-of-type";
+    private readonly requestDetailTitle: string = ".fw-bold, div:first-of-type";
 
     protected initializeElements(): void {
         CSReporter.debug('Trust Connect Requests\'s Review Page elements initialized');
     }
 
     public async waitForPageReady(){
-        await this.requestSummaryTitleBy.waitForVisible();
+        await this.requestSummaryTitle.waitForVisible();
     }
 
     public async getReviewSummaryCard(title:string): Promise<ReviewSummaryCard>{
         const cards = await this.page.locator(this.requestAccordianRoot).all();
         for(const card of cards){
-            const cardTitle = await card.locator(this.requestDetailTitleBy).innerText();
+            const cardTitle = await card.locator(this.requestDetailTitle).innerText();
             if(cardTitle.trim() === title){
                 CSReporter.info(`Located Review Summary Card with title: ${title}`);
                 const reviewSummaryCard = new ReviewSummaryCard(card);
@@ -120,9 +129,8 @@ export class TCARequestReview extends CSBasePage {
      * 
      */
     public async clickSubmitButton(){
-        await this.submitButtonBy.highlight();
-        await this.submitButtonBy.click();
-        // Wait for potential navigation or page update after clicking Submit
+        await this.submitButton.highlight();
+        await this.submitButton.click();
         CSReporter.info('Request submitted');
     }
 }

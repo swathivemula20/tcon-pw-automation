@@ -172,6 +172,35 @@ export class CTSTableUtility extends CSBasePage {
         throw new Error("Could not find the cell with the value: " + cellValue + " in the column with header name: " + headerName);
     }
 
+    /***
+     * Finds the contents of a cell based on the column header and the cell value, then returns the text of all cells in that row as an array
+     * @param headerName the header name of the column the cell is in
+     * @param cellValue The value of the cell to search for
+     */
+    public  async getRowData(headerName: string, cellValue: string): Promise<string[]> {
+        const headerIndex = await this.isColumnNameInHeader(headerName);
+        if (headerIndex === -1) {
+            throw new Error("Could not find the header with the name: " + headerName);
+        }  
+        
+        const rows = await this.baseWebElementRoot.locator(this.tableRow).all();
+        for (const row of rows) {
+            const cells = await row.locator(this.tableRowCell).all();
+            if (cells.length > headerIndex) {
+                const cellText = await cells[headerIndex].innerText().trim();
+                if (cellText.includes(cellValue)) {
+                    const rowData = [];
+                    for (const cell of cells) {
+                        rowData.push(await cell.innerText());
+                    }
+                    CSReporter.pass("Found a row containg the text: " + cellValue);
+                    return rowData;
+                }
+            }
+        }
+        throw new Error("Could not find the cell with the value: " + cellValue + " in the column with header name: " + headerName);
+    }
+
     /**
      * Clicks on the next page button in the table pagination and waits for the table to load the next page
      */

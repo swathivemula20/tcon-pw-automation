@@ -3,6 +3,7 @@ import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/el
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 import { TCASelectTasks } from './TCASelectTasks';
 import { TCARequestReview } from './TCARequestReview';
+import { CompanyInfoCard } from './cards/CompanyInfoCard';
 
 @CSPage('tca-request-tasks')
 export class TCATasks extends CSBasePage {
@@ -91,7 +92,20 @@ export class TCATasks extends CSBasePage {
         const newPage = new TCARequestReview();
         await newPage.waitForPageLoad();
         await newPage.waitForPageReady();
-        CSReporter.info('Navigated to Review page after clicking Next on Tasks page');
+        CSReporter.debug('Navigated to Review page after clicking Next on Tasks page');
         return newPage;
+    }
+
+    /***    
+     * Expands the Add Company section
+     * @returns an instance of the CompanyInfoCard page object for interactions with the card after expanding the section
+     */
+    public async clickExpandAddCompany(): Promise<CompanyInfoCard>{
+        await this.expandAddCompany.click();
+        CSReporter.info('Clicked on Expand Add Company to expand the section');
+        const companyInfoCard = new CompanyInfoCard();
+        await companyInfoCard.waitForPageLoad();   
+        await companyInfoCard.waitForPageReady();
+        return companyInfoCard;
     }
 }
