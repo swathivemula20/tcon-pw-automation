@@ -3,8 +3,11 @@ import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/el
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 import { TCWInquiryPage } from './TCWInquiryPage';
 
+
 @CSPage('tcw-home')
 export class TCWHomePage extends CSBasePage {
+
+
 
     @CSGetElement({ 
         css: '.tcon-www-header .logo-div .logo-img',
@@ -37,7 +40,7 @@ export class TCWHomePage extends CSBasePage {
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
     })
-    public readonly logoutButton!: CSWebElement;
+    public readonly tcwLogoutButton!: CSWebElement;
     
     @CSGetElement({ 
         css: '.home-content-right h1',
@@ -144,7 +147,6 @@ export class TCWHomePage extends CSBasePage {
         selfHeal: true
     })
     public readonly termsConditionsLink!: CSWebElement;
-
      
 
     // Relationship Team Member Selectors
@@ -223,12 +225,40 @@ export class TCWHomePage extends CSBasePage {
 
     
     public async verifyNewSentenceExists(sentence: string){
-        return this.page.locator(`//span[contains(text(),"${sentence}")]`).isVisible(); // Once I have the table class finished, we should update this to use that instead of searching this way. Prevents catching a duplicate data on the screen.
+        return this.page.locator(`//span[contains(text(),"${sentence}")]`).isVisible();
     }
 
     public async verifyNewParagraphExists(paragraph: string){
         return this.page.locator(`//span[contains(text(),"${paragraph}")]`).isVisible(); 
     }
+ /**
+     * Verifies that the given document option is visible in the help content section
+     * @param sentence Verify the Content Title with the given sentence is visible in the help content section
+     */
+     public async verifyHelpContentTitleExists(sentence: string){
+        return this.page.locator(`//span[contains(text(),"${sentence}")]`).isVisible();
+     }
 
+    public async verifyHelpContentDescriptionExists(paragraph: string){
+        return this.page.locator(`//span[contains(text(),"${paragraph}")]`).isVisible(); 
+    }
+
+       public async verifyHelpContentTitleNotExists(sentence: string){
+        return this.page.locator(`//span[contains(text(),"${sentence}")]`).isHidden();
+     }
+
+    public async verifyHelpContentDescriptionNotExists(paragraph: string){
+        return this.page.locator(`//span[contains(text(),"${paragraph}")]`).isHidden(); 
+    }
+       public async clickHelpLink(){
+        await this.techSupportHelpLink.click();
+        CSReporter.pass('Tech Support Help Link clicked successfully');
+    }
+
+        public async clickTCWLogoutButton(){ 
+        await this.tcwLogoutButton.click();
+        CSReporter.pass('TCW Logout Button clicked successfully');
+    }
+    
    
 }

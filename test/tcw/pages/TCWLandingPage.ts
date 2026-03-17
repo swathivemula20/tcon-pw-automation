@@ -33,7 +33,7 @@ export class TCWLandingPage extends CSBasePage {
         selfHeal: true,
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000
     })
-    private readonly computershareLogo!: CSWebElement;
+    public readonly computershareLogo!: CSWebElement;
 
     @CSGetElement({
         css: '.standard-main-class h1',
