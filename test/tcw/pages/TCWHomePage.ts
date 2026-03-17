@@ -231,7 +231,10 @@ export class TCWHomePage extends CSBasePage {
     public async verifyNewParagraphExists(paragraph: string){
         return this.page.locator(`//span[contains(text(),"${paragraph}")]`).isVisible(); 
     }
-
+ /**
+     * Verifies that the given document option is visible in the help content section
+     * @param sentence Verify the Content Title with the given sentence is visible in the help content section
+     */
      public async verifyHelpContentTitleExists(sentence: string){
         return this.page.locator(`//span[contains(text(),"${sentence}")]`).isVisible();
      }
@@ -247,14 +250,12 @@ export class TCWHomePage extends CSBasePage {
     public async verifyHelpContentDescriptionNotExists(paragraph: string){
         return this.page.locator(`//span[contains(text(),"${paragraph}")]`).isHidden(); 
     }
-       public async clickHelpLink(){ 
-        await this.techSupportHelpLink.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+       public async clickHelpLink(){
         await this.techSupportHelpLink.click();
         CSReporter.pass('Tech Support Help Link clicked successfully');
     }
 
         public async clickTCWLogoutButton(){ 
-        await this.tcwLogoutButton.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
         await this.tcwLogoutButton.click();
         CSReporter.pass('TCW Logout Button clicked successfully');
     }

@@ -50,10 +50,8 @@ export class TCAAdminHelpContent extends CSBasePage {
         xpath: '//span[contains(text(),"Type")]',
         description: 'Title Header',
         waitForVisible: true,
-        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true,
-        
-    })
+     })
     public readonly typeHeader!: CSWebElement;
 
      @CSGetElement({ 
@@ -313,13 +311,17 @@ export class TCAAdminHelpContent extends CSBasePage {
         return this.page.locator(`//span[contains(text(),"${paragraph}")]`).isVisible(); 
     }
 
-    public async categoryOption(category: string){
+    public async clickCategoryOption(category: string){ 
             return this.page.locator(`//span[text()="${category}"]`).last().click();
     }
 
-    public async typeOption(type: string){
+    public async clickTypeOption(type: string){
             return this.page.locator(`//span[text()="${type}"]`).click();
     }
+    /**
+     * Selects a specific Document option for the help content being added or edited
+     * @param optionText The document option to select
+     */
 
     public async selectDocument(optionText: string = 'sample.pdf'){      
         CSReporter.info('Selecting Document');

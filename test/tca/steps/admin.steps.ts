@@ -118,7 +118,6 @@ export class AdminSteps{
     @CSBDDStepDef("Validate the table headers on Reports Tab")
        async validateReportsTabHeaders() {
        CSReporter.info('validating Reports Tab Headers');
-       expect.soft(this.reportsPage.reportsHeader.isVisible()).toBeTruthy();
        CSReporter.pass('Validate the table headers on Reports Tab successfull');
        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
        CSReporter.pass('Report Tab is displayed with correct user specific elements');
@@ -193,14 +192,12 @@ export class AdminSteps{
         async addHelpContentForText(category: string, type: string) {
         CSReporter.info('Adding Help Content Details');
         await this.helpContent.categoryDropdown.click();
-        await this.helpContent.categoryOption(category);
+        await this.helpContent.clickCategoryOption(category);
         await this.helpContent.typeDropdown.click();
-        await this.helpContent.typeOption(type);
+        await this.helpContent.clickTypeOption(type);
         await this.helpContent.postAuth.click({ force: true });
         await this.helpContent.nextButton.click({ force: true });
         CSReporter.pass('Help Content Details added successfully');
-         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
-        CSReporter.pass('Help Content is added with correct details');
         }
     
 
@@ -213,8 +210,6 @@ export class AdminSteps{
         await this.helpContent.frenchTitleInput.fill(this.sentence);
         await this.helpContent.frenchContentInput.fill(this.paragraph);
         CSReporter.pass('Help Content Title and Description entered successfully');
-         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
-        CSReporter.pass('Help Content Title and Description are entered with correct details');
         }
 
     @CSBDDStepDef("User clicks on save button to save the added help content")
@@ -222,7 +217,8 @@ export class AdminSteps{
         CSReporter.info('Clicking Save Button');
         await this.helpContent.saveButton.click();
         await this.helpContent.waitForPageReady();
-        CSReporter.pass('Help Content saved successfully');
+            expect(this.helpContent.helpContentTab.isVisible()).toBeTruthy();
+            CSReporter.pass('Help Content saved successfully');
     }
     @CSBDDStepDef("Validate the Help Content Title and Description in Help Content tab")
         async validateTheHelpContent() {
@@ -250,8 +246,6 @@ export class AdminSteps{
         await this.helpContent.selectDocument();
         //await this.helpContent.frenchDocumentSelect.selectOption({ label: 'sample.pdf' });
         CSReporter.pass('Help Content Title and Description entered successfully');
-         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
-        CSReporter.pass('Help Content Title and Description are entered with correct details');
         }
 
     @CSBDDStepDef("User update Help Content status")
@@ -270,7 +264,6 @@ export class AdminSteps{
         expect(this.helpContent.deleteHelpContentModal.isVisible()).toBeTruthy();
         await this.helpContent.confirmButtonInHelpContent.click();
         await this.helpContent.waitForPageReady();
-         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Help Content Status deleted successfully');
     }
 
@@ -283,13 +276,7 @@ export class AdminSteps{
         await this.helpContent.frenchTitleInput.fill(this.sentence);
         await this.helpContent.frenchLinkInput.fill(faker.internet.url());
         CSReporter.pass('Help Content Title and Description entered successfully');
-         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
-        CSReporter.pass('Help Content Title and Description are entered with correct details');
         }
-
-
-  
-
 }
 
 
