@@ -9,6 +9,7 @@ import { TCATasks } from "../pages/requestsModule/TCATasks";
 import { CompanyInfoCard } from "../pages/requestsModule/cards/CompanyInfoCard";
 import { TCARequestReview } from "../pages/requestsModule/TCARequestReview";
 import { randomFill } from "crypto";
+import { faker } from "@faker-js/faker";
 
 @StepDefinitions
 export class RequestSteps{ 
@@ -33,8 +34,9 @@ export class RequestSteps{
     @Page('tca-request-review')
     private requestReviewPage!: TCARequestReview;
 
-    private newCompanyName: string = "QA Automation Company";
-    private newUserName: string = "QA Automationg User";
+    public readonly newCompanyName: string = "QA Automation Company" + faker.string.numeric(8);
+    public readonly newUserName: string = "QA Automationg User" + faker.string.numeric(8);
+    public readonly newBPMId: string = faker.string.numeric(5);
 
     @CSBDDStepDef("I click on Requests Module")
     async clickInRequestsModule() {
@@ -101,6 +103,11 @@ export class RequestSteps{
         CSReporter.pass('Clicked on New Request Button');
     }
 
+    @CSBDDStepDef("I enter a BPM Instance ID and click Next")
+    async enterRandomBPMInstanceIDAndClickNext(bpmInstanceId: string){
+        this.enterBPMInstanceIDAndClickNext(this.newBPMId);
+    }
+
     @CSBDDStepDef("I enter the BPM Instance ID {string} and click Next")
     async enterBPMInstanceIDAndClickNext(bpmInstanceId: string){
         CSReporter.info(`Entering BPM Instance ID: ${bpmInstanceId} and clicking Next`);
@@ -123,6 +130,11 @@ export class RequestSteps{
         CSReporter.info(`Expanding the Add Company card`);
         this.companyInfoCard = await this.requestTasksPage.clickExpandAddCompany();
         CSReporter.pass(`Expanded the Add Company card successfully.`);
+    }
+
+    @CSBDDStepDef("I enter name for the Company")
+    async enterRandomCompanyName(companyName: string){
+        this.enterCompanyName(this.newCompanyName);
     }
 
     @CSBDDStepDef("I enter {string} as the Company Name")
