@@ -4,8 +4,12 @@ Feature: TCW Help Page Before Login
   I want to verify the help page functionality works correctly before login
   So that users can access help information securely
  
-  @smoke @help
- Scenario: Verify that a user can access the help page before login
-    Given I navigate to the TCW
-    When I click on the Help button before login
-    Then Validate the Contact Us heading in the Help page
+@smoke @help
+Scenario: Verify that a user can access the help page before login
+  Given I navigate to the TCW
+  And I click on the TCW Help button
+  When the Help page should load successfully
+  Then I should see the Contact Us information on the Help page
+
+
+
