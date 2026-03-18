@@ -98,7 +98,25 @@ export class TCWLandingPage extends CSBasePage {
         const baseUrl = this.config.get('BASE_TCW_URL');
         CSReporter.info(`Navigating to TCW landing page: ${baseUrl}`);
 
-        const ensureOpenPage = async (): Promise<void> => {
+        const gotoOptions = {
+            timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000),
+            waitUntil: 'domcontentloaded' as const
+        };
+
+        const recoverClosedPageEnabled = String(this.config.get('TCW_RECOVER_CLOSED_PAGE', 'false')).toLowerCase() === 'true';
+        const recoverClosedPage = async (): Promise<void> => {
+            const browserManager = CSBrowserManager.getInstance();
+            await browserManager.closePage();
+            await browserManager.launch(this.config.get('BROWSER', 'chrome'));
+            this.updatePageReference(browserManager.getPage());
+            // Clear cached CSWebElement instances so they bind to the new page
+            (this as any)._elements = {};
+        };
+
+        try {
+            await this.page.goto(baseUrl, gotoOptions);
+        } catch (error) {
+            const message = error instanceof Error ? error.message : String(error);
             const isClosed = (() => {
                 try {
                     return Boolean(this.page?.isClosed?.());
@@ -107,31 +125,9 @@ export class TCWLandingPage extends CSBasePage {
                 }
             })();
 
-            if (!this.page || isClosed) {
-                CSReporter.warn('Page was closed before navigation; recreating browser page');
-                const browserManager = CSBrowserManager.getInstance();
-                await browserManager.closePage();
-                await browserManager.launch(this.config.get('BROWSER', 'chrome'));
-                this.updatePageReference(browserManager.getPage());
-                // Clear cached CSWebElement instances so they bind to the new page
-                (this as any)._elements = {};
-            }
-        };
-
-        await ensureOpenPage();
-
-        const gotoOptions = {
-            timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000),
-            waitUntil: 'domcontentloaded' as const
-        };
-
-        try {
-            await this.page.goto(baseUrl, gotoOptions);
-        } catch (error) {
-            const message = error instanceof Error ? error.message : String(error);
-            if (message.includes('Target page, context or browser has been closed')) {
-                CSReporter.warn('Navigation failed due to closed page; retrying with a fresh page');
-                await ensureOpenPage();
+            if (recoverClosedPageEnabled && (isClosed || message.includes('Target page, context or browser has been closed'))) {
+                CSReporter.warn('Navigation failed due to closed page; recovery is enabled, retrying with a fresh page');
+                await recoverClosedPage();
                 await this.page.goto(baseUrl, gotoOptions);
             } else {
                 throw error;
