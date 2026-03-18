@@ -7,7 +7,7 @@ So that a new user can view all the expected options on the page
 @smoke @displayvalidation @tcw
 Scenario: Verify that TCW user can navigate to the Client Inquiry Page
 Given I navigate to the TCW
-And I click on the OK button
+And I dismiss the pre-login Public News pop-up if it exists
 When I click on the Login button
 Then I login with user "<Username>" and password "<Password>"
 And I click on the Link Submit or View Inquiries

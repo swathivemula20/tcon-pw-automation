@@ -78,14 +78,9 @@ export class SubmitInquirySteps {
   @CSBDDStepDef("I click on Submit and Inquiry button")
   public async iClickOnSubmitAndInquiryButton(): Promise<void> {
     await this.inquiryPage.clickSubmitAnInquiryButton();
-    CSReporter.pass("Submit an Inquiry button clicked");
-  }
-
-  @CSBDDStepDef("Submit an inquiry to your Relationship Team pop up open")
-  public async submitAnInquiryToYourRelationshipTeamPopUpOpen(): Promise<void> {
     const isOpen = await this.inquiryPage.submitInquiryRelationshipTeamPopupIsOpen();
     expect(isOpen).toBeTruthy();
-    CSReporter.pass("Submit an inquiry to your Relationship Team popup is open");
+    CSReporter.pass("Submit an Inquiry button clicked and popup is open");
   }
 
   @CSBDDStepDef("Get help from your Relationship Team page is displayed")
@@ -105,14 +100,14 @@ export class SubmitInquirySteps {
 
   @CSBDDStepDef("the table should contain a header row")
   public async theTableShouldContainAHeaderRow(): Promise<void> {
-    const hasHeaderRow = await this.inquiryPage.clientInquiriesTableHasHeaderRow();
-    expect(hasHeaderRow).toBeTruthy();
+    const headerCount = (await this.inquiryPage.getClientInquiriesTableHeaders()).length;
+    expect(headerCount).toBeGreaterThan(0);
     CSReporter.pass("Client Inquiries table contains a header row");
   }
 
   @CSBDDStepDef("the table should contain at least 1 data column")
   public async theTableShouldContainAtLeastOneDataColumn(): Promise<void> {
-    const headerCount = await this.inquiryPage.getClientInquiriesTableHeaderCount();
+    const headerCount = (await this.inquiryPage.getClientInquiriesTableHeaders()).length;
     expect(headerCount).toBeGreaterThan(0);
     CSReporter.pass(`Client Inquiries table has ${headerCount} column(s)`);
   }
@@ -120,8 +115,7 @@ export class SubmitInquirySteps {
   @CSBDDStepDef("I read the table headers")
   public async iReadTheTableHeaders(): Promise<void> {
     this.clientInquiriesTableHeaders = await this.inquiryPage.getClientInquiriesTableHeaders();
-    expect(this.clientInquiriesTableHeaders.length).toBeGreaterThan(0);
-    CSReporter.pass(`Read ${this.clientInquiriesTableHeaders.length} table header(s)`);
+    CSReporter.info(`Read ${this.clientInquiriesTableHeaders.length} table header(s)`);
   }
 
   @CSBDDStepDef("the table headers should match in order:")

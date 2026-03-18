@@ -4,7 +4,6 @@ import { TCWLandingPage } from "../pages/TCWLandingPage";
 import { TCWLoginPage } from "../pages/TCWLoginPage";
 import { TCWHomePage } from "../pages/TCWHomePage";
 import { expect } from "@playwright/test";
-import { clickWithHighlight, isVisibleWithHighlight } from "../utils/uiHelpers";
 
 @StepDefinitions
 export class LoginSteps{
@@ -25,16 +24,16 @@ export class LoginSteps{
         CSReporter.pass('Navigated to TCW application');
     }
 
-    @CSBDDStepDef("I click on the OK button")
+    @CSBDDStepDef("I dismiss the pre-login Public News pop-up if it exists")
     async clickOnOkButton() {
         CSReporter.info('Dismissing pre-login pop-up (OK/DONE)');
-        const isPopupVisible = await this.landingPage.publicNewsDoneButton.isVisibleWithTimeout(5000);
+        const isPopupVisible = await this.landingPage.publicNewsDoneButton.isVisible().catch(() => false);
         if (isPopupVisible) {
-            await clickWithHighlight(this.landingPage.publicNewsDoneButton, (this.landingPage as any).page);
+            await this.landingPage.publicNewsDoneButton.click();
             CSReporter.pass('Pre-login pop-up dismissed');
             return;
         }
-        CSReporter.pass('Pre-login pop-up was not displayed');
+        CSReporter.info('Pre-login pop-up was not displayed');
     }
 
     @CSBDDStepDef("I click on the Login button")
@@ -46,21 +45,7 @@ export class LoginSteps{
 
      @CSBDDStepDef("I login with user {string} and password {string}")
     async loginWithCredentials(username: string, password: string) {
-        const passwordLength = password?.length ?? 0;
-        const maskedPassword = passwordLength > 0 ? '*'.repeat(Math.min(passwordLength, 8)) : '<empty>';
-        const shouldPrintFullCredentials = (process.env.DEBUG_CREDENTIALS ?? '').toLowerCase() === 'true';
-
-        if (shouldPrintFullCredentials) {
-            // WARNING: Do NOT enable DEBUG_CREDENTIALS in shared logs/CI; this prints secrets.
-            // Set DEBUG_CREDENTIALS=true only for local debugging.
-            // eslint-disable-next-line no-console
-            console.log(`[DEBUG][TCW] Login credentials => Username: ${username} | Password: ${password}`);
-            CSReporter.info(`[DEBUG][TCW] Logging in with username: ${username} (password len=${passwordLength})`);
-        } else {
-            // eslint-disable-next-line no-console
-            console.log(`[DEBUG][TCW] Login username: ${username} | Password: ${maskedPassword} (len=${passwordLength})`);
-            CSReporter.info(`Logging in with username: ${username} (password len=${passwordLength})`);
-        }
+        CSReporter.info('Logging in with provided credentials');
 
         await this.loginPage.enterUsername(username);
         await this.loginPage.enterPassword(password);
@@ -69,17 +54,16 @@ export class LoginSteps{
     }
     @CSBDDStepDef("Validate the Public PreLogin news")
     async validatePublicNewsPreLogin() {
-        const page = (this.landingPage as any).page;
-        expect.soft(await isVisibleWithHighlight(this.landingPage.publicNewsContent, page)).toBeTruthy();
-        await clickWithHighlight(this.landingPage.publicNewsDoneButton, page);
+        expect.soft(await this.landingPage.publicNewsContent.isVisible()).toBeTruthy();
+        await this.landingPage.publicNewsDoneButton.click();
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Public News Content is visible');
     }
    
 @CSBDDStepDef("Validate the Public PreLogin news hide in Trustconnect")
     async validatePublicNewsPreLoginHidden() {
-         expect.soft(this.landingPage.publicNewsContent.isHidden()).toBeTruthy();
-            expect.soft(await isVisibleWithHighlight(this.landingPage.loginButton, (this.landingPage as any).page)).toBeTruthy();
+        expect.soft(await this.landingPage.publicNewsContent.isHidden()).toBeTruthy();
+        expect.soft(await this.landingPage.loginButton.isVisible()).toBeTruthy();
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Public News Content is hidden');
     }

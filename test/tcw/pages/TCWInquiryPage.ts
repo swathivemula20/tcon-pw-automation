@@ -1,8 +1,9 @@
 import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwright-test-framework/core';
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
-import { clickWithHighlight, isVisibleWithHighlight } from '../utils/uiHelpers';
 import type { Locator } from '@playwright/test';
+import { CTSTableUtility } from '../../tca/pages/utilities/CTSTableUtility';
+import { UIHighlightHelper } from '../utils/highlightHelper';
 
 @CSPage('tcw-inquiry')
 export class TCWInquiryPage extends CSBasePage {
@@ -49,11 +50,15 @@ export class TCWInquiryPage extends CSBasePage {
     private purpleSubmitInquiryButton!: CSWebElement;
 
     @CSGetElement({
-        xpath: "//*[contains(normalize-space(),'Submit an inquiry to your Relationship Team')]",
+        css: ".modal-container .modal-title",
         description: "Submit an inquiry to your Relationship Team popup title",
         waitForVisible: true,
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
-        selfHeal: true
+        selfHeal: true,
+        alternativeLocators: [
+            "css:.modal-overlay.active .modal-title",
+            "xpath://h2[contains(@class,'modal-title') and normalize-space(.)='Submit an inquiry to your Relationship Team']"
+        ]
     })
     private submitInquiryRelationshipTeamPopupTitle!: CSWebElement;
     //4
@@ -152,44 +157,69 @@ export class TCWInquiryPage extends CSBasePage {
     // }
         
     public async submitInquiryPagesDisplayed(): Promise<boolean> {
-        return await isVisibleWithHighlight(this.purpleSubmitInquiryButton, this.page);
+        return await this.purpleSubmitInquiryButton.isVisibleWithTimeout(this.config.getNumber('EXPECT_TIMEOUT', 10000));
     }
 //1
     public async tcaTitleIsVisibleOnThePage(): Promise<boolean> {
-        return await isVisibleWithHighlight(this.tcaTitle, this.page);
+        const isVisible = await this.tcaTitle.isVisibleWithTimeout(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+        if (isVisible) {
+            await UIHighlightHelper.highlight(this.tcaTitle, this.page);
+        }
+        return isVisible;
     }
     //2
     
     //3
 
     public async purpleSubmitInquiryButtonIsVisible(): Promise<boolean> {
-        return await isVisibleWithHighlight(this.purpleSubmitInquiryButton, this.page);
+        const isVisible = await this.purpleSubmitInquiryButton.isVisibleWithTimeout(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+        if (isVisible) {
+            await UIHighlightHelper.highlight(this.purpleSubmitInquiryButton, this.page);
+        }
+        return isVisible;
     }
 
     public async clickSubmitAnInquiryButton(): Promise<void> {
-        await clickWithHighlight(this.purpleSubmitInquiryButton, this.page);
+        await UIHighlightHelper.highlight(this.purpleSubmitInquiryButton, this.page);
+        await this.purpleSubmitInquiryButton.click();
         CSReporter.info('Submit an Inquiry button clicked');
     }
 
     public async submitInquiryRelationshipTeamPopupIsOpen(): Promise<boolean> {
-        return await isVisibleWithHighlight(this.submitInquiryRelationshipTeamPopupTitle, this.page);
+        const isVisible = await this.submitInquiryRelationshipTeamPopupTitle.isVisibleWithTimeout(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+        if (isVisible) {
+            await UIHighlightHelper.highlight(this.submitInquiryRelationshipTeamPopupTitle, this.page);
+        }
+        return isVisible;
     }
 
 //4
 public async copyrighttext2026ComputershareisDisplayed(): Promise<boolean> {
-        return await isVisibleWithHighlight(this.copyrighttext2026Computershare, this.page);
+    const isVisible = await this.copyrighttext2026Computershare.isVisibleWithTimeout(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+    if (isVisible) {
+        await UIHighlightHelper.highlight(this.copyrighttext2026Computershare, this.page);
+    }
+    return isVisible;
     }
     //5
     public async privacyPolicyLinkIsDisplayedInTheFooter(): Promise<boolean> {
-        return await isVisibleWithHighlight(this.privacyPolicyLink, this.page);
+        const isVisible = await this.privacyPolicyLink.isVisibleWithTimeout(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+        if (isVisible) {
+            await UIHighlightHelper.highlight(this.privacyPolicyLink, this.page);
+        }
+        return isVisible;
     }
     //6
     public async termsAndConditionsLinkIsDisplayedInTheFooter(): Promise<boolean> {
-        return await isVisibleWithHighlight(this.termsAndConditionsLink, this.page);
+        const isVisible = await this.termsAndConditionsLink.isVisibleWithTimeout(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+        if (isVisible) {
+            await UIHighlightHelper.highlight(this.termsAndConditionsLink, this.page);
+        }
+        return isVisible;
     }
 
  public async relationShipManagerPageDisplayed(): Promise<boolean> {
-     return await isVisibleWithHighlight(this.relationShipManage, this.page);
+     return await this.relationShipManage.isVisibleWithTimeout(this.config.getNumber('EXPECT_TIMEOUT', 10000));
     }
 
     private normalizeTableHeaderText(headerText: string): string {
@@ -229,12 +259,12 @@ public async copyrighttext2026ComputershareisDisplayed(): Promise<boolean> {
     }
 
     public async clientInquiriesTableIsPresent(): Promise<boolean> {
-        const table = await this.resolveClientInquiriesTableLocator();
-        const isPresent = await isVisibleWithHighlight(table, this.page).catch(() => false);
-        if (isPresent) {
+        try {
+            await new CTSTableUtility().waitForPageReady();
             return true;
+        } catch {
+            return false;
         }
-        return await isVisibleWithHighlight(this.page.locator('table').first(), this.page);
     }
 
     public async getClientInquiriesTableHeaders(): Promise<string[]> {
@@ -249,36 +279,16 @@ public async copyrighttext2026ComputershareisDisplayed(): Promise<boolean> {
             .filter((headerText: string) => headerText.length > 0);
     }
 
-    public async getClientInquiriesTableHeaderCount(): Promise<number> {
-        return (await this.getClientInquiriesTableHeaders()).length;
-    }
-
-    public async clientInquiriesTableHasHeaderRow(): Promise<boolean> {
-        return (await this.getClientInquiriesTableHeaderCount()) > 0;
-    }
-
     public async paginationSectionIsVisible(): Promise<boolean> {
-        const primary = await isVisibleWithHighlight(this.paginationSection, this.page);
-        if (primary) {
-            return true;
-        }
-        return await isVisibleWithHighlight(this.page.locator(".pagination, nav[aria-label*='pagination' i]").first(), this.page);
+        return await this.paginationSection.isVisibleWithTimeout(this.config.getNumber('EXPECT_TIMEOUT', 10000));
     }
 
     public async paginationPreviousButtonIsVisible(): Promise<boolean> {
-        const primary = await isVisibleWithHighlight(this.paginationPreviousButton, this.page);
-        if (primary) {
-            return true;
-        }
-        return await isVisibleWithHighlight(this.page.locator('button:has-text("Previous")').first(), this.page);
+        return await this.paginationPreviousButton.isVisibleWithTimeout(this.config.getNumber('EXPECT_TIMEOUT', 10000));
     }
 
     public async paginationNextButtonIsVisible(): Promise<boolean> {
-        const primary = await isVisibleWithHighlight(this.paginationNextButton, this.page);
-        if (primary) {
-            return true;
-        }
-        return await isVisibleWithHighlight(this.page.locator('button:has-text("Next")').first(), this.page);
+        return await this.paginationNextButton.isVisibleWithTimeout(this.config.getNumber('EXPECT_TIMEOUT', 10000));
     }
 
     

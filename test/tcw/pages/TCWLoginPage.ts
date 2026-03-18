@@ -2,7 +2,6 @@ import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwrig
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 import { TCWHomePage } from './TCWHomePage';
-import { clickWithHighlight, fillWithHighlight } from '../utils/uiHelpers';
 
 @CSPage('tcw-login')
 export class TCWLoginPage extends CSBasePage {
@@ -77,7 +76,7 @@ export class TCWLoginPage extends CSBasePage {
      */
     public async enterUsername(username: string) {
         CSReporter.info('Entering username');
-        await fillWithHighlight(this.usernameInput, this.page, username);
+        await this.usernameInput.fill(username);
         CSReporter.pass('Username entered');
     }
 
@@ -87,7 +86,7 @@ export class TCWLoginPage extends CSBasePage {
      */
     public async enterPassword(password: string) {
         CSReporter.info('Entering password');
-        await fillWithHighlight(this.passwordInput, this.page, password);
+        await this.passwordInput.fill(password);
         CSReporter.pass('Password entered');
     }
 
@@ -96,7 +95,7 @@ export class TCWLoginPage extends CSBasePage {
      * @returns A new instance to interact with the Home Page after successful login
      */
     public async clickNextButton() {
-        await clickWithHighlight(this.nextButton, this.page);
+        await this.nextButton.click();
         CSReporter.info(`Login button clicked`);
         await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 100000) });
         const homePage = new TCWHomePage();

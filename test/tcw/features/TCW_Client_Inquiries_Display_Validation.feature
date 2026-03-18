@@ -7,7 +7,7 @@ So that users can view all the expected options and data on the page
 @smoke @displayvalidation @tcw
 Scenario Outline: Verify that Client Inquires is displayed as expected for TCW
 Given I navigate to the TCW
-And I click on the OK button
+And I dismiss the pre-login Public News pop-up if it exists
 When I click on the Login button
 Then I login with user "<Username>" and password "<Password>"
 And I click on the Link Submit or View Inquiries
@@ -17,7 +17,6 @@ And Copyright text "©2026 Computershare Limited. All rights reserved." is displ
 And Privacy Policy link is displayed in the footer
 And Terms and Conditions link is displayed in the footer
 And I click on Submit and Inquiry button
-And Submit an inquiry to your Relationship Team pop up open
 
 Examples: {"type": "excel", "source": "test/tcw/data/TCWTestData.xlsx", "sheet": "Credentials Testing", "filter":"Username=tccmma09"}
 
@@ -25,7 +24,7 @@ Examples: {"type": "excel", "source": "test/tcw/data/TCWTestData.xlsx", "sheet":
 @smoke @displayvalidation @tcw
 Scenario Outline: Verifying the table does exist
 Given I navigate to the TCW
-And I click on the OK button
+And I dismiss the pre-login Public News pop-up if it exists
 When I click on the Login button
 Then I login with user "<Username>" and password "<Password>"
 And I click on the Link Submit or View Inquiries
@@ -40,7 +39,7 @@ Examples: {"type": "excel", "source": "test/tcw/data/TCWTestData.xlsx", "sheet":
   @headers
   Scenario Outline: Table headers are displayed in the correct order
   Given I navigate to the TCW
-And I click on the OK button
+And I dismiss the pre-login Public News pop-up if it exists
 When I click on the Login button
 Then I login with user "<Username>" and password "<Password>"
 And I click on the Link Submit or View Inquiries

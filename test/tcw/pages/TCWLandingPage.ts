@@ -1,8 +1,8 @@
 import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwright-test-framework/core';
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
+import { CSBrowserManager } from '@computershare.cct/cs-playwright-test-framework/browser';
 import { TCWLoginPage } from './TCWLoginPage';
-import { clickWithHighlight } from '../utils/uiHelpers';
 
 @CSPage('tcw-landing')
 export class TCWLandingPage extends CSBasePage {
@@ -98,10 +98,45 @@ export class TCWLandingPage extends CSBasePage {
         const baseUrl = this.config.get('BASE_TCW_URL');
         CSReporter.info(`Navigating to TCW landing page: ${baseUrl}`);
 
-        await this.page.goto(baseUrl, {
+        const ensureOpenPage = async (): Promise<void> => {
+            const isClosed = (() => {
+                try {
+                    return Boolean(this.page?.isClosed?.());
+                } catch {
+                    return true;
+                }
+            })();
+
+            if (!this.page || isClosed) {
+                CSReporter.warn('Page was closed before navigation; recreating browser page');
+                const browserManager = CSBrowserManager.getInstance();
+                await browserManager.closePage();
+                await browserManager.launch(this.config.get('BROWSER', 'chrome'));
+                this.updatePageReference(browserManager.getPage());
+                // Clear cached CSWebElement instances so they bind to the new page
+                (this as any)._elements = {};
+            }
+        };
+
+        await ensureOpenPage();
+
+        const gotoOptions = {
             timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000),
-            waitUntil: 'domcontentloaded'
-        });
+            waitUntil: 'domcontentloaded' as const
+        };
+
+        try {
+            await this.page.goto(baseUrl, gotoOptions);
+        } catch (error) {
+            const message = error instanceof Error ? error.message : String(error);
+            if (message.includes('Target page, context or browser has been closed')) {
+                CSReporter.warn('Navigation failed due to closed page; retrying with a fresh page');
+                await ensureOpenPage();
+                await this.page.goto(baseUrl, gotoOptions);
+            } else {
+                throw error;
+            }
+        }
 
         await this.waitForPageLoad();
         await this.computershareLogo.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
@@ -109,7 +144,7 @@ export class TCWLandingPage extends CSBasePage {
 
     public async clickLoginButton() {
         await this.loginButton.waitFor({ state: 'visible', timeout: this.config.getNumber('ACTION_TIMEOUT', 10000) });
-        await clickWithHighlight(this.loginButton, this.page);
+        await this.loginButton.click();
         CSReporter.info(`Login button clicked`);
         await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
         return new TCWLoginPage(); 

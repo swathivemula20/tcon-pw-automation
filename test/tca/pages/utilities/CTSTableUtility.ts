@@ -2,7 +2,6 @@ import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwrig
 import { Locator } from '@computershare.cct/cs-playwright-test-framework/dist/types/playwright-mock.js';
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
-import { clickWithHighlight } from '../../../tcw/utils/uiHelpers';
 
 @CSPage('tca-table-utility')
 export class CTSTableUtility extends CSBasePage {
@@ -140,7 +139,7 @@ export class CTSTableUtility extends CSBasePage {
         for (const element of headerElements) {
             const elementText = await element.innerText().trim();
             if (elementText.includes(columnName)) {
-                await clickWithHighlight(element, this.page);
+                await element.click();
                 CSReporter.pass("Clicked on the header with the name: " + columnName);
                 await this.page.locator(this.tableRow).waitForVisible(); // Make sure the table has reloaded
                 return;
@@ -165,7 +164,7 @@ export class CTSTableUtility extends CSBasePage {
             if (cells.length > headerIndex) {
                 const cellText = await cells[headerIndex].innerText().trim();
                 if (cellText.includes(cellValue)) {
-                    await clickWithHighlight(cells[headerIndex].locator(this.clickObject), this.page);
+                    await cells[headerIndex].locator(this.clickObject).click();
                     CSReporter.pass("Clicked on the cell with the value: " + cellValue);
                     return;
                 }
@@ -179,7 +178,7 @@ export class CTSTableUtility extends CSBasePage {
      */
     public async clickNextPage() {
         await this.tableNextPageButton.waitForVisible()
-        await clickWithHighlight(this.tableNextPageButton, this.page);
+        await this.tableNextPageButton.click();
         CSReporter.info("Clicked on the next page button");
         await this.tableLoadingIndicator.waitForHidden(); // Wait for the loading indicator to disappear before allowing further interactions
         await this.page.locator(this.tableRow).waitForVisible(); // Make sure the table has reloaded
@@ -191,7 +190,7 @@ export class CTSTableUtility extends CSBasePage {
      */
     public async clickPreviousPage() {
         await this.tablePreviousPageButton.waitForVisible()
-        await clickWithHighlight(this.tablePreviousPageButton, this.page);
+        await this.tablePreviousPageButton.click();
         CSReporter.info("Clicked on the previous page button");
         await this.tableLoadingIndicator.waitForHidden(); // Wait for the loading indicator to disappear before allowing further interactions
         await this.page.locator(this.tableRow).waitForVisible(); // Make sure the table has reloaded
@@ -204,13 +203,13 @@ export class CTSTableUtility extends CSBasePage {
      */
     public async selectTablePaginationOption(optionToSelect: string) {  
         await this.tableItemsDisplayedDropdown.waitForVisible();
-        await clickWithHighlight(this.tableItemsDisplayedDropdown, this.page);
+        await this.tableItemsDisplayedDropdown.click();
         CSReporter.info("Clicked on the table Pagination dropdown");
         const options = await this.page.locator(this.tablePaginationDisplayOptions).all();
         for (const option of options) {
             const optionText = await option.innerText();
             if (optionText === optionToSelect) {
-                await clickWithHighlight(option, this.page);
+                await option.click();
                 CSReporter.pass("Selected the table pagination option: " + optionToSelect);
                 await this.tableLoadingIndicator.waitForHidden(); // Wait for the loading indicator to disappear before allowing further interactions
                 await this.page.locator(this.tableRow).waitForVisible(); // Make sure the table has reloaded

@@ -7,7 +7,7 @@ Feature: TCW Login Feature
   @smoke @login
   Scenario Outline: Verify that a user can login successfully to TCW
     Given I navigate to the TCW
-    And I click on the OK button
+    And I dismiss the pre-login Public News pop-up if it exists
     When I click on the Login button
     Then I login with user "<Username>" and password "<Password>"
 

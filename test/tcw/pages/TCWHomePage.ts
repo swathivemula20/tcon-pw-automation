@@ -2,7 +2,6 @@ import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwrig
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 import { TCWInquiryPage } from './TCWInquiryPage';
-import { isVisibleWithHighlight } from '../utils/uiHelpers';
 
 @CSPage('tcw-home')
 export class TCWHomePage extends CSBasePage {
@@ -224,11 +223,13 @@ export class TCWHomePage extends CSBasePage {
 
     
     public async verifyNewSentenceExists(sentence: string){
-        return isVisibleWithHighlight(this.page.locator(`//span[contains(text(),"${sentence}")]`), this.page); // Once I have the table class finished, we should update this to use that instead of searching this way. Prevents catching a duplicate data on the screen.
+        const timeout = this.config.getNumber('EXPECT_TIMEOUT', 10000);
+        return await this.page.locator(`//span[contains(text(),"${sentence}")]`).isVisible({ timeout }); // Once I have the table class finished, we should update this to use that instead of searching this way. Prevents catching a duplicate data on the screen.
     }
 
     public async verifyNewParagraphExists(paragraph: string){
-        return isVisibleWithHighlight(this.page.locator(`//span[contains(text(),"${paragraph}")]`), this.page);
+        const timeout = this.config.getNumber('EXPECT_TIMEOUT', 10000);
+        return await this.page.locator(`//span[contains(text(),"${paragraph}")]`).isVisible({ timeout });
     }
 
    
