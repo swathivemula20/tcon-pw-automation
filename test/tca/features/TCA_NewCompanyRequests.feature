@@ -13,11 +13,11 @@ Scenario: Create a New Company with Deals
     Then I click on Add Company and click Next
     And I expand the Add Company card
     Then I enter name for the Company
-    And I select "<RelationshipManager>"{string}"" as the Relationship Manager
+    And I select "<RelationshipManager>" as the Relationship Manager
     And I toggle the "<ApplicationAccess>" access for the company
     Then I save my changes to the company
     And I expand the Add Company Deals section
-    Then I select the "<DealKeys>" deals and click save
+    Then I select the "<DealKey>" deals and click save
     And I click on Next to navigate to the Review page
     #Then I verify that the Request Info is correctly
     #And I verify that the new company is correct in the Review

@@ -17,10 +17,10 @@ export class TCAModuleNavigation extends CSBasePage {
          public readonly adminModule!: CSWebElement;
 
     @CSGetElement({ 
-        xpath: '//*[@href="/requests"]',
+        css: 'a[href="/requests"]',
         description: 'Requests Module',
         waitForVisible: true,
-        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        timeout: Number(process.env.NAVIGATION_TIMEOUT) || 10000,
         selfHeal: true,
         
     })
@@ -77,6 +77,7 @@ export class TCAModuleNavigation extends CSBasePage {
      * @returns A new instance to interact with the Requests Page after successful admin click
      */
     public async clickRequestsButton() {
+        await this.requestsModule.waitForVisible(); // Wait isn't enough so I had to put a second one in
         await this.requestsModule.click();
         CSReporter.info(`Requests button clicked`);
         await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });

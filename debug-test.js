@@ -9,7 +9,7 @@
 // Set your test configuration here
 const testConfig = {
     project: 'tcon',
-    features: 'test/**/features/*.feature',
+    features: 'test/tca/features/TCA_NewCompanyRequests.feature',
     env: 'sit',
     headless: false
 };

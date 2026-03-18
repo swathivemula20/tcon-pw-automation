@@ -55,15 +55,21 @@ export class AddDealsCard extends CSBasePage {
         CSReporter.debug('Add Deals Card elements initialized');
     }
 
+    public async waitForPageReady(){
+        await this.saveButton.waitForVisible();
+    }
+
     /***
      * Enters the provided Deal Key into the Deal Key input field and returns an instance of the drop-down utility for further interactions
      * @param dealKey - The Deal Key to enter
      * @returns An instance of CTSDropDownUtility for interacting with the resulting drop-down options
      */
     public async enterTextIntoDealKeyInput(dealKey: string): Promise<CTSDropDownUtility> {
-        await this.dealKeyInput.fill(dealKey);
+        await this.dealKeyInput.pressSequentiallyWithDelay(dealKey, 500);
         CSReporter.info(`Entered Deal Key: ${dealKey}`);
+        await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
         const dropdown = new CTSDropDownUtility();
+        await dropdown.waitForPageReady();
         return dropdown;
     }
 

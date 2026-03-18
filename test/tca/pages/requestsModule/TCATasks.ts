@@ -115,10 +115,11 @@ export class TCATasks extends CSBasePage {
      * @returns an instance of the AddDealsCard page object for interactions with the card after expanding the section
      */
     public async clickExpandAddDeals(): Promise<AddDealsCard>{
-        await this.expandAddCompany.click();
-        CSReporter.info('Clicked on Expand Add Company to expand the section');
+        await this.expandAddDeals.click();
+        CSReporter.info('Clicked on Expand Add Company Deals to expand the section');
         const newCard = new AddDealsCard();
-        await newCard.waitForPageLoad();   
+        await newCard.waitForPageLoad(); 
+        await newCard.waitForPageReady();  
         return newCard;
     }
 }

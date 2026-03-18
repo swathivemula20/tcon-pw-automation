@@ -156,7 +156,7 @@ export class TCASelectTasks extends CSBasePage {
     }
 
     public async waitForPageReady(){
-        await this.newRequestHeader.waitForVisible();
+        await this.addCompanyCheckbox.waitForVisible();
     }
     
     private async clickCheckbox(element: CSWebElement) {
@@ -164,7 +164,7 @@ export class TCASelectTasks extends CSBasePage {
         await element.click();
         CSReporter.info(element.innerText + ` checkbox clicked`);
         await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
-        if(element === this.addCompanyCheckbox){
+        if(!await this.addCompanyCheckbox.isChecked()){
             await this.searchCompanyTextbox.waitForVisible();
         }
         CSReporter.debug('Search Company textbox is visible, page is ready for next action');

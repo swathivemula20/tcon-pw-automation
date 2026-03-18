@@ -28,7 +28,7 @@ export class CompanyInfoCard extends CSBasePage {
         css: "input[name='relationship_manager']",
         description: 'Relationship Manager Textbox',
         waitForVisible: true,
-        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        timeout: Number(process.env.NAVIGATION_TIMEOUT) || 10000,
         selfHeal: true
     })
     public readonly relationshipManagerTextBoxBy!: CSWebElement;
@@ -110,6 +110,7 @@ export class CompanyInfoCard extends CSBasePage {
     }
 
     public async waitForPageReady(): Promise<void> {
+        await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
         await this.companyNameLabelBy.waitForVisible();
         CSReporter.debug('The Company Info Card is ready for interaction');
     }
@@ -120,12 +121,12 @@ export class CompanyInfoCard extends CSBasePage {
 	 * @param clearFirst True to clear the text first Default: False
 	 */
 	public async inputCompanyName( name: string, clearFirst: boolean = false) {
-		this.companyNameTextBoxBy.highlight();		
+        await this.companyNameTextBoxBy.highlight();		
 		if(clearFirst) {
-			this.companyNameTextBoxBy.clear();
+			await this.companyNameTextBoxBy.clear();
 			CSReporter.debug("Cleared the textbox");
 		}
-		this.companyNameTextBoxBy.fill(name);
+		await this.companyNameTextBoxBy.fill(name);
 		CSReporter.info("Entered the Company Name: "+ name);
 	}
 
@@ -136,15 +137,16 @@ export class CompanyInfoCard extends CSBasePage {
 	 * @return a CTS_SearchDropdown to get the manager with
 	 */
 	public async inputRelationshipManagerText( name: string, clearFirst: boolean = false) {
-		this.relationshipManagerTextBoxBy.highlight();		
+        await this.relationshipManagerTextBoxBy.highlight();		
 		if(clearFirst) {
-			this.relationshipManagerTextBoxBy.clear();
+			await this.relationshipManagerTextBoxBy.clear();
 			CSReporter.debug("Cleared the textbox");
 		}
-		this.relationshipManagerTextBoxBy.fill(name);
+		await this.relationshipManagerTextBoxBy.pressSequentiallyWithDelay(name, 500); // Will make sure the fill feature works with search fields
 		CSReporter.info("Entered the Relationship Manager Text: "+ name);
+        await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
         const dropDown = new CTSDropDownUtility();
-        dropDown.waitForPageReady();
+        await dropDown.waitForPageReady();
         return dropDown;
 	}
 
@@ -153,11 +155,12 @@ export class CompanyInfoCard extends CSBasePage {
      * @return True if it toggled
      */
     public async toggleAccessAccountActivity(): Promise<boolean> {
-        const precheck = this.accessAccountActivityToggleBy.getAttribute("class");
-        this.accessAccountActivityToggleBy.highlight();
-        this.accessAccountActivityToggleBy.click();
+        const precheck = await this.accessAccountActivityToggleBy.getAttribute("class");
+        await this.accessAccountActivityToggleBy.highlight();
+        await this.accessAccountActivityToggleBy.click();
         CSReporter.info('Toggled Access Account Activity');
-        return this.accessAccountActivityToggleBy.getAttribute("class") !== precheck;
+        const postcheck = await this.accessAccountActivityToggleBy.getAttribute("class");
+        return postcheck !== precheck;
     }
  
     /***
@@ -165,11 +168,12 @@ export class CompanyInfoCard extends CSBasePage {
      * @return True if it toggled
      */
     public async toggleAccessMortgageDocumentCustodyemBTRUST(): Promise<boolean> {
-        const precheck = this.accessMortgageDocumentCustodyemBTRUSTBy.getAttribute("class");
-        this.accessMortgageDocumentCustodyemBTRUSTBy.highlight();
-        this.accessMortgageDocumentCustodyemBTRUSTBy.click();
+        const precheck = await this.accessMortgageDocumentCustodyemBTRUSTBy.getAttribute("class");
+        await this.accessMortgageDocumentCustodyemBTRUSTBy.highlight();
+        await this.accessMortgageDocumentCustodyemBTRUSTBy.click();
         CSReporter.info('Toggled Access Mortgage Document Custody emBTRUST');
-        return this.accessMortgageDocumentCustodyemBTRUSTBy.getAttribute("class") !== precheck;
+        const postcheck = await this.accessMortgageDocumentCustodyemBTRUSTBy.getAttribute("class");
+        return postcheck !== precheck;
     }
 
      /***
@@ -177,11 +181,12 @@ export class CompanyInfoCard extends CSBasePage {
      * @return True if it toggled
      */
     public async toggleAccessTradeSettlement(): Promise<boolean> {
-        const precheck = this.accessTradeSettlementBy.getAttribute("class");
-        this.accessTradeSettlementBy.highlight();
-        this.accessTradeSettlementBy.click();
+        const precheck = await this.accessTradeSettlementBy.getAttribute("class");
+        await this.accessTradeSettlementBy.highlight();
+        await this.accessTradeSettlementBy.click();
         CSReporter.info('Toggled Access Trade Settlement');
-        return this.accessTradeSettlementBy.getAttribute("class") !== precheck;
+        const postcheck = await this.accessTradeSettlementBy.getAttribute("class");
+        return postcheck !== precheck;
     }
 
      /***
@@ -189,11 +194,12 @@ export class CompanyInfoCard extends CSBasePage {
      * @return True if it toggled
      */
     public async toggleAccessAccountStatements(): Promise<boolean> {
-        const precheck = this.accessAccountStatementToggleBy.getAttribute("class");
-        this.accessAccountStatementToggleBy.highlight();
-        this.accessAccountStatementToggleBy.click();
+        const precheck = await this.accessAccountStatementToggleBy.getAttribute("class");
+        await this.accessAccountStatementToggleBy.highlight();
+        await this.accessAccountStatementToggleBy.click();
         CSReporter.info('Toggled Access Account Statements');
-        return this.accessAccountStatementToggleBy.getAttribute("class") !== precheck;
+        const postcheck = await this.accessAccountStatementToggleBy.getAttribute("class");
+        return postcheck !== precheck;
     }
 
      /***
@@ -201,11 +207,12 @@ export class CompanyInfoCard extends CSBasePage {
      * @return True if it toggled
      */
     public async toggleAccessCashMovement(): Promise<boolean> {
-        const precheck = this.accessCashMovementBy.getAttribute("class");
-        this.accessCashMovementBy.highlight();
-        this.accessCashMovementBy.click();
+        const precheck = await this.accessCashMovementBy.getAttribute("class");
+        await this.accessCashMovementBy.highlight();
+        await this.accessCashMovementBy.click();
         CSReporter.info('Toggled Access Cash Movement');
-        return this.accessCashMovementBy.getAttribute("class") !== precheck;
+        const postcheck = await this.accessCashMovementBy.getAttribute("class");
+        return postcheck !== precheck;
     }
 
      /***
@@ -213,11 +220,12 @@ export class CompanyInfoCard extends CSBasePage {
      * @return True if it toggled
      */
     public async toggleAccessFutureA(): Promise<boolean> {
-        const precheck = this.accessFutureABy.getAttribute("class");
-        this.accessFutureABy.highlight();
-        this.accessFutureABy.click();
+        const precheck = await this.accessFutureABy.getAttribute("class");
+        await this.accessFutureABy.highlight();
+        await this.accessFutureABy.click();
         CSReporter.info('Toggled Access Future Module A');
-        return this.accessFutureABy.getAttribute("class") !== precheck;
+        const postcheck = await this.accessFutureABy.getAttribute("class");
+        return postcheck !== precheck;
     }
 
      /***
@@ -225,11 +233,12 @@ export class CompanyInfoCard extends CSBasePage {
      * @return True if it toggled
      */
     public async toggleAccessFutureB(): Promise<boolean> {
-        const precheck = this.accessFutureBBy.getAttribute("class");
-        this.accessFutureBBy.highlight();
-        this.accessFutureBBy.click();
+        const precheck = await this.accessFutureBBy.getAttribute("class");
+        await this.accessFutureBBy.highlight();
+        await this.accessFutureBBy.click();
         CSReporter.info('Toggled Access Future Module B');
-        return this.accessFutureBBy.getAttribute("class") !== precheck;
+        const postcheck = await this.accessFutureBBy.getAttribute("class");
+        return postcheck !== precheck;
     }
 
     /***

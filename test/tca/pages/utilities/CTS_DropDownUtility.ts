@@ -9,10 +9,10 @@ export class CTSDropDownUtility extends CSBasePage {
         css: "body .ctsjv-balloon",
         description: 'Drop Down Selection root',
         waitForVisible: true,
-        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        timeout: Number(process.env.NAVIGATION_TIMEOUT) || 10000,
         selfHeal: true
     })
-    public readonly disableUsersCheckbox!: CSWebElement;
+    public readonly dropdownRoot!: CSWebElement;
 
     private readonly dropdownOption: string = "ul[role='listbox'] li[role='option']";
 
@@ -21,7 +21,7 @@ export class CTSDropDownUtility extends CSBasePage {
     }
 
     public async waitForPageReady(): Promise<void> {
-        await this.disableUsersCheckbox.waitForAttached();
+        await this.dropdownRoot.waitForVisible();
         CSReporter.debug('The drop down was opened and is ready for interaction');
     }
 
@@ -29,10 +29,11 @@ export class CTSDropDownUtility extends CSBasePage {
      * Selects an option from the drop-down based on the visible text.
      */
     public async selectOption(optionText: string): Promise<void> {
-        const options = await this.page.$$(this.dropdownOption);
+        const options = await this.page.locator(this.dropdownOption).all();
         for (const option of options) {
             const text = await option.innerText();
-            if (text?.trim() === optionText) {
+            CSReporter.info(`Comparing ${text} with ${optionText}`)
+            if (text?.trim().indexOf(optionText.toUpperCase()) >=0) {
                 await option.click();
                 CSReporter.info(`Selected option: ${optionText}`);
                 return;
@@ -45,7 +46,7 @@ export class CTSDropDownUtility extends CSBasePage {
      * Retrieves the list of all available options in the drop-down.
      */
     public async getListOfOptions(): Promise<string[]> {
-        const options = await this.page.$$(this.dropdownOption);
+        const options = await this.page.locator(this.dropdownOption).all();
         const optionTexts: string[] = [];
         for (const option of options) {
             const text = await option.innerText();

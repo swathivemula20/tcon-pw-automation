@@ -110,6 +110,7 @@ export class TCARequestInformation extends CSBasePage {
      */
     public async enterBPMInstanceId(bpmInstanceId: string): Promise<void> {
         await this.bpmInstanceIdTextField.fill(bpmInstanceId);
+        await this.nextButton.waitForVisible();
         CSReporter.info(`Entered BPM Instance ID: ${bpmInstanceId}`);
     }
 
@@ -129,13 +130,15 @@ export class TCARequestInformation extends CSBasePage {
      * @returns an instance of the TCASelectTasks page object for further interactions on that page
      */
     public async clickNextButton(): Promise<TCASelectTasks> {
+        CSReporter.info("Clicking on the Next Button");
         await this.nextButton.click();
+        CSReporter.debug("Clicked the button and waiting for the page to load.");
         await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
         // Wait for potential navigation or page update after clicking Next
         const selectTasksPage = new TCASelectTasks();
         await selectTasksPage.waitForPageLoad();
         await selectTasksPage.waitForPageReady();
-        CSReporter.info('Navigated to Select Tasks page after clicking Next on Request Information page');
+        CSReporter.pass('Navigated to Select Tasks page after clicking Next on Request Information page');
         return selectTasksPage;
     }
 

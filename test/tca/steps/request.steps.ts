@@ -45,14 +45,13 @@ export class RequestSteps{
     async clickInRequestsModule() {
         CSReporter.info('clicking on Requests Module');
         this.requestPage = await this.moduleNav.clickRequestsButton();
-        expect(this.requestPage.clearButton.isVisible()).toBeTruthy();
         CSReporter.pass('Clicked on Requests Module');
     }
       
     @CSBDDStepDef("I validate the Request Page is displayed with correct elements")
     async validateRequestsPageIsDisplayed() {
         CSReporter.info('Validating the Requests Page is displayed with correct universal elements');
-        expect.soft(this.requestPage.requestPageHeader.isVisible()).toBeTruthy();
+        expect.soft(await this.requestPage.requestPageHeader.isVisible()).toBeTruthy();
         expect.soft(await this.requestPage.searchRequestsField.getAttribute("placeholder")).toContain("Search with TCA ID or BPM Instance ID or Business Key or Company Name");
         expect.soft(await this.requestPage.searchRequestsLabel.innerText()).toContain("Request");
         expect.soft(await this.requestPage.searchRequestsInstructions.innerText()).toContain("Type at least 3 characters to start searching");
@@ -88,7 +87,7 @@ export class RequestSteps{
         CSReporter.info(`Searching for request with BPM Instance ID: ${text}`);
         await this.requestPage.searchRequestsField.fill(text);
         await this.requestPage.searchButton.click();
-        (await this.requestPage.getRequestTable()).waitForPageReady();
+        await (await this.requestPage.getRequestTable()).waitForPageReady();
     }
 
     @CSBDDStepDef("I verify that the new company is displayed on the table")
@@ -103,32 +102,32 @@ export class RequestSteps{
     async clickNewRequestButton(){
         CSReporter.info('Clicking on New Request Button');
         this.requestInformationPage = await this.requestPage.clickNewRequestButton();
-        expect(this.requestInformationPage.businessKeyTextLabel.isVisible).toBeTruthy();
+        expect(await this.requestInformationPage.businessKeyTextLabel.isVisible()).toBeTruthy();
         CSReporter.pass('Clicked on New Request Button');
     }
 
     @CSBDDStepDef("I enter a BPM Instance ID and click Next")
-    async enterRandomBPMInstanceIDAndClickNext(bpmInstanceId: string){
-        this.enterBPMInstanceIDAndClickNext(this.newBPMId);
+    async enterRandomBPMInstanceIDAndClickNext(){
+        await this.enterBPMInstanceIDAndClickNext(this.newBPMId);
     }
 
     @CSBDDStepDef("I enter the BPM Instance ID {string} and click Next")
     async enterBPMInstanceIDAndClickNext(bpmInstanceId: string){
-        CSReporter.info(`Entering BPM Instance ID: ${bpmInstanceId} and clicking Next`);
+        CSReporter.info(`Entering BPM Instance ID: ${bpmInstanceId}`);
         await this.requestInformationPage.enterBPMInstanceId(bpmInstanceId);
+        expect(await this.requestInformationPage.nextButton.isEnabled()).toBeTruthy();
         this.selectTasksPage = await this.requestInformationPage.clickNextButton();
-        expect(this.selectTasksPage.addCompanyCheckbox.isVisible()).toBeTruthy();
-        CSReporter.pass(`Navigated to the Select Tasks Page successfully.`);
+        expect(await this.selectTasksPage.addCompanyCheckbox.isVisible()).toBeTruthy();
     }
 
     @CSBDDStepDef("I click on Add Company and click Next")
     async clickAddCompanyAndClickNext(){
         CSReporter.info(`Clicking on Add Company and clicking Next`);
-        expect(this.selectTasksPage.addCompanyCheckbox.isVisible()).toBeTruthy();
         await this.selectTasksPage.clickAddCompanyCheckbox();
+        expect(await this.selectTasksPage.addCompanyCheckbox.isChecked()).toBeTruthy();
         this.requestTasksPage = await this.selectTasksPage.clickNextButton();
-        expect(this.requestTasksPage.expandAddCompany.isVisible()).toBeTruthy();
-        CSReporter.pass(`Navigated to the Select Tasks Page successfully after clicking Add Company.`);
+        expect(await this.requestTasksPage.expandAddCompany.isVisible()).toBeTruthy();
+        CSReporter.pass(`Navigated to the Request Tasks page successfully after clicking Add Company.`);
     }
 
     @CSBDDStepDef("I expand the Add Company card")
@@ -140,7 +139,7 @@ export class RequestSteps{
 
     @CSBDDStepDef("I enter name for the Company")
     async enterRandomCompanyName(companyName: string){
-        this.enterCompanyName(this.newCompanyName);
+        await this.enterCompanyName(this.newCompanyName);
     }
 
     @CSBDDStepDef("I enter {string} as the Company Name")
@@ -153,14 +152,17 @@ export class RequestSteps{
     @CSBDDStepDef("I select {string} as the Relationship Manager")
     async selectRelationshipManager(relationshipManager: string){
         CSReporter.debug(`Selecting ${relationshipManager} as the Relationship Manager`);
-        const dropdown = await this.companyInfoCard.inputRelationshipManagerText(relationshipManager);
-        await dropdown.selectOption(relationshipManager);
+        const dropdown = await this.companyInfoCard.inputRelationshipManagerText(relationshipManager.trim());
+        expect(dropdown.dropdownRoot.isVisible).toBeTruthy();
+        await dropdown.selectOption(relationshipManager.trim());
         CSReporter.pass(`Selected ${relationshipManager} as the Relationship Manager successfully.`);
     }
 
-    @CSBDDStepDef("I toggle the {string[]} access for the company")
-    async toggleAccess(accesses: string[]){
-        for(const access of accesses){
+    @CSBDDStepDef("I toggle the {string} access for the company")
+    async toggleAccess(appAccess: string){
+        const accesses = appAccess.split(',');
+        for(const dirtyAccess of accesses){
+            const access = dirtyAccess.trim();
             CSReporter.debug(`Toggling Access ${access}`);
             switch(access){
                 case "Account Activity":
@@ -196,20 +198,22 @@ export class RequestSteps{
         CSReporter.pass(`Expanded the Add Company Deals card successfully.`);
     }
 
-    @CSBDDStepDef("I select the {string[]} deals and click save")
-    async addDealsToCompanyAndSave(dealKeys: string[]){
+    @CSBDDStepDef("I select the {string} deals and click save")
+    async addDealsToCompanyAndSave(deals: string){
+        const dealKeys = deals.split(',');
         CSReporter.debug(`Searching for all the deal keys ${dealKeys}`);
-        for(const deal of dealKeys){
+        for(const dirtyDeal of dealKeys){
+            const deal = dirtyDeal.trim();
             CSReporter.info(`Searching for the deal ${deal}`);
-            const dropdown = this.addDealsCard.enterTextIntoDealKeyInput(deal);
-            (await dropdown).selectOption(deal);
-            this.addDealsCard.clickAddDealButton();
+            const dropdown = await this.addDealsCard.enterTextIntoDealKeyInput(deal);
+            await dropdown.selectOption(deal);
+            await this.addDealsCard.clickAddDealButton();
             CSReporter.debug(`Selected the Deal ${deal}.`);
         }
-        const trustAccounts = this.addDealsCard.getTrustAccountListTexts();
-        expect((await trustAccounts).length).toBeGreaterThan(0);
+        const trustAccounts = await this.addDealsCard.getTrustAccountListTexts();
+        expect(trustAccounts.length).toBeGreaterThan(0);
         CSReporter.pass("Successfully added the deals.");
-        this.addDealsCard.clickSaveButton();
+        await this.addDealsCard.clickSaveButton();
         CSReporter.info("Clicked on the Save button to confirm the additions.")
     }
 
