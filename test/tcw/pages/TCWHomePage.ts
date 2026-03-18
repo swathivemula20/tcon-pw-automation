@@ -223,11 +223,13 @@ export class TCWHomePage extends CSBasePage {
 
     
     public async verifyNewSentenceExists(sentence: string){
-        return this.page.locator(`//span[contains(text(),"${sentence}")]`).isVisible(); // Once I have the table class finished, we should update this to use that instead of searching this way. Prevents catching a duplicate data on the screen.
+        const timeout = this.config.getNumber('EXPECT_TIMEOUT', 10000);
+        return await this.page.locator(`//span[contains(text(),"${sentence}")]`).isVisible({ timeout }); // Once I have the table class finished, we should update this to use that instead of searching this way. Prevents catching a duplicate data on the screen.
     }
 
     public async verifyNewParagraphExists(paragraph: string){
-        return this.page.locator(`//span[contains(text(),"${paragraph}")]`).isVisible(); 
+        const timeout = this.config.getNumber('EXPECT_TIMEOUT', 10000);
+        return await this.page.locator(`//span[contains(text(),"${paragraph}")]`).isVisible({ timeout });
     }
 
    

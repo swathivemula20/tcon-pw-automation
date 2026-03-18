@@ -1,7 +1,7 @@
 import { CSBDDStepDef, Page, StepDefinitions } from "@computershare.cct/cs-playwright-test-framework";
 import { CSReporter } from "@computershare.cct/cs-playwright-test-framework/reporting";
 import { expect } from "@playwright/test";
-import { assert } from "console";
+import type { DataTable } from "@cucumber/cucumber";
 
 // IMPORTANT: side-effect imports so @CSPage decorators execute and PageRegistry can find them
 import { TCWHomePage } from "../pages/TCWHomePage";
@@ -17,6 +17,8 @@ export class SubmitInquirySteps {
 
   public newPage: any;
 
+  private clientInquiriesTableHeaders: string[] = [];
+
   @CSBDDStepDef("I click on the Link Submit or View Inquiries")
   public async clickOnSubmitOrViewInquiries(): Promise<void> {
     this.inquiryPage = await this.homePage.clickSubmitLink(); // IMPORTANT: click from HOME page (the link lives there)
@@ -26,7 +28,7 @@ export class SubmitInquirySteps {
   public async TrustConnectTitleIsVisibleOnThePage(): Promise<void> {
     // Verify the page is displayed
     const isDisplayed = await this.inquiryPage.tcaTitleIsVisibleOnThePage();
-    assert(isDisplayed, "Trust Connect title is NOT visible on the page");
+    expect(isDisplayed).toBeTruthy();
     CSReporter.pass("Trust Connect title is visible on the page");
   }
 
@@ -37,7 +39,7 @@ export class SubmitInquirySteps {
   public async purpleSubmitInquiryButtonIsVisible(): Promise<void> {
     // Verify the page is displayed
     const isDisplayed = await this.inquiryPage.purpleSubmitInquiryButtonIsVisible();
-    assert(isDisplayed, "Purple Submit Inquiry button is not visible");
+    expect(isDisplayed).toBeTruthy();
     CSReporter.pass("Purple Submit Inquiry button is visible");
   }
 
@@ -48,7 +50,7 @@ export class SubmitInquirySteps {
 
     // Verify the page is displayed
     const isDisplayed = await this.inquiryPage.copyrighttext2026ComputershareisDisplayed();
-    assert(isDisplayed, "Copyright text -©2026 Computershare Limited-All rights reserved. is not displayed at the bottom");
+    expect(isDisplayed).toBeTruthy();
     CSReporter.pass("Copyright text -©2026 Computershare Limited-All rights reserved. is displayed at the bottom");
   }
 
@@ -58,7 +60,7 @@ export class SubmitInquirySteps {
 
     // Verify the page is displayed
     const isDisplayed = await this.inquiryPage.privacyPolicyLinkIsDisplayedInTheFooter();
-    assert(isDisplayed, "Privacy Policy link is not displayed in the footer");
+    expect(isDisplayed).toBeTruthy();
     CSReporter.pass("Privacy Policy link is displayed in the footer");
   }
 
@@ -69,15 +71,85 @@ export class SubmitInquirySteps {
 
     // Verify the page is displayed
     const isDisplayed = await this.inquiryPage.termsAndConditionsLinkIsDisplayedInTheFooter();
-    assert(isDisplayed, "Terms and Conditions link is not displayed in the footer");
+    expect(isDisplayed).toBeTruthy();
     CSReporter.pass("Terms and Conditions link is displayed in the footer");
+  }
+
+  @CSBDDStepDef("I click on Submit and Inquiry button")
+  public async iClickOnSubmitAndInquiryButton(): Promise<void> {
+    await this.inquiryPage.clickSubmitAnInquiryButton();
+    const isOpen = await this.inquiryPage.submitInquiryRelationshipTeamPopupIsOpen();
+    expect(isOpen).toBeTruthy();
+    CSReporter.pass("Submit an Inquiry button clicked and popup is open");
   }
 
   @CSBDDStepDef("Get help from your Relationship Team page is displayed")
   public async getethelpfromyourRelationshipTeampageisdisplayed(): Promise<void> {
     // Verify the page is displayed
     const isDisplayed = await this.inquiryPage.relationShipManagerPageDisplayed();
-    assert(isDisplayed, "Get help from your Relationship Team page is NOT displayed");
+    expect(isDisplayed).toBeTruthy();
     CSReporter.pass("Get help from your Relationship Team page is displayed");
+  }
+
+  @CSBDDStepDef("the Client Inquiries table should be present")
+  public async theClientInquiriesTableShouldBePresent(): Promise<void> {
+    const isPresent = await this.inquiryPage.clientInquiriesTableIsPresent();
+    expect(isPresent).toBeTruthy();
+    CSReporter.pass("Client Inquiries table is present");
+  }
+
+  @CSBDDStepDef("the table should contain a header row")
+  public async theTableShouldContainAHeaderRow(): Promise<void> {
+    const headerCount = (await this.inquiryPage.getClientInquiriesTableHeaders()).length;
+    expect(headerCount).toBeGreaterThan(0);
+    CSReporter.pass("Client Inquiries table contains a header row");
+  }
+
+  @CSBDDStepDef("the table should contain at least 1 data column")
+  public async theTableShouldContainAtLeastOneDataColumn(): Promise<void> {
+    const headerCount = (await this.inquiryPage.getClientInquiriesTableHeaders()).length;
+    expect(headerCount).toBeGreaterThan(0);
+    CSReporter.pass(`Client Inquiries table has ${headerCount} column(s)`);
+  }
+
+  @CSBDDStepDef("I read the table headers")
+  public async iReadTheTableHeaders(): Promise<void> {
+    this.clientInquiriesTableHeaders = await this.inquiryPage.getClientInquiriesTableHeaders();
+    CSReporter.info(`Read ${this.clientInquiriesTableHeaders.length} table header(s)`);
+  }
+
+  @CSBDDStepDef("the table headers should match in order:")
+  public async theTableHeadersShouldMatchInOrder(expectedHeadersTable: DataTable): Promise<void> {
+    const expectedHeaders = expectedHeadersTable
+      .raw()
+      .map((row) => (row?.[0] ?? "").replace(/\s+/g, " ").trim())
+      .filter((header) => header.length > 0);
+
+    const actualHeaders = (this.clientInquiriesTableHeaders.length > 0
+      ? this.clientInquiriesTableHeaders
+      : await this.inquiryPage.getClientInquiriesTableHeaders())
+      .map((header) => header.replace(/\s+/g, " ").trim());
+
+    expect(actualHeaders.length).toBe(expectedHeaders.length);
+    for (let index = 0; index < expectedHeaders.length; index++) {
+      expect(actualHeaders[index]).toContain(expectedHeaders[index]);
+    }
+    CSReporter.pass("Table headers match expected order");
+  }
+
+  @CSBDDStepDef("the pagination section should be visible")
+  public async thePaginationSectionShouldBeVisible(): Promise<void> {
+    const isVisible = await this.inquiryPage.paginationSectionIsVisible();
+    expect(isVisible).toBeTruthy();
+    CSReporter.pass("Pagination section is visible");
+  }
+
+  @CSBDDStepDef("the {string} and {string} buttons should be visible")
+  public async thePreviousAndNextButtonsShouldBeVisible(previousLabel: string, nextLabel: string): Promise<void> {
+    const previousVisible = await this.inquiryPage.paginationPreviousButtonIsVisible();
+    const nextVisible = await this.inquiryPage.paginationNextButtonIsVisible();
+    expect(previousVisible).toBeTruthy();
+    expect(nextVisible).toBeTruthy();
+    CSReporter.pass(`${previousLabel} and ${nextLabel} buttons are visible`);
   }
 }
