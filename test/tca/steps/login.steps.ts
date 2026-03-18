@@ -21,7 +21,7 @@ export class LoginSteps{
   
      @CSBDDStepDef("I login to TCA with user {string} and password {string}")
     async loginWithUserDetails(username: string, password: string) {
-        CSReporter.info(`Logging in with username: ${username}`);
+        CSReporter.info('Logging in with provided credentials');
         await this.loginPage.enterUsername(username);
         await this.loginPage.enterPassword(password);
         this.homePage = await this.loginPage.clickLoginButton();

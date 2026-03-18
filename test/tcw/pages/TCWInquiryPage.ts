@@ -1,9 +1,16 @@
 import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwright-test-framework/core';
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
+import type { Locator } from '@playwright/test';
+import { CTSTableUtility } from '../../tca/pages/utilities/CTSTableUtility';
+import { UIHighlightHelper } from '../utils/highlightHelper';
 
 @CSPage('tcw-inquiry')
 export class TCWInquiryPage extends CSBasePage {
+    private readonly clientInquiriesTableSelector: string = '.ctsjv-table';
+    private readonly clientInquiriesHeaderSelector: string = '.ctsjv-table__header';
+    private readonly clientInquiriesRowSelector: string = '.ctsjv-table__row';
+
     @CSGetElement({
         css: ".inquiry-link",
         description: "Inquiry Link",
@@ -41,6 +48,19 @@ export class TCWInquiryPage extends CSBasePage {
         selfHeal: true
     })
     private purpleSubmitInquiryButton!: CSWebElement;
+
+    @CSGetElement({
+        css: ".modal-container .modal-title",
+        description: "Submit an inquiry to your Relationship Team popup title",
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true,
+        alternativeLocators: [
+            "css:.modal-overlay.active .modal-title",
+            "xpath://h2[contains(@class,'modal-title') and normalize-space(.)='Submit an inquiry to your Relationship Team']"
+        ]
+    })
+    private submitInquiryRelationshipTeamPopupTitle!: CSWebElement;
     //4
     @CSGetElement({
         xpath: "//div[text()=' Computershare Limited. All rights reserved.']",
@@ -78,6 +98,57 @@ export class TCWInquiryPage extends CSBasePage {
     })
     private relationShipManage!: CSWebElement;
 
+    @CSGetElement({
+        css: ".ctsjv-table",
+        description: "Client Inquiries table",
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true,
+        alternativeLocators: [
+            "css:table",
+            "css:[role='table']",
+            "css:[role='grid']"
+        ]
+    })
+    private clientInquiriesTable!: CSWebElement;
+
+    @CSGetElement({
+        css: ".ctsjv-paginator",
+        description: "Client Inquiries pagination section",
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true,
+        alternativeLocators: [
+            "css:.pagination",
+            "css:nav[aria-label*='pagination' i]"
+        ]
+    })
+    private paginationSection!: CSWebElement;
+
+    @CSGetElement({
+        css: ".ctsjv-paginator__nav-prev-button",
+        description: "Pagination Previous button",
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true,
+        alternativeLocators: [
+            "css:button:has-text(\"Previous\")"
+        ]
+    })
+    private paginationPreviousButton!: CSWebElement;
+
+    @CSGetElement({
+        css: ".ctsjv-paginator__nav-next-button",
+        description: "Pagination Next button",
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true,
+        alternativeLocators: [
+            "css:button:has-text(\"Next\")"
+        ]
+    })
+    private paginationNextButton!: CSWebElement;
+
     protected initializeElements(): void {
         CSReporter.debug('Trust Connect Inquiry Page elements initialized');
     }
@@ -86,35 +157,138 @@ export class TCWInquiryPage extends CSBasePage {
     // }
         
     public async submitInquiryPagesDisplayed(): Promise<boolean> {
-        return await this.purpleSubmitInquiryButton.isVisible();
+        return await this.purpleSubmitInquiryButton.isVisibleWithTimeout(this.config.getNumber('EXPECT_TIMEOUT', 10000));
     }
 //1
     public async tcaTitleIsVisibleOnThePage(): Promise<boolean> {
-        return await this.tcaTitle.isVisible();
+        const isVisible = await this.tcaTitle.isVisibleWithTimeout(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+        if (isVisible) {
+            await UIHighlightHelper.highlight(this.tcaTitle, this.page);
+        }
+        return isVisible;
     }
     //2
     
     //3
 
     public async purpleSubmitInquiryButtonIsVisible(): Promise<boolean> {
-        return await this.purpleSubmitInquiryButton.isVisible();
+        const isVisible = await this.purpleSubmitInquiryButton.isVisibleWithTimeout(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+        if (isVisible) {
+            await UIHighlightHelper.highlight(this.purpleSubmitInquiryButton, this.page);
+        }
+        return isVisible;
+    }
+
+    public async clickSubmitAnInquiryButton(): Promise<void> {
+        await UIHighlightHelper.highlight(this.purpleSubmitInquiryButton, this.page);
+        await this.purpleSubmitInquiryButton.click();
+        CSReporter.info('Submit an Inquiry button clicked');
+    }
+
+    public async submitInquiryRelationshipTeamPopupIsOpen(): Promise<boolean> {
+        const isVisible = await this.submitInquiryRelationshipTeamPopupTitle.isVisibleWithTimeout(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+        if (isVisible) {
+            await UIHighlightHelper.highlight(this.submitInquiryRelationshipTeamPopupTitle, this.page);
+        }
+        return isVisible;
     }
 
 //4
 public async copyrighttext2026ComputershareisDisplayed(): Promise<boolean> {
-        return await this.copyrighttext2026Computershare.isVisible();
+    const isVisible = await this.copyrighttext2026Computershare.isVisibleWithTimeout(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+    if (isVisible) {
+        await UIHighlightHelper.highlight(this.copyrighttext2026Computershare, this.page);
+    }
+    return isVisible;
     }
     //5
     public async privacyPolicyLinkIsDisplayedInTheFooter(): Promise<boolean> {
-        return await this.privacyPolicyLink.isVisible();
+        const isVisible = await this.privacyPolicyLink.isVisibleWithTimeout(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+        if (isVisible) {
+            await UIHighlightHelper.highlight(this.privacyPolicyLink, this.page);
+        }
+        return isVisible;
     }
     //6
     public async termsAndConditionsLinkIsDisplayedInTheFooter(): Promise<boolean> {
-        return await this.termsAndConditionsLink.isVisible();
+        const isVisible = await this.termsAndConditionsLink.isVisibleWithTimeout(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+        if (isVisible) {
+            await UIHighlightHelper.highlight(this.termsAndConditionsLink, this.page);
+        }
+        return isVisible;
     }
 
  public async relationShipManagerPageDisplayed(): Promise<boolean> {
-        return await this.relationShipManage.isVisible();
+     return await this.relationShipManage.isVisibleWithTimeout(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+    }
+
+    private normalizeTableHeaderText(headerText: string): string {
+        return headerText.replace(/\s+/g, ' ').trim();
+    }
+
+    private async resolveClientInquiriesTableLocator(): Promise<Locator> {
+        const timeout = this.config.getNumber('EXPECT_TIMEOUT', 10000);
+        const tables = this.page.locator(this.clientInquiriesTableSelector);
+
+        try {
+            await tables.first().waitFor({ state: 'attached', timeout });
+        } catch {
+            // ignore
+        }
+
+        const count = await tables.count();
+        if (count === 0) {
+            return this.page.locator('table').first();
+        }
+
+        // Prefer a visible table with the most rows (usually the real table, not a header clone)
+        let bestIndex = 0;
+        let bestScore = Number.NEGATIVE_INFINITY;
+        for (let index = 0; index < count; index++) {
+            const table = tables.nth(index);
+            const isVisible = await table.isVisible().catch(() => false);
+            const rowCount = await table.locator(this.clientInquiriesRowSelector).count().catch(() => 0);
+            const score = (isVisible ? 1000 : 0) + rowCount;
+            if (score > bestScore) {
+                bestScore = score;
+                bestIndex = index;
+            }
+        }
+
+        return tables.nth(bestIndex);
+    }
+
+    public async clientInquiriesTableIsPresent(): Promise<boolean> {
+        try {
+            await new CTSTableUtility().waitForPageReady();
+            return true;
+        } catch {
+            return false;
+        }
+    }
+
+    public async getClientInquiriesTableHeaders(): Promise<string[]> {
+        const table = await this.resolveClientInquiriesTableLocator();
+        const ctsHeaderTexts: string[] = await table.locator(this.clientInquiriesHeaderSelector).allTextContents();
+        const headerTexts: string[] = ctsHeaderTexts.length > 0
+            ? ctsHeaderTexts
+            : await table.locator('thead th').allTextContents();
+
+        return headerTexts
+            .map((headerText: string) => this.normalizeTableHeaderText(headerText))
+            .filter((headerText: string) => headerText.length > 0);
+    }
+
+    public async paginationSectionIsVisible(): Promise<boolean> {
+        return await this.paginationSection.isVisibleWithTimeout(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+    }
+
+    public async paginationPreviousButtonIsVisible(): Promise<boolean> {
+        return await this.paginationPreviousButton.isVisibleWithTimeout(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+    }
+
+    public async paginationNextButtonIsVisible(): Promise<boolean> {
+        return await this.paginationNextButton.isVisibleWithTimeout(this.config.getNumber('EXPECT_TIMEOUT', 10000));
     }
 
     

@@ -24,6 +24,18 @@ export class LoginSteps{
         CSReporter.pass('Navigated to TCW application');
     }
 
+    @CSBDDStepDef("I dismiss the pre-login Public News pop-up if it exists")
+    async clickOnOkButton() {
+        CSReporter.info('Dismissing pre-login pop-up (OK/DONE)');
+        const isPopupVisible = await this.landingPage.publicNewsDoneButton.isVisible().catch(() => false);
+        if (isPopupVisible) {
+            await this.landingPage.publicNewsDoneButton.click();
+            CSReporter.pass('Pre-login pop-up dismissed');
+            return;
+        }
+        CSReporter.info('Pre-login pop-up was not displayed');
+    }
+
     @CSBDDStepDef("I click on the Login button")
     async clickOnLoginButton() {
         CSReporter.info('Clicking on the login button');
@@ -33,7 +45,8 @@ export class LoginSteps{
 
      @CSBDDStepDef("I login with user {string} and password {string}")
     async loginWithCredentials(username: string, password: string) {
-        CSReporter.info(`Logging in with username: ${username}`);
+        CSReporter.info('Logging in with provided credentials');
+
         await this.loginPage.enterUsername(username);
         await this.loginPage.enterPassword(password);
         this.homePage = await this.loginPage.clickNextButton();
@@ -41,7 +54,7 @@ export class LoginSteps{
     }
     @CSBDDStepDef("Validate the Public PreLogin news")
     async validatePublicNewsPreLogin() {
-         expect.soft(this.landingPage.publicNewsContent.isVisible()).toBeTruthy();
+        expect.soft(await this.landingPage.publicNewsContent.isVisible()).toBeTruthy();
         await this.landingPage.publicNewsDoneButton.click();
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Public News Content is visible');
@@ -49,8 +62,8 @@ export class LoginSteps{
    
 @CSBDDStepDef("Validate the Public PreLogin news hide in Trustconnect")
     async validatePublicNewsPreLoginHidden() {
-         expect.soft(this.landingPage.publicNewsContent.isHidden()).toBeTruthy();
-         expect.soft(this.landingPage.loginButton.isVisible()).toBeTruthy();
+        expect.soft(await this.landingPage.publicNewsContent.isHidden()).toBeTruthy();
+        expect.soft(await this.landingPage.loginButton.isVisible()).toBeTruthy();
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Public News Content is hidden');
     }

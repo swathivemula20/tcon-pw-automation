@@ -3,7 +3,6 @@ import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/repo
 import { TCWHomePage } from "../pages/TCWHomePage";
 import { expect } from "@playwright/test";
 import {AdminSteps} from "..//../tca/steps/admin.steps";
-import { TCWLandingPage } from "../pages/TCWLandingPage";
 
 
 @StepDefinitions
@@ -12,9 +11,6 @@ export class HomeSteps{
     @Page("tcw-home")
     homePage!: TCWHomePage;
 
-      @Page("tcw-landing")
-        landingPage!: TCWLandingPage;
-
   
     sentence = AdminSteps.prototype.sentence;
     paragraph = AdminSteps.prototype.paragraph;
@@ -22,10 +18,11 @@ export class HomeSteps{
     @CSBDDStepDef("I validate the Home Page is displayed for user {string} with {string}")
     async validateHomePageIsDisplayed(username: string, appAccess: string) {
         CSReporter.info('Validating the Home Page is displayed with correct universal elements');
-        expect.soft(this.homePage.cpuLogo.isVisible()).toBeTruthy();
-        expect.soft(this.homePage.trustConnectLogo.isVisible()).toBeTruthy();
-        expect.soft(this.homePage.techSupportHelpLink.isVisible()).toBeTruthy();
-        expect.soft(await this.homePage.tcwLogoutButton.innerText()).toContain("Logout");
+        const timeout = Number(process.env.EXPECT_TIMEOUT) || 10000;
+        expect.soft(await this.homePage.cpuLogo.isVisibleWithTimeout(timeout)).toBeTruthy();
+        expect.soft(await this.homePage.trustConnectLogo.isVisibleWithTimeout(timeout)).toBeTruthy();
+        expect.soft(await this.homePage.techSupportHelpLink.isVisibleWithTimeout(timeout)).toBeTruthy();
+        expect.soft(await this.homePage.logoutButton.innerText()).toContain("Logout");
         expect.soft(await this.homePage.resourcesLabelText.innerText()).toContain("Resources");
         expect.soft(await this.homePage.techSupportLabel.innerText()).toContain("Computershare Technical Support");
         expect.soft((await this.homePage.techSupportEmailLabel.innerText())).toContain("Email:");
@@ -34,18 +31,20 @@ export class HomeSteps{
         expect.soft((await this.homePage.techSupportPhoneLabel.innerText())).toContain("1-800-344-5128");
         expect.soft(await this.homePage.techSupportHelpLink.innerText()).toContain("Help");
         expect.soft(await this.homePage.relationshipTeamLabel.innerText()).toContain("My Relationship Team");
-        expect.soft(this.homePage.copyrightLabel.isVisible()).toBeTruthy();
+        expect.soft(await this.homePage.copyrightLabel.isVisibleWithTimeout(timeout)).toBeTruthy();
         expect.soft(await this.homePage.termsConditionsLink.innerText()).toContain("Terms and Conditions");
         expect.soft(await this.homePage.privacyStatementLink.innerText()).toContain("Privacy Statement");
         CSReporter.pass('Home Page is displayed with correct universal elements'); 
         
         expect.soft(await this.homePage.fullNameText.innerText()).toContain(username);
         if (appAccess.toLowerCase().includes("clo-abl")) {
+            expect.soft(await this.homePage.inquiriesLeadTextLabel.isVisibleWithTimeout(timeout)).toBeTruthy();
             expect.soft(await this.homePage.inquiriesLeadTextLabel.innerText()).toContain("Need help with your portfolio or have a question for the Relationship Team?");
+            expect.soft(await this.homePage.clientInquiriesLink.isVisibleWithTimeout(timeout)).toBeTruthy();
             expect.soft(await this.homePage.clientInquiriesLink.innerText()).toContain("Submit or View Inquiries");
         }else{
-            expect.soft(this.homePage.inquiriesLeadTextLabel.isVisible()).toBeFalsy();
-            expect.soft(this.homePage.clientInquiriesLink.isVisible()).toBeFalsy();
+            expect.soft(await this.homePage.inquiriesLeadTextLabel.isVisibleWithTimeout(timeout)).toBeFalsy();
+            expect.soft(await this.homePage.clientInquiriesLink.isVisibleWithTimeout(timeout)).toBeFalsy();
         }
 
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
@@ -129,47 +128,18 @@ export class HomeSteps{
 
     @CSBDDStepDef("Validate the News Headline and Description in Trustconnect")
     async validateNewsHeadlineAndDescription() {
-        expect.soft(this.homePage.verifyNewSentenceExists(this.sentence)).toBeTruthy();
-        expect.soft(this.homePage.verifyNewParagraphExists(this.paragraph)).toBeTruthy();
+        expect.soft(await this.homePage.verifyNewSentenceExists(this.sentence)).toBeTruthy();
+        expect.soft(await this.homePage.verifyNewParagraphExists(this.paragraph)).toBeTruthy();
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('News Headline and Description are visible');
     }
 
     @CSBDDStepDef("Validate the News Headline and Description hide in Trustconnect")
     async validateNewsHeadlineAndDescriptionHidden() {
-        expect.soft(this.homePage.verifyNewSentenceExists(this.sentence)).toBeFalsy();
-        expect.soft(this.homePage.verifyNewParagraphExists(this.paragraph)).toBeFalsy();
+        expect.soft(await this.homePage.verifyNewSentenceExists(this.sentence)).toBeFalsy();
+        expect.soft(await this.homePage.verifyNewParagraphExists(this.paragraph)).toBeFalsy();
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('News Headline and Description are hidden');
-    }
-
-    
-    @CSBDDStepDef("I click on the Help Button in TCW")
-    async clickHelpButton() {
-        await this.homePage.clickHelpLink();
-    }
-
-    @CSBDDStepDef("click on the Logout Button in TCW")
-    async clicktcwLogoutButton() {
-        await this.homePage.clickTCWLogoutButton();
-        return this.landingPage.computershareLogo.isVisible();
-    }
-
-      @CSBDDStepDef("Validate the Help Content Title and Description in Trustconnect")
-    async validateHelpContentTitleAndDescription() {
-        expect.soft(this.homePage.verifyHelpContentTitleExists(this.sentence)).toBeTruthy();
-        expect.soft(this.homePage.verifyHelpContentDescriptionExists(this.paragraph)).toBeTruthy();
-        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
-        CSReporter.pass('Help Content Title and Description are visible');
-    }
-
-    
-    @CSBDDStepDef("Validate the Help Content Title and Description hide in Trustconnect")
-    async validateHelpContentTitleAndDescriptionHidden() {
-        expect.soft(this.homePage.verifyHelpContentTitleNotExists(this.sentence)).toBeTruthy();
-        expect.soft(this.homePage.verifyHelpContentDescriptionNotExists(this.paragraph)).toBeTruthy();
-        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
-        CSReporter.pass('Help Content Title and Description are hidden');
     }
 
  
