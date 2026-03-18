@@ -203,18 +203,22 @@ export class RequestSteps{
         const dealKeys = deals.split(',');
         CSReporter.debug(`Searching for all the deal keys ${dealKeys}`);
         for(const dirtyDeal of dealKeys){
+            const dealButton = await this.addDealsCard.addDealButton.isVisible()
+            CSReporter.info(`Looking for the deal button: ${dealButton}`);
+            if(dealButton){
+                await this.addDealsCard.clickAddDealButton();
+            }
             const deal = dirtyDeal.trim();
             CSReporter.info(`Searching for the deal ${deal}`);
             const dropdown = await this.addDealsCard.enterTextIntoDealKeyInput(deal);
             await dropdown.selectOption(deal);
-            await this.addDealsCard.clickAddDealButton();
-            CSReporter.debug(`Selected the Deal ${deal}.`);
+            const trustAccounts = await this.addDealsCard.getTrustAccountListTexts();
+            expect(trustAccounts.length).toBeGreaterThan(0);
+            CSReporter.info("Clicked on the Save button to confirm the additions.")
+            await this.addDealsCard.clickSaveButton();
+            CSReporter.debug(`Saved the Deal ${deal}.`);
         }
-        const trustAccounts = await this.addDealsCard.getTrustAccountListTexts();
-        expect(trustAccounts.length).toBeGreaterThan(0);
         CSReporter.pass("Successfully added the deals.");
-        await this.addDealsCard.clickSaveButton();
-        CSReporter.info("Clicked on the Save button to confirm the additions.")
     }
 
     @CSBDDStepDef("I click on Next to navigate to the Review page")

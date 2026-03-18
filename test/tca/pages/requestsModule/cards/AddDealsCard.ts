@@ -10,7 +10,7 @@ export class AddDealsCard extends CSBasePage {
         name: 'Deal_Key',
         description: 'Deal Key Input',
         waitForVisible: true,
-        timeout: Number(process.env.NAVIGATION_TIMEOUT) || 10000,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true
     })
     public readonly dealKeyInput!: CSWebElement;
@@ -43,7 +43,7 @@ export class AddDealsCard extends CSBasePage {
     public readonly saveButton!: CSWebElement;
 
     @CSGetElement({
-        css: '.ctsjv-button.ctsjv-button--outline',
+        css: '.ctsjv-expandable--expanded .ctsjv-button.ctsjv-button--outline',
         description: 'Add Deal Button',
         waitForVisible: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -65,7 +65,7 @@ export class AddDealsCard extends CSBasePage {
      * @returns An instance of CTSDropDownUtility for interacting with the resulting drop-down options
      */
     public async enterTextIntoDealKeyInput(dealKey: string): Promise<CTSDropDownUtility> {
-        await this.dealKeyInput.pressSequentiallyWithDelay(dealKey, 500);
+        await this.dealKeyInput.pressSequentially(dealKey, {delay: 500, timeout: 30000});
         CSReporter.info(`Entered Deal Key: ${dealKey}`);
         await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
         const dropdown = new CTSDropDownUtility();
@@ -89,7 +89,7 @@ export class AddDealsCard extends CSBasePage {
         await this.saveButton.highlight();
         await this.saveButton.click();
         CSReporter.info('Save button clicked');
-        await this.saveButton.waitForDetached();
+        await this.addDealButton.waitForVisible();
     }
 
     /***
@@ -97,7 +97,6 @@ export class AddDealsCard extends CSBasePage {
      */
     public async getTrustAccountListTexts(): Promise<string[]> {
         const locatorValue = (await this.trustAccountListItem.getLocatorInfo()).selectorValue;
-        await this.page.locator(locatorValue).waitForVisible();
         const elements = await this.page.locator(locatorValue).all();
         const texts: string[] = [];
         for (const element of elements) {

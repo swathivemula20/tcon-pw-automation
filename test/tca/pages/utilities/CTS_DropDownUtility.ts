@@ -32,7 +32,7 @@ export class CTSDropDownUtility extends CSBasePage {
         const options = await this.page.locator(this.dropdownOption).all();
         for (const option of options) {
             const text = await option.innerText();
-            CSReporter.info(`Comparing ${text} with ${optionText}`)
+            CSReporter.debug(`Comparing ${text} with ${optionText}`)
             if (text?.trim().indexOf(optionText.toUpperCase()) >=0) {
                 await option.click();
                 CSReporter.info(`Selected option: ${optionText}`);

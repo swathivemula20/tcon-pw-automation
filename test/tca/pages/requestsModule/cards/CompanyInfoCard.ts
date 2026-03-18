@@ -142,7 +142,7 @@ export class CompanyInfoCard extends CSBasePage {
 			await this.relationshipManagerTextBoxBy.clear();
 			CSReporter.debug("Cleared the textbox");
 		}
-		await this.relationshipManagerTextBoxBy.pressSequentiallyWithDelay(name, 500); // Will make sure the fill feature works with search fields
+		await this.relationshipManagerTextBoxBy.pressSequentially(name, {delay: 500, timeout: 30000}); // Will make sure the fill feature works with search fields
 		CSReporter.info("Entered the Relationship Manager Text: "+ name);
         await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
         const dropDown = new CTSDropDownUtility();
