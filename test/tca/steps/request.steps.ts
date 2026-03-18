@@ -8,8 +8,8 @@ import { TCASelectTasks } from "../pages/requestsModule/TCASelectTasks";
 import { TCATasks } from "../pages/requestsModule/TCATasks";
 import { CompanyInfoCard } from "../pages/requestsModule/cards/CompanyInfoCard";
 import { TCARequestReview } from "../pages/requestsModule/TCARequestReview";
-import { randomFill } from "crypto";
 import { faker } from "@faker-js/faker";
+import { AddDealsCard } from "../pages/requestsModule/cards/AddDealsCard";
 
 @StepDefinitions
 export class RequestSteps{ 
@@ -33,6 +33,9 @@ export class RequestSteps{
 
     @Page('tca-request-review')
     private requestReviewPage!: TCARequestReview;
+    
+    @Page('tca-add-deals-card')
+    private addDealsCard!: AddDealsCard;
 
     public readonly newCompanyName: string = "QA Automation Company" + faker.string.numeric(8);
     public readonly newUserName: string = "QA Automationg User" + faker.string.numeric(8);
@@ -42,6 +45,7 @@ export class RequestSteps{
     async clickInRequestsModule() {
         CSReporter.info('clicking on Requests Module');
         this.requestPage = await this.moduleNav.clickRequestsButton();
+        expect(this.requestPage.clearButton.isVisible()).toBeTruthy();
         CSReporter.pass('Clicked on Requests Module');
     }
       
@@ -113,15 +117,17 @@ export class RequestSteps{
         CSReporter.info(`Entering BPM Instance ID: ${bpmInstanceId} and clicking Next`);
         await this.requestInformationPage.enterBPMInstanceId(bpmInstanceId);
         this.selectTasksPage = await this.requestInformationPage.clickNextButton();
-        expect(this.selectTasksPage.newRequestHeader.isVisible()).toBeTruthy();
+        expect(this.selectTasksPage.addCompanyCheckbox.isVisible()).toBeTruthy();
         CSReporter.pass(`Navigated to the Select Tasks Page successfully.`);
     }
 
     @CSBDDStepDef("I click on Add Company and click Next")
     async clickAddCompanyAndClickNext(){
         CSReporter.info(`Clicking on Add Company and clicking Next`);
+        expect(this.selectTasksPage.addCompanyCheckbox.isVisible()).toBeTruthy();
         await this.selectTasksPage.clickAddCompanyCheckbox();
         this.requestTasksPage = await this.selectTasksPage.clickNextButton();
+        expect(this.requestTasksPage.expandAddCompany.isVisible()).toBeTruthy();
         CSReporter.pass(`Navigated to the Select Tasks Page successfully after clicking Add Company.`);
     }
 
@@ -176,11 +182,35 @@ export class RequestSteps{
         }
     }
 
-    @CSBDDStepDef("I save my chages to the company")
+    @CSBDDStepDef("I save my changes to the company")
     async saveCompanyInfo(){
         CSReporter.debug(`Saving the changes to the company info`);
         await this.companyInfoCard.clickSaveButton();
         CSReporter.pass(`Saved the changes to the company info successfully.`);
+    }
+
+    @CSBDDStepDef("I expand the Add Company Deals section")
+    async expandAddDeals(){
+        CSReporter.debug("Expanding the Add Company Deals via the toggle");
+        this.addDealsCard = await this.requestTasksPage.clickExpandAddDeals();
+        CSReporter.pass(`Expanded the Add Company Deals card successfully.`);
+    }
+
+    @CSBDDStepDef("I select the {string[]} deals and click save")
+    async addDealsToCompanyAndSave(dealKeys: string[]){
+        CSReporter.debug(`Searching for all the deal keys ${dealKeys}`);
+        for(const deal of dealKeys){
+            CSReporter.info(`Searching for the deal ${deal}`);
+            const dropdown = this.addDealsCard.enterTextIntoDealKeyInput(deal);
+            (await dropdown).selectOption(deal);
+            this.addDealsCard.clickAddDealButton();
+            CSReporter.debug(`Selected the Deal ${deal}.`);
+        }
+        const trustAccounts = this.addDealsCard.getTrustAccountListTexts();
+        expect((await trustAccounts).length).toBeGreaterThan(0);
+        CSReporter.pass("Successfully added the deals.");
+        this.addDealsCard.clickSaveButton();
+        CSReporter.info("Clicked on the Save button to confirm the additions.")
     }
 
     @CSBDDStepDef("I click on Next to navigate to the Review page")

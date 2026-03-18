@@ -93,7 +93,7 @@ export class TCAHomePage extends CSBasePage {
 
     }
     public async waitForPageReady(){
-        this.homePageHeader.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+        this.homePageHeader.waitForVisible(this.config.getNumber('NAVIGATION_TIMEOUT', 10000));
     }
 
 }

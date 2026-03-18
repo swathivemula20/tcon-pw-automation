@@ -4,6 +4,7 @@ import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/repo
 import { TCASelectTasks } from './TCASelectTasks';
 import { TCARequestReview } from './TCARequestReview';
 import { CompanyInfoCard } from './cards/CompanyInfoCard';
+import { AddDealsCard } from './cards/AddDealsCard';
 
 @CSPage('tca-request-tasks')
 export class TCATasks extends CSBasePage {
@@ -107,5 +108,17 @@ export class TCATasks extends CSBasePage {
         await companyInfoCard.waitForPageLoad();   
         await companyInfoCard.waitForPageReady();
         return companyInfoCard;
+    }
+
+    /***    
+     * Expands the Add Deals section
+     * @returns an instance of the AddDealsCard page object for interactions with the card after expanding the section
+     */
+    public async clickExpandAddDeals(): Promise<AddDealsCard>{
+        await this.expandAddCompany.click();
+        CSReporter.info('Clicked on Expand Add Company to expand the section');
+        const newCard = new AddDealsCard();
+        await newCard.waitForPageLoad();   
+        return newCard;
     }
 }

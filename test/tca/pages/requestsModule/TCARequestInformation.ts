@@ -93,6 +93,8 @@ export class TCARequestInformation extends CSBasePage {
     })
     public readonly nextButton!: CSWebElement;
 
+    private readonly selectTasksPage!: TCASelectTasks;
+
     protected initializeElements(): void {
         CSReporter.debug('Trust Connect Admin\'s Create Requests Page elements initialized');
     }
@@ -128,6 +130,7 @@ export class TCARequestInformation extends CSBasePage {
      */
     public async clickNextButton(): Promise<TCASelectTasks> {
         await this.nextButton.click();
+        await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
         // Wait for potential navigation or page update after clicking Next
         const selectTasksPage = new TCASelectTasks();
         await selectTasksPage.waitForPageLoad();
@@ -138,6 +141,7 @@ export class TCARequestInformation extends CSBasePage {
 
     public async clickBackButton(): Promise<void> {
         await this.backButton.click();
+        await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
         // Wait for potential navigation or page update after clicking Back
         await this.backButton.waitForDetached(); // Wait for the Back button to be removed from the DOM, indicating navigation
         CSReporter.info('Clicked Back button on Request Information page');
