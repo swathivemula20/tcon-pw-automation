@@ -7,7 +7,7 @@ Feature: TCW Help Page Before Login
 @smoke @help
 Scenario: Verify that a user can access the help page before login
   Given I navigate to the TCW
-  And I click on the TCW Help button
+  And I click on the TCW Help button pre login
   When the Help page should load successfully
   Then I should see the Contact Us information on the Help page
 

@@ -2,12 +2,13 @@
 import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwright-test-framework/core';
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
+import { AdminSteps } from '../../tca/steps/admin.steps';
 
 
 @CSPage('tcw-help-before-login')
 export class TCWHelpPageBeforeLogin extends CSBasePage {
 
-    @CSGetElement({
+     @CSGetElement({
         css: 'a[href*="/help"]',
         description: 'Trust Connect Help button',
         waitForVisible: true,
@@ -78,34 +79,28 @@ export class TCWHelpPageBeforeLogin extends CSBasePage {
     })
     public readonly contactUsCPUTrustSupportEmailText!: CSWebElement;
 
-
-
-    
     protected initializeElements(): void {
         CSReporter.debug('Trust Connect Help Page Before Login elements initialized');
     }
-
-/**
-     * Navigates to the TCW landing page
+     /**
+     * Verifies that the given document option is visible in the help content section before Pre Login
+     * @param sentence Verify the Content Title with the given sentence is visible in the help content section before Pre Login
      */
-    public async navigate(){
-        const baseUrl = this.config.get('BASE_TCW_URL');
-        CSReporter.info(`Navigating to TCW landing page: ${baseUrl}`);
+     public async verifyHelpContentTitleExistsPreLogin(sentence: string){
+        return this.page.locator(`//span[contains(text(),"${sentence}")]`).isVisible();
+     }
 
-        await this.page.goto(baseUrl, {
-            timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000),
-            waitUntil: 'domcontentloaded'
-        });
-
-        await this.waitForPageLoad();
-        await this.computershareLogo.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+    public async verifyHelpContentDescriptionExistsPreLogin(paragraph: string){
+        return this.page.locator(`//span[contains(text(),"${paragraph}")]`).isVisible(); 
     }
 
-    public async clickHelpButton() {
-        await this.helpButton.waitFor({ state: 'visible', timeout: this.config.getNumber('ACTION_TIMEOUT', 10000) });
-        await this.helpButton.click();
-        CSReporter.info(`Help button clicked`);
-        await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
+       public async verifyHelpContentTitleNotExistsPreLogin(sentence: string){
+        return this.page.locator(`//span[contains(text(),"${sentence}")]`).isHidden();
+     }
+
+    public async verifyHelpContentDescriptionNotExistsPreLogin(paragraph: string){
+        return this.page.locator(`//span[contains(text(),"${paragraph}")]`).isHidden(); 
     }
+    
     
 }
