@@ -212,6 +212,17 @@ export class AdminSteps{
         CSReporter.pass('Help Content Title and Description entered successfully');
         }
 
+     @CSBDDStepDef("User adds help content for {string}, {string}")
+        async addHelpContentForTextForPreLogin(category: string, type: string) {
+        CSReporter.info('Adding Help Content Details');
+        await this.helpContent.categoryDropdown.click();
+        await this.helpContent.clickCategoryOption(category);
+        await this.helpContent.typeDropdown.click();
+        await this.helpContent.clickTypeOption(type);
+        await this.helpContent.nextButton.click({ force: true });
+        CSReporter.pass('Help Content Details added successfully');
+        }
+
     @CSBDDStepDef("User clicks on save button to save the added help content")
     async clickSaveButton() {
         CSReporter.info('Clicking Save Button');
