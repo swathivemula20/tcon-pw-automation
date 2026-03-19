@@ -75,6 +75,9 @@ export class ReviewSummaryCard extends CSBasePage {
         return [statusLabel, status];
     }
 
+    /***
+     * Gets the Request Status 
+     */
     public async getRequestStatus(): Promise<string>{
         const status = await this.sectionRoot.locator(this.requestStatusBy).innerText();
         CSReporter.debug(`Request status on Review Summary Card: ${status}`);

@@ -62,13 +62,12 @@ export class TCALoginPage extends CSBasePage {
             waitUntil: 'domcontentloaded'
         });
 
-        await this.waitForPageLoad();
-        
+        await this.waitForPageLoad();        
     }
+
     protected initializeElements(): void {
         CSReporter.debug('Trust Connect Admin Landing Page elements initialized');
     }
-
 
     /**
      * Enters a text into the username input field

@@ -159,6 +159,10 @@ export class TCASelectTasks extends CSBasePage {
         await this.addCompanyCheckbox.waitForVisible();
     }
     
+    /***
+     * Clicks on a checkbox. Reusable for easy use.
+     * @param The Web Element to interact with
+     */
     private async clickCheckbox(element: CSWebElement) {
         CSReporter.info(`Clicking on the checkbox`);
         await element.click();
@@ -170,42 +174,72 @@ export class TCASelectTasks extends CSBasePage {
         CSReporter.debug('Search Company textbox is visible, page is ready for next action');
     }
 
+    /***
+     * Clicks on the Add Company Checkbox
+     */
     public async clickAddCompanyCheckbox(){
         await this.clickCheckbox(this.addCompanyCheckbox);
     }
 
+    /***
+     * Clicks on the Add Deals Checkbox
+     */
     public async clickAddDealsCheckbox(){
         await this.clickCheckbox(this.addDealsCheckbox);
     }
 
+    /***
+     * Clicks on the Add Users Checkbox
+     */
     public async clickAddUsersCheckbox(){
         await this.clickCheckbox(this.addUsersCheckbox);
     }
 
+    /***
+     * Clicks on the Add Documents Checkbox
+     */
     public async clickAddDocumentsCheckbox(){
         await this.clickCheckbox(this.addDocumentsCheckbox);
     }
 
+    /***
+     * Clicks on the Modify Users Checkbox
+     */
     public async clickModifyUsersCheckbox(){
         await this.clickCheckbox(this.modifyUsersCheckbox);
     }
 
+    /***
+     * Clicks on the Modify Company Checkbox
+     */
     public async clickModifyCompanyCheckbox(){
         await this.clickCheckbox(this.modifyCompanyCheckbox);
     }
 
+    /***
+     * Clicks on the Disable Company Checkbox
+     */
     public async clickDisableCompanyCheckbox(){
         await this.clickCheckbox(this.disableCompanyCheckbox);
     }
 
+    /***
+     * Clicks on the Modify Company Approvals Checkbox
+     */
     public async clickModifyCompanyApprovalsCheckbox(){
         await this.clickCheckbox(this.modifyCompanyApprovalsCheckbox);
     }
 
+    /***
+     * Clicks on the Removed Deals Checkbox
+     */
     public async clickRemoveDealsCheckbox(){
         await this.clickCheckbox(this.removeDealsCheckbox);
     }
 
+    /***
+     * Clicks on the Disable Users Checkbox
+     */
     public async clickDisableUsersCheckbox(){
         await this.clickCheckbox(this.disableUsersCheckbox);
     }    
