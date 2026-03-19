@@ -144,7 +144,6 @@ export class TCWHomePage extends CSBasePage {
         selfHeal: true
     })
     public readonly termsConditionsLink!: CSWebElement;
-
      
 
     // Relationship Team Member Selectors
@@ -232,5 +231,34 @@ export class TCWHomePage extends CSBasePage {
         return await this.page.locator(`//span[contains(text(),"${paragraph}")]`).isVisible({ timeout });
     }
 
+ /**
+     * Verifies that the given document option is visible in the help content section
+     * @param sentence Verify the Content Title with the given sentence is visible in the help content section
+     */
+     public async verifyHelpContentTitleExists(sentence: string){
+        return this.page.locator(`//span[contains(text(),"${sentence}")]`).isVisible();
+     }
+
+    public async verifyHelpContentDescriptionExists(paragraph: string){
+        return this.page.locator(`//span[contains(text(),"${paragraph}")]`).isVisible(); 
+    }
+
+       public async verifyHelpContentTitleNotExists(sentence: string){
+        return this.page.locator(`//span[contains(text(),"${sentence}")]`).isHidden();
+     }
+
+    public async verifyHelpContentDescriptionNotExists(paragraph: string){
+        return this.page.locator(`//span[contains(text(),"${paragraph}")]`).isHidden(); 
+    }
+    
+    public async clickHelpLink(){
+        await this.techSupportHelpLink.click();
+        CSReporter.pass('Tech Support Help Link clicked successfully');
+    }
+
+    public async clickTCWLogoutButton(){ 
+        await this.logoutButton.click();
+        CSReporter.pass('TCW Logout Button clicked successfully');
+    }
    
 }
