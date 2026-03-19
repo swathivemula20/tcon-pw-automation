@@ -2,6 +2,7 @@ import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwrig
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 import { CTSTableUtility } from '../utilities/CTSTableUtility';
+import { TCARequestInformation } from './TCARequestInformation';
 
 @CSPage('tca-requests')
 export class TCARequestsPage extends CSBasePage {
@@ -116,5 +117,17 @@ export class TCARequestsPage extends CSBasePage {
     public async getRequestTable(): Promise<CTSTableUtility> {
         await this.tableUtility.waitForPageReady();
         return this.tableUtility;
+    }
+
+    /***
+     * Clicks the New Request button and navigates to the Request Information page
+     * @returns an instance of the TCARequestInformation page object for further interactions on that page
+     */
+    public async clickNewRequestButton(): Promise<TCARequestInformation> {
+        await this.newRequestButton.click();
+        const requestInformationPage = new TCARequestInformation();
+        CSReporter.info('Clicked on New Request Button');
+        await requestInformationPage.waitForPageReady();
+        return requestInformationPage;
     }
 }
