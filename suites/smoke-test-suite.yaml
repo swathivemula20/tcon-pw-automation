@@ -1,0 +1,96 @@
+# =============================================================================
+# Test Suite Configuration
+# Multi-project test execution configuration
+# =============================================================================
+
+version: "1.0"
+name: "Tcon Smoke Test Suite"
+description: "Comprehensive test suite for CTPR project"
+
+defaults:
+  environment: sit
+  headless: false
+  timeout: 900000
+  browser: edge
+  parallel: 1
+  retry: 0
+  logLevel: INFO
+  artifacts:
+    video: on-failure
+    trace: on-failure
+    screenshot: on-failure
+    har: on-failure
+
+execution:
+  # Execution mode (currently only 'sequential' is supported)
+  mode: sequential
+  stopOnFailure: false
+  delayBetweenProjects: 2000
+
+reporting:
+  # Generate a consolidated HTML report combining all project results
+  consolidated: true
+  # Automatically open the report in browser when suite completes
+  # LOCAL: User can override | PIPELINE: ENFORCED to false
+  autoOpen: true
+  # Report formats to generate
+  formats:
+    - html
+    - json
+  # Zip the results folder after execution
+  # Useful for CI/CD pipeline artifacts
+  # LOCAL: User can override | PIPELINE: ENFORCED to true
+  zipResults: true
+  # Keep the unzipped folder when zipping
+  # true  = keep both zipped and unzipped versions
+  # false = delete unzipped folder after creating zip
+  keepUnzipped: true
+
+# -----------------------------------------------------------------------------
+# PROJECTS TO EXECUTE
+# List of projects to run (executed sequentially in order listed)
+# -----------------------------------------------------------------------------
+projects:
+  # ----- Project 1: ctpr -----
+  - name: Trust Connect Admin Smoke # Display name (shown in reports)
+    type: ui # Test type: ui, api, or hybrid
+    project: tca
+    environment: sit # Environment for config loading
+    tags: "@smoke" # Project folder name (test/ctpr/)
+    features: test/tca/features/*.feature #test/ctpr/features/**/*.feature to execute all features
+    enabled: true # Set to false to skip this project
+
+
+  # ----- Project 2: CTDS -----
+  - name: Trust Connect Smoke
+    type: ui
+    project: tcw
+    environment: sit # Environment for config loading
+    tags: "@smoke" # Project folder name (test/ctpr/)
+    features: test/tcw/features/*.feature
+    enabled: true
+
+# =============================================================================
+# ADDITIONAL PROJECT OPTIONS (can be added to any project above)
+# =============================================================================
+# These override the defaults for that specific project:
+#
+#   tags: "@smoke"              # Run only scenarios with specific tags
+#   environment: uat            # Override environment for this project
+#   headless: false             # Show browser for this project
+#   parallel: 4                 # Use 4 workers for this project
+#   retry: 2                    # Retry failed scenarios twice
+#   browser: firefox            # Use firefox instead of chromium
+#   timeout: 600000             # 10 minute timeout for this project
+#
+# Example with overrides:
+#   - name: Long-Running-Tests
+#     type: ui
+#     project: performance
+#     features: test/performance/features/*.feature
+#     enabled: true
+#     tags: "@slow"
+#     timeout: 600000
+#     parallel: 2
+#     headless: true
+# =============================================================================

@@ -3,6 +3,13 @@ import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/repo
 import { TCARequestsPage } from "../pages/requestsModule/TCARequests";
 import { expect } from "playwright/test";
 import { TCAModuleNavigation } from "../pages/TCA_ModuleNavigation";
+import { TCARequestInformation } from "../pages/requestsModule/TCARequestInformation";
+import { TCASelectTasks } from "../pages/requestsModule/TCASelectTasks";
+import { TCATasks } from "../pages/requestsModule/TCATasks";
+import { CompanyInfoCard } from "../pages/requestsModule/cards/CompanyInfoCard";
+import { TCARequestReview } from "../pages/requestsModule/TCARequestReview";
+import { faker } from "@faker-js/faker";
+import { AddDealsCard } from "../pages/requestsModule/cards/AddDealsCard";
 
 @StepDefinitions
 export class RequestSteps{ 
@@ -11,6 +18,28 @@ export class RequestSteps{
     
     @Page('tca-module-navigation')
     private readonly moduleNav!: TCAModuleNavigation;
+
+    @Page('tca-requests-information')
+    private requestInformationPage!: TCARequestInformation;
+
+    @Page('tca-select-tasks')
+    private selectTasksPage!: TCASelectTasks;
+
+    @Page('tca-request-tasks')
+    private requestTasksPage!: TCATasks;
+
+    @Page('tca-company-info-card')
+    private companyInfoCard!: CompanyInfoCard;
+
+    @Page('tca-request-review')
+    private requestReviewPage!: TCARequestReview;
+    
+    @Page('tca-add-deals-card')
+    private addDealsCard!: AddDealsCard;
+
+    public readonly newCompanyName: string = "QA Automation Company" + faker.string.numeric(8);
+    public readonly newUserName: string = "QA Automationg User" + faker.string.numeric(8);
+    public readonly newBPMId: string = faker.string.numeric(5);
 
     @CSBDDStepDef("I click on Requests Module")
     async clickInRequestsModule() {
@@ -22,7 +51,7 @@ export class RequestSteps{
     @CSBDDStepDef("I validate the Request Page is displayed with correct elements")
     async validateRequestsPageIsDisplayed() {
         CSReporter.info('Validating the Requests Page is displayed with correct universal elements');
-        expect.soft(this.requestPage.requestPageHeader.isVisible()).toBeTruthy();
+        expect.soft(await this.requestPage.requestPageHeader.isVisible()).toBeTruthy();
         expect.soft(await this.requestPage.searchRequestsField.getAttribute("placeholder")).toContain("Search with TCA ID or BPM Instance ID or Business Key or Company Name");
         expect.soft(await this.requestPage.searchRequestsLabel.innerText()).toContain("Request");
         expect.soft(await this.requestPage.searchRequestsInstructions.innerText()).toContain("Type at least 3 characters to start searching");
@@ -51,5 +80,160 @@ export class RequestSteps{
         expect.soft(await table.isColumnNameInHeader("Last Updated"), "Last Updated column is present").toEqual(7);
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Requests Table has the correct headers');
+    }
+
+    @CSBDDStepDef("I search for a request containing {string}")
+    async enterTextIntoSearch(text: string) {
+        CSReporter.info(`Searching for request with BPM Instance ID: ${text}`);
+        await this.requestPage.searchRequestsField.fill(text);
+        await this.requestPage.searchButton.click();
+        await (await this.requestPage.getRequestTable()).waitForPageReady();
+    }
+
+    @CSBDDStepDef("I verify that the new company is displayed on the table")
+    async verifyNewCompanyDisplayed() {
+        CSReporter.info('Verifying that the new company is displayed on the table');
+        const table = await this.requestPage.getRequestTable();
+        expect.soft(await table.getRowData('Company Name', 'New Company')).toBeTruthy();
+        CSReporter.pass('New company is displayed on the table');
+    }
+
+    @CSBDDStepDef("I click on New Request Button")
+    async clickNewRequestButton(){
+        CSReporter.info('Clicking on New Request Button');
+        this.requestInformationPage = await this.requestPage.clickNewRequestButton();
+        expect(await this.requestInformationPage.businessKeyTextLabel.isVisible()).toBeTruthy();
+        CSReporter.pass('Clicked on New Request Button');
+    }
+
+    @CSBDDStepDef("I enter a BPM Instance ID and click Next")
+    async enterRandomBPMInstanceIDAndClickNext(){
+        await this.enterBPMInstanceIDAndClickNext(this.newBPMId);
+    }
+
+    @CSBDDStepDef("I enter the BPM Instance ID {string} and click Next")
+    async enterBPMInstanceIDAndClickNext(bpmInstanceId: string){
+        CSReporter.info(`Entering BPM Instance ID: ${bpmInstanceId}`);
+        await this.requestInformationPage.enterBPMInstanceId(bpmInstanceId);
+        expect(await this.requestInformationPage.nextButton.isEnabled()).toBeTruthy();
+        this.selectTasksPage = await this.requestInformationPage.clickNextButton();
+        expect(await this.selectTasksPage.addCompanyCheckbox.isVisible()).toBeTruthy();
+    }
+
+    @CSBDDStepDef("I click on Add Company and click Next")
+    async clickAddCompanyAndClickNext(){
+        CSReporter.info(`Clicking on Add Company and clicking Next`);
+        await this.selectTasksPage.clickAddCompanyCheckbox();
+        expect(await this.selectTasksPage.addCompanyCheckbox.isChecked()).toBeTruthy();
+        this.requestTasksPage = await this.selectTasksPage.clickNextButton();
+        expect(await this.requestTasksPage.expandAddCompany.isVisible()).toBeTruthy();
+        CSReporter.pass(`Navigated to the Request Tasks page successfully after clicking Add Company.`);
+    }
+
+    @CSBDDStepDef("I expand the Add Company card")
+    async expandAddCompanyCard(){
+        CSReporter.info(`Expanding the Add Company card`);
+        this.companyInfoCard = await this.requestTasksPage.clickExpandAddCompany();
+        CSReporter.pass(`Expanded the Add Company card successfully.`);
+    }
+
+    @CSBDDStepDef("I enter name for the Company")
+    async enterRandomCompanyName(companyName: string){
+        await this.enterCompanyName(this.newCompanyName);
+    }
+
+    @CSBDDStepDef("I enter {string} as the Company Name")
+    async enterCompanyName(companyName: string){
+        CSReporter.debug(`Entering ${companyName} as the Company Name`);
+        await this.companyInfoCard.inputCompanyName(companyName, true);
+        CSReporter.pass(`Entered ${companyName} as the Company Name successfully.`);
+    }
+
+    @CSBDDStepDef("I select {string} as the Relationship Manager")
+    async selectRelationshipManager(relationshipManager: string){
+        CSReporter.debug(`Selecting ${relationshipManager} as the Relationship Manager`);
+        const dropdown = await this.companyInfoCard.inputRelationshipManagerText(relationshipManager.trim());
+        expect(dropdown.dropdownRoot.isVisible).toBeTruthy();
+        await dropdown.selectOption(relationshipManager.trim());
+        CSReporter.pass(`Selected ${relationshipManager} as the Relationship Manager successfully.`);
+    }
+
+    @CSBDDStepDef("I toggle the {string} access for the company")
+    async toggleAccess(appAccess: string){
+        const accesses = appAccess.split(',');
+        for(const dirtyAccess of accesses){
+            const access = dirtyAccess.trim();
+            CSReporter.debug(`Toggling Access ${access}`);
+            switch(access){
+                case "Account Activity":
+                    expect(await this.companyInfoCard.toggleAccessAccountActivity()).toBeTruthy();
+                    break;
+                case "Account Statements":
+                    expect(await this.companyInfoCard.toggleAccessAccountStatements()).toBeTruthy(); 
+                    break;   
+                case "Trade Settlement":
+                    expect(await this.companyInfoCard.toggleAccessTradeSettlement()).toBeTruthy(); 
+                    break;   
+                case "Cash Movement":
+                    expect(await this.companyInfoCard.toggleAccessCashMovement()).toBeTruthy(); 
+                    break;   
+                default:
+                    throw new Error(`Access type ${access} not available.`);
+            }
+            CSReporter.pass(`Toggled Access ${access} successfully.`);
+        }
+    }
+
+    @CSBDDStepDef("I save my changes to the company")
+    async saveCompanyInfo(){
+        CSReporter.debug(`Saving the changes to the company info`);
+        await this.companyInfoCard.clickSaveButton();
+        CSReporter.pass(`Saved the changes to the company info successfully.`);
+    }
+
+    @CSBDDStepDef("I expand the Add Company Deals section")
+    async expandAddDeals(){
+        CSReporter.debug("Expanding the Add Company Deals via the toggle");
+        this.addDealsCard = await this.requestTasksPage.clickExpandAddDeals();
+        CSReporter.pass(`Expanded the Add Company Deals card successfully.`);
+    }
+
+    @CSBDDStepDef("I select the {string} deals and click save")
+    async addDealsToCompanyAndSave(deals: string){
+        const dealKeys = deals.split(',');
+        CSReporter.debug(`Searching for all the deal keys ${dealKeys}`);
+        for(const dirtyDeal of dealKeys){
+            const dealButton = await this.addDealsCard.addDealButton.isVisible()
+            CSReporter.info(`Looking for the deal button: ${dealButton}`);
+            if(dealButton){
+                await this.addDealsCard.clickAddDealButton();
+            }
+            const deal = dirtyDeal.trim();
+            CSReporter.info(`Searching for the deal ${deal}`);
+            const dropdown = await this.addDealsCard.enterTextIntoDealKeyInput(deal);
+            await dropdown.selectOption(deal);
+            const trustAccounts = await this.addDealsCard.getTrustAccountListTexts();
+            expect(trustAccounts.length).toBeGreaterThan(0);
+            CSReporter.info("Clicked on the Save button to confirm the additions.")
+            await this.addDealsCard.clickSaveButton();
+            CSReporter.debug(`Saved the Deal ${deal}.`);
+        }
+        CSReporter.pass("Successfully added the deals.");
+    }
+
+    @CSBDDStepDef("I click on Next to navigate to the Review page")
+    async clickNextToNavigateToReviewPage(){
+        CSReporter.debug(`Clicking on Next to navigate to the Review page`);
+        this.requestReviewPage = await this.requestTasksPage.clickNextButton();
+        CSReporter.pass(`Navigated to the Review page successfully after clicking Next.`);
+    }
+
+    @CSBDDStepDef("I submit the request")
+    async clickSubmitButton(){
+        CSReporter.debug(`Clicking on the Submit button to submit the request`);
+        await this.requestReviewPage.clickSubmitButton();
+        await this.requestReviewPage.okButton.click();
+        await this.requestReviewPage.okButton.waitForDetached();
+        CSReporter.pass(`Clicked on the Submit button to submit the request successfully.`);
     }
 }

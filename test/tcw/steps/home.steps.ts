@@ -3,6 +3,7 @@ import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/repo
 import { TCWHomePage } from "../pages/TCWHomePage";
 import { expect } from "@playwright/test";
 import {AdminSteps} from "..//../tca/steps/admin.steps";
+import { TCWLandingPage } from "../pages/TCWLandingPage";
 
 
 @StepDefinitions
@@ -11,6 +12,8 @@ export class HomeSteps{
     @Page("tcw-home")
     homePage!: TCWHomePage;
 
+    @Page("tcw-landing")
+    private readonly landingPage!: TCWLandingPage;
   
     sentence = AdminSteps.prototype.sentence;
     paragraph = AdminSteps.prototype.paragraph;
@@ -142,7 +145,30 @@ export class HomeSteps{
         CSReporter.pass('News Headline and Description are hidden');
     }
 
- 
+ @CSBDDStepDef("I click on the Help Button in TCW")
+    async clickHelpButton() {
+        await this.homePage.clickHelpLink();
+    }
 
+    @CSBDDStepDef("click on the Logout Button in TCW")
+    async clickLogoutButton() {
+        await this.homePage.clickTCWLogoutButton();
+        return this.landingPage.computershareLogo.isVisible();
+    }
 
+      @CSBDDStepDef("Validate the Help Content Title and Description in Trustconnect")
+    async validateHelpContentTitleAndDescription() {
+        expect.soft(await this.homePage.verifyHelpContentTitleExists(this.sentence)).toBeTruthy();
+        expect.soft(await this.homePage.verifyHelpContentDescriptionExists(this.paragraph)).toBeTruthy();
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('Help Content Title and Description are visible');
+    }
+    
+    @CSBDDStepDef("Validate the Help Content Title and Description hide in Trustconnect")
+    async validateHelpContentTitleAndDescriptionHidden() {
+        expect.soft(await this.homePage.verifyHelpContentTitleNotExists(this.sentence)).toBeTruthy();
+        expect.soft(await this.homePage.verifyHelpContentDescriptionNotExists(this.paragraph)).toBeTruthy();
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('Help Content Title and Description are hidden');
+    }
 }

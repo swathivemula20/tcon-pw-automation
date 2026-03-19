@@ -1,0 +1,71 @@
+# Standalone Playwright Test Pipeline
+# This pipeline is designed to run Playwright tests against different environments - On-Demand
+
+trigger: none  # Manual trigger only
+
+parameters:
+- name: targetEnv
+  displayName: 'Target Environment'
+  type: string
+  default: 'SIT'
+  values:
+  - SIT
+  - UAT
+  - DEV
+
+- name: suiteConfig
+  displayName: 'Suite Configuration'
+  type: string
+  default: 'suites/smoke-test-suite.yaml'
+
+- name: suiteMode
+  displayName: 'Suite Mode'
+  type: string
+  default: 'all'
+  values:
+  - all
+  - api-only
+  - ui-only
+
+- name: tags
+  displayName: 'Tags Filter (optional)'
+  type: string
+  default: 'none'
+  values:
+  - 'none'
+  - '@smoke'
+  - '@regression'
+  - '@smoke or @regression'
+
+- name: emailTo
+  displayName: 'Email Recipients'
+  type: string
+  default: 'josh.janssen@computershare.com'
+
+resources:
+  repositories:
+  - repository: ado-playwright-test
+    name: ado-playwright-test
+    type: git
+    ref: main
+  - repository: automationRepo
+    name: tcon-pw-automation
+    type: git
+    ref: main
+
+stages:
+- template: templates/yaml/stages/test.yml@ado-playwright-test
+  parameters:
+    stageToRun: $[coalesce($(environment), '${{ parameters.targetEnv }}')]
+    poolName: 'CCT'
+    agentName: 'WATAVDAOKTAPC02'
+    repositoryName: 'tcon-pw-automation'
+    workingDirectory: '.'
+    suiteConfig: ${{ parameters.suiteConfig }}
+    targetEnv: $[coalesce($(environment), '${{ parameters.targetEnv }}')]
+    suiteMode: ${{ parameters.suiteMode }}
+    tags: ${{ parameters.tags }}
+    emailTo: ${{ parameters.emailTo }}
+    emailSubject: 'Tcon Smoke Test Automation Results - ${{ parameters.targetEnv }} - $(Build.BuildNumber)'
+    skipEmail: false
+    useProxyForNpm: false

@@ -62,13 +62,12 @@ export class TCALoginPage extends CSBasePage {
             waitUntil: 'domcontentloaded'
         });
 
-        await this.waitForPageLoad();
-        
+        await this.waitForPageLoad();        
     }
+
     protected initializeElements(): void {
         CSReporter.debug('Trust Connect Admin Landing Page elements initialized');
     }
-
 
     /**
      * Enters a text into the username input field
@@ -99,6 +98,7 @@ export class TCALoginPage extends CSBasePage {
     public async clickLoginButton() {
         await this.loginButton.click();
         CSReporter.info(`Login button clicked`);
+        await this.loginButton.waitForDetached();
         await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
         const homePage = new TCAHomePage();
         await homePage.waitForPageLoad();

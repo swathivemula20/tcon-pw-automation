@@ -8,7 +8,7 @@ export class TCAHomePage extends CSBasePage {
         xpath: '//div[@class="trust-connect"]',
         description: 'home Page Header',
         waitForVisible: true,
-        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        timeout: Number(process.env.NAVIGATION_TIMEOUT) || 10000,
         selfHeal: true,
         alternativeLocators: [
             'css:.form-control[autocomplete="homePageHeader"]',
@@ -93,7 +93,7 @@ export class TCAHomePage extends CSBasePage {
 
     }
     public async waitForPageReady(){
-        this.homePageHeader.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+        this.homePageHeader.waitForVisible();
     }
 
 }
