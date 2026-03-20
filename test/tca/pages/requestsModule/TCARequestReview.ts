@@ -1,7 +1,6 @@
 import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwright-test-framework/core';
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
-import { TCATasks } from './TCATasks';
 import { ReviewSummaryCard } from './cards/ReviewSummaryCard';
 
 @CSPage('tca-request-review')
@@ -109,6 +108,11 @@ export class TCARequestReview extends CSBasePage {
         await this.requestSummaryTitle.waitForVisible();
     }
 
+    /***
+     * Return a summary card containing some of the edited data.
+     * @param title The name of the card to verify
+     * @returns a ReviewSummaryCard to interact with to get that information.
+     */
     public async getReviewSummaryCard(title:string): Promise<ReviewSummaryCard>{
         const cards = await this.page.locator(this.requestAccordianRoot).all();
         for(const card of cards){

@@ -1,0 +1,281 @@
+import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwright-test-framework/core';
+import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
+import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
+import { ReviewSummaryCard } from './cards/ReviewSummaryCard';
+
+@CSPage('tca-request-summary')
+export class TCARequestSummary extends CSBasePage {
+
+    @CSGetElement({ 
+        css: '.request-heading .name-text',
+        description: 'Request ID Title',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly requestIDTitle!: CSWebElement;
+
+    @CSGetElement({ 
+        css: '.request-heading .name-text',
+        description: 'Request Information Label',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly requestInformationLabel!: CSWebElement;
+
+    @CSGetElement({
+        css: ".request-info-div .ctsjv-row:first-of-type .rev-label",
+        description: 'TCA Request ID Label',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly tcaRequestIDLabel!: CSWebElement;
+
+    @CSGetElement({
+        css: ".request-info-div .ctsjv-row:first-of-type .rev-value",
+        description: 'TCA Request ID Value',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly tcaRequestIDValue!: CSWebElement;
+
+    @CSGetElement({
+        css: ".request-info-div .ctsjv-row:nth-of-type(2) .rev-label",
+        description: 'BPM Instance ID Label',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly bpmInstanceIDLabel!: CSWebElement;
+
+    @CSGetElement({
+        css: ".request-info-div .ctsjv-row:nth-of-type(2) .rev-value",
+        description: 'BPM Instance ID Value',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly bpmInstanceIDValue!: CSWebElement;
+
+    @CSGetElement({
+        css: ".request-info-div .ctsjv-row:last-of-type .rev-label",
+        description: 'Business Key Label',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly businessKeyLabel!: CSWebElement;
+
+    @CSGetElement({
+        css: ".request-info-div .ctsjv-row:last-of-type .rev-value",
+        description: 'Business Key Value',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly businessKeyValue!: CSWebElement;
+
+    @CSGetElement({ 
+        css: '.activity-log-div .companyFullName-header',
+        description: 'Activity Log Label',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly activityLogLabel!: CSWebElement;
+
+    @CSGetElement({
+        css: ".activity-log-div .ctsjv-row:first-of-type .rev-label",
+        description: 'Created By Label',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly createdLabel!: CSWebElement;
+
+    @CSGetElement({
+        css: ".activity-log-div .ctsjv-row:first-of-type .rev-value",
+        description: 'Created Value',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly createdValue!: CSWebElement;
+
+    @CSGetElement({
+        css: ".activity-log-div .ctsjv-row:last-of-type .rev-label",
+        description: 'Submitted Label',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly submittedLabel!: CSWebElement;
+
+    @CSGetElement({
+        css: ".activity-log-div .ctsjv-row:last-of-type .rev-value",
+        description: 'Submitted Value',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly submittedValue!: CSWebElement;
+
+    @CSGetElement({
+        css: ".request-hr+.status-text",
+        description: 'Request Status Label',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly requestStatusLabel!: CSWebElement;
+
+    @CSGetElement({
+        css: ".request-status-card:first-of-type .status-radio-btn",
+        description: 'Request Approved Radio Button',
+        waitForVisible: true,   
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly requestApprovedRadioButton!: CSWebElement;
+
+    @CSGetElement({
+        css: ".request-status-card:first-of-type .status-text",
+        description: 'Request Approved Label',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly requestApprovedLabel!: CSWebElement;
+
+    @CSGetElement({
+        css: ".request-status-card:first-of-type .status-text-desc",
+        description: 'Request Approved Description',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly requestApprovedDescription!: CSWebElement;
+
+    @CSGetElement({
+        css: ".request-status-card:nth-of-type(2) .status-radio-btn",
+        description: 'Request Needs Correction Radio Button',
+        waitForVisible: true,   
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly requestNeedCorrectionRadioButton!: CSWebElement;
+
+    @CSGetElement({
+        css: ".request-status-card:nth-of-type(2) .status-text",
+        description: 'Request Needs Correction Label',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly requestNeedCorrectionLabel!: CSWebElement;
+
+    @CSGetElement({
+        css: ".request-status-card:nth-of-type(2) .status-text-desc",
+        description: 'Request Needs Correction Description',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly requestNeedCorrectionDescription!: CSWebElement;
+
+    @CSGetElement({
+        css: ".request-status-card:last-of-type .status-radio-btn",
+        description: 'Request Cancel Radio Button',
+        waitForVisible: true,   
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly requestCancelRadioButton!: CSWebElement;
+
+    @CSGetElement({
+        css: ".request-status-card:last-of-type .status-text",
+        description: 'Request Cancel Label',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly requestCancelLabel!: CSWebElement;
+
+    @CSGetElement({
+        css: ".request-status-card:last-of-type .status-text-desc",
+        description: 'Request Cancel Description',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly requestCancelDescription!: CSWebElement;
+
+    @CSGetElement({
+        css: "button[data-testid='submit-request-button']",
+        description: 'Update Status Button',
+        waitForVisible: true,   
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly updateStatusButton!: CSWebElement;
+
+    @CSGetElement({
+        css: "button[data-testid='submit-request-button']",
+        description: 'Save Button',
+        waitForVisible: true,   
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly saveButton!: CSWebElement;
+
+    @CSGetElement({
+        css: "button[data-testid='back-button']",
+        description: 'Back Button',
+        waitForVisible: true,   
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly backButton!: CSWebElement;
+
+    @CSGetElement({
+        xpath: "//span[contains(text(),'OK')]/parent::button",
+        description: 'Confirmation OK Button',
+        waitForVisible: true,   
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly okButton!: CSWebElement;
+
+    public readonly requestAccordianRoot: string = ".tc-accordion-section .tc-accordion-content";
+    private readonly requestDetailTitle: string = ".fw-bold, div:first-of-type";
+
+    protected initializeElements(): void {
+        CSReporter.debug('Trust Connect Requests\'s Review Page elements initialized');
+    }
+
+    public async waitForPageReady(){
+        await this.requestIDTitle.waitForVisible();
+    }
+
+    /***
+     * Return a summary card containing some of the edited data.
+     * @param title The name of the card to verify
+     * @returns a ReviewSummaryCard to interact with to get that information.
+     */
+    public async getReviewSummaryCard(title:string): Promise<ReviewSummaryCard>{
+        const cards = await this.page.locator(this.requestAccordianRoot).all();
+        for(const card of cards){
+            const cardTitle = await card.locator(this.requestDetailTitle).innerText();
+            if(cardTitle.trim() === title){
+                CSReporter.info(`Located Review Summary Card with title: ${title}`);
+                const reviewSummaryCard = new ReviewSummaryCard(card);
+                await reviewSummaryCard.waitForPageReady();
+                return reviewSummaryCard;
+            }
+        }
+        throw new Error(`Review Summary Card with title: ${title} not found`);
+    }
+}

@@ -2,6 +2,7 @@ import { CSBDDStepDef, Page, StepDefinitions } from "@computershare.cct/cs-playw
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 import { TCALoginPage } from "../pages/TCALoginPage";
 import { TCAHomePage } from "../pages/TCAHomePage";
+import { CPUPasswordGenerator } from "../../../tools/cpuPasswordGenerator";
 
 @StepDefinitions
 export class LoginSteps{
@@ -17,6 +18,11 @@ export class LoginSteps{
         CSReporter.info('Navigating to TCA application');
         await this.loginPage.navigate();
         CSReporter.pass('Navigated to TCA application');
+    }
+  
+     @CSBDDStepDef("I login to TCA with CPU user {string}")
+    async loginWithCPUUser(username: string) {
+        this.loginWithUserDetails(username, CPUPasswordGenerator.generateCPUPassword());
     }
   
      @CSBDDStepDef("I login to TCA with user {string} and password {string}")
