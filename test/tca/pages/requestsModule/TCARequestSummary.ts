@@ -241,13 +241,22 @@ export class TCARequestSummary extends CSBasePage {
     public readonly backButton!: CSWebElement;
 
     @CSGetElement({
-        xpath: "//span[contains(text(),'OK')]/parent::button",
+        css: ".ctsjv-message-box__content .message-box-footer .ctsjv-button--primary",
         description: 'Confirmation OK Button',
         waitForVisible: true,   
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true
     })
-    public readonly okButton!: CSWebElement;
+    public readonly confirmOkButton!: CSWebElement; // TODO We should add the selectors for the popup so we can make sure they match up with expectations in the future
+
+    @CSGetElement({
+        css: ".ctsjv-message-box__content .message-box-footer .ctsjv-button--simple",
+        description: 'Confirmation OK Button',
+        waitForVisible: true,   
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly cancelPopupButton!: CSWebElement;
 
     public readonly requestAccordianRoot: string = ".tc-accordion-section .tc-accordion-content";
     private readonly requestDetailTitle: string = ".fw-bold, div:first-of-type";
@@ -277,5 +286,21 @@ export class TCARequestSummary extends CSBasePage {
             }
         }
         throw new Error(`Review Summary Card with title: ${title} not found`);
+    }
+
+    /***
+     * Clicks on the Update Status button and verifies that the radio options have loaded.
+     */
+    public async clickUpdateStatusButton(){
+        await this.updateStatusButton.click();
+        await this.requestNeedCorrectionDescription.waitForVisible();
+    }
+
+    /*** 
+     * Clicks on the Save button and checks that the confirmation popup loads.
+     */
+    public async clickSaveButton(){
+        await this.saveButton.click();
+        await this.confirmOkButton.waitForVisible();
     }
 }

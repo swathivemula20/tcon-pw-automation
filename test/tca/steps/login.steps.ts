@@ -1,4 +1,4 @@
-import { CSBDDStepDef, Page, StepDefinitions } from "@computershare.cct/cs-playwright-test-framework";
+import { Context, CSBDDStepDef, Page, StepDefinitions } from "@computershare.cct/cs-playwright-test-framework";
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 import { TCALoginPage } from "../pages/TCALoginPage";
 import { TCAHomePage } from "../pages/TCAHomePage";
@@ -34,4 +34,11 @@ export class LoginSteps{
         CSReporter.pass('Login successful');
     }
 
+    @CSBDDStepDef("I log out of Trust Connect Admin")
+    async clickLogoutButton(){
+        CSReporter.debug("Clicking on the logout button.");
+        await this.homePage.logoutButton.click();
+        await this.homePage.logoutButton.waitForDetached();
+        // Clear the cookies so we can login again
+    }
 }

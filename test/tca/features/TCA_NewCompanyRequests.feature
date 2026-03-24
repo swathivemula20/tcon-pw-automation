@@ -19,8 +19,7 @@ Scenario: Create a New Company with Deals
     And I expand the Add Company Deals section
     Then I select the "<DealKey>" deals and click save
     And I click on Next to navigate to the Review page
-    #Then I verify that the Request Info is correctly
-    #And I verify that the new company is correct in the Review
+    And I verify that the Request Details of the new company created are displayed correctly on the Review
     Then I submit the request
     #And I verify that the new request is in the Request table
 
