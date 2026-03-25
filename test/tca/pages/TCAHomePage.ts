@@ -103,6 +103,20 @@ export class TCAHomePage extends CSBasePage {
     }
     public async waitForPageReady(){
         this.homePageHeader.waitForVisible();
+        CSReporter.debug("The Home Page header loaded properly.");
+    }
+
+    /***
+     * Clicks on the Logout button
+     */
+    public async clickLogoutButton(){
+        CSReporter.debug("Clicking on the logout button.");
+        await this.logoutButton.click();
+        await this.logoutButton.waitForDetached();
+        // Clear the cookies so we can login again
+        
+        this.clearCookies();
+        CSReporter.info("Logged out of Trust Connect Admin.");
     }
 
 }

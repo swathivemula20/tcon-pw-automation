@@ -33,12 +33,4 @@ export class LoginSteps{
         this.homePage = await this.loginPage.clickLoginButton();
         CSReporter.pass('Login successful');
     }
-
-    @CSBDDStepDef("I log out of Trust Connect Admin")
-    async clickLogoutButton(){
-        CSReporter.debug("Clicking on the logout button.");
-        await this.homePage.logoutButton.click();
-        await this.homePage.logoutButton.waitForDetached();
-        // Clear the cookies so we can login again
-    }
 }

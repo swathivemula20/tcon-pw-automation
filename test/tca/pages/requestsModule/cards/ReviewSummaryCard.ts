@@ -3,8 +3,7 @@ import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/repo
 
 @CSPage('tca-review-summary-card')
 export class ReviewSummaryCard extends CSBasePage {
-	private readonly requestDetailTitleBy: string = ".tc-accordion span";
-	private readonly requestDetailSubTitleBy: string = ".request-card .rev-card-heading";
+	private readonly requestDetailTitleBy: string = ".request-card .rev-card-heading";
 
 	private readonly requestStatusLabelBy: string = ".home-card div[data-testid*='-status-section'] .me-2";
 	private readonly requestStatusBy: string = ".home-card .ctsjv-status-badge";
@@ -12,7 +11,7 @@ export class ReviewSummaryCard extends CSBasePage {
 
     private readonly cardLabelsAndValuesBy: string = "div[class*='-card'] .rev-label, div[class*='-card'] .rev-value"
 
-	private sectionRoot: any;
+	private readonly sectionRoot: any;
     
     protected initializeElements(): void {
         CSReporter.debug('Review Summary Card elements initialized');
@@ -26,7 +25,7 @@ export class ReviewSummaryCard extends CSBasePage {
     }
 
     public async waitForPageReady(){
-        await this.page.locator(this.requestDetailTitleBy).waitFor({ state: 'visible', timeout: Number(process.env.EXPECT_TIMEOUT) || 10000 });
+        await this.sectionRoot.waitFor({ state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 });
     }
 
     /***
@@ -41,12 +40,11 @@ export class ReviewSummaryCard extends CSBasePage {
     }
 
     /***
-     * Returns the text of the first line of summary information on the card (e.g. "Trust Accounts: Active")
+     * Returns an array containing all the labels and values found in the summary information on the card (e.g. "Company Name: QA Testing")
      */
-    public async getSummaryCardInfo(): Promise<string[]>{
+    public async getSummaryCardInfo(): Promise<string[]>{ // TODO: eventually replace this with some thing a bit more specific for each card type
         const texts: string[] = [];
-        const elements = await this.sectionRoot.locator(this.cardLabelsAndValuesBy).all();
-        for(const element of elements){
+        for(const element of await this.sectionRoot.locator(this.cardLabelsAndValuesBy).all()){
             const text = await element.innerText();
             texts.push(text);
         }

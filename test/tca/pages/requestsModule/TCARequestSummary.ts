@@ -258,8 +258,8 @@ export class TCARequestSummary extends CSBasePage {
     })
     public readonly cancelPopupButton!: CSWebElement;
 
-    public readonly requestAccordianRoot: string = ".tc-accordion-section .tc-accordion-content";
-    private readonly requestDetailTitle: string = ".fw-bold, div:first-of-type";
+    private readonly requestAccordianRoot: string = ".tc-accordion-section";
+    private readonly requestDetailTitle: string = ".tc-accordion span";
 
     protected initializeElements(): void {
         CSReporter.debug('Trust Connect Requests\'s Review Page elements initialized');
@@ -275,13 +275,14 @@ export class TCARequestSummary extends CSBasePage {
      * @returns a ReviewSummaryCard to interact with to get that information.
      */
     public async getReviewSummaryCard(title:string): Promise<ReviewSummaryCard>{
-        const cards = await this.page.locator(this.requestAccordianRoot).all();
-        for(const card of cards){
+        CSReporter.info(`Looking for Review Summary Card with title: ${title}`);
+        for(const card of await this.page.locator(this.requestAccordianRoot).all()){
             const cardTitle = await card.locator(this.requestDetailTitle).innerText();
-            if(cardTitle.trim() === title){
-                CSReporter.info(`Located Review Summary Card with title: ${title}`);
-                const reviewSummaryCard = new ReviewSummaryCard(card);
+            CSReporter.debug(`Check that ${cardTitle} matches with ${title}...`)
+            if(cardTitle === title){
+                const reviewSummaryCard = new ReviewSummaryCard(card.locator(".tc-accordion-content"));
                 await reviewSummaryCard.waitForPageReady();
+                CSReporter.pass(`Located Review Summary Card with title: ${title}`);
                 return reviewSummaryCard;
             }
         }

@@ -187,11 +187,12 @@ export class CTSTableUtility extends CSBasePage {
         for (const row of rows) {
             const cells = await row.locator(this.tableRowCell).all();
             if (cells.length > headerIndex) {
-                const cellText = await cells[headerIndex].innerText().trim();
-                if (cellText.includes(cellValue)) {
+                const cellText = await cells[headerIndex].innerText();
+                if (cellText.trim().includes(cellValue)) {
                     const rowData = [];
                     for (const cell of cells) {
-                        rowData.push(await cell.innerText());
+                        const text = await cell.innerText();
+                        rowData.push(text.trim());
                     }
                     CSReporter.pass("Found a row containg the text: " + cellValue);
                     return rowData;

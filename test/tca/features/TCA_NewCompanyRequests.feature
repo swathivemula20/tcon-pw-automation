@@ -3,7 +3,7 @@ Feature: TCA New Company Requests
     As a Superuser I need to be able to create a new Company
     and assign Deals so that other applications can work downstream.
 
-@smoke @company @deal
+@smoke @company @deal @create
 Scenario: Create a New Company with Deals
     Given I navigate to the TCA
     And I login to TCA with user "<Username>" and password "<Password>" 
@@ -21,6 +21,14 @@ Scenario: Create a New Company with Deals
     And I click on Next to navigate to the Review page
     And I verify that the Request Details of the new company created are displayed correctly on the Review
     Then I submit the request
-    #And I verify that the new request is in the Request table
+    And I log out of Trust Connect Admin
+    When I login to TCA with user "<OpUsername>" and password "<OpPassword>" 
+    Then I click on Requests Module
+    And I look for the last request created in the table and click on it
+    And I verify that the Request Details of the new company created are displayed correctly on the summary
+    Then I click on the Update Status button for the request
+    And I approve the request
+    And I log out of Trust Connect Admin
+
 
 Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "Requests", "filter": "Username=cpuctotest01@americas.cshare.net"}
