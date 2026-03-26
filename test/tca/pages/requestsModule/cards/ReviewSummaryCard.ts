@@ -25,7 +25,7 @@ export class ReviewSummaryCard extends CSBasePage {
     }
 
     public async waitForPageReady(){
-        await this.sectionRoot.waitFor({ state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 });
+        await this.sectionRoot.locator(this.cardLabelsAndValuesBy).first().waitFor({ state: 'visible', timeout: Number(process.env.NAVIGATION_TIMEOUT) || 10000 });
     }
 
     /***

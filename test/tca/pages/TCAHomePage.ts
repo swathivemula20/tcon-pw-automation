@@ -115,7 +115,7 @@ export class TCAHomePage extends CSBasePage {
         await this.logoutButton.waitForDetached();
         // Clear the cookies so we can login again
         
-        this.clearCookies();
+        await this.clearCookies();
         CSReporter.info("Logged out of Trust Connect Admin.");
     }
 

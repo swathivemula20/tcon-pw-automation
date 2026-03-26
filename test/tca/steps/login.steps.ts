@@ -32,5 +32,11 @@ export class LoginSteps{
         await this.loginPage.enterPassword(password);
         this.homePage = await this.loginPage.clickLoginButton();
         CSReporter.pass('Login successful');
+    } 
+    
+    @CSBDDStepDef("I log out of Trust Connect Admin")
+    async logOutOfTCA(){
+        await this.homePage.clickLogoutButton();
+        await this.loginPage.waitForPageLoad();
     }
 }

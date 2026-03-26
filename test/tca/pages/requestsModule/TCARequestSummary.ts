@@ -10,7 +10,7 @@ export class TCARequestSummary extends CSBasePage {
         css: '.request-heading .name-text',
         description: 'Request ID Title',
         waitForVisible: true,
-        timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
+        timeout: Number(process.env.NAVIGATION_TIMEOUT) || 10000,
         selfHeal: true
     })
     public readonly requestIDTitle!: CSWebElement;
@@ -25,7 +25,7 @@ export class TCARequestSummary extends CSBasePage {
     public readonly requestInformationLabel!: CSWebElement;
 
     @CSGetElement({
-        css: ".request-info-div .ctsjv-row:first-of-type .rev-label",
+        css: ".request-info-div .ctsjv-row:nth-of-type(2) .rev-label",
         description: 'TCA Request ID Label',
         waitForVisible: true,
         timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
@@ -34,7 +34,7 @@ export class TCARequestSummary extends CSBasePage {
     public readonly tcaRequestIDLabel!: CSWebElement;
 
     @CSGetElement({
-        css: ".request-info-div .ctsjv-row:first-of-type .rev-value",
+        css: ".request-info-div .ctsjv-row:nth-of-type(2) .rev-value",
         description: 'TCA Request ID Value',
         waitForVisible: true,
         timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
@@ -43,7 +43,7 @@ export class TCARequestSummary extends CSBasePage {
     public readonly tcaRequestIDValue!: CSWebElement;
 
     @CSGetElement({
-        css: ".request-info-div .ctsjv-row:nth-of-type(2) .rev-label",
+        css: ".request-info-div .ctsjv-row:nth-of-type(3) .rev-label",
         description: 'BPM Instance ID Label',
         waitForVisible: true,
         timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
@@ -52,7 +52,7 @@ export class TCARequestSummary extends CSBasePage {
     public readonly bpmInstanceIDLabel!: CSWebElement;
 
     @CSGetElement({
-        css: ".request-info-div .ctsjv-row:nth-of-type(2) .rev-value",
+        css: ".request-info-div .ctsjv-row:nth-of-type(3) .rev-value",
         description: 'BPM Instance ID Value',
         waitForVisible: true,
         timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
@@ -88,7 +88,7 @@ export class TCARequestSummary extends CSBasePage {
     public readonly activityLogLabel!: CSWebElement;
 
     @CSGetElement({
-        css: ".activity-log-div .ctsjv-row:first-of-type .rev-label",
+        css: ".activity-log-div .ctsjv-row:nth-of-type(2) .rev-label",
         description: 'Created By Label',
         waitForVisible: true,
         timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
@@ -97,7 +97,7 @@ export class TCARequestSummary extends CSBasePage {
     public readonly createdLabel!: CSWebElement;
 
     @CSGetElement({
-        css: ".activity-log-div .ctsjv-row:first-of-type .rev-value",
+        css: ".activity-log-div .ctsjv-row:nth-of-type(2) .rev-value",
         description: 'Created Value',
         waitForVisible: true,
         timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
@@ -133,7 +133,7 @@ export class TCARequestSummary extends CSBasePage {
     public readonly requestStatusLabel!: CSWebElement;
 
     @CSGetElement({
-        css: ".request-status-card:first-of-type .status-radio-btn",
+        css: ".request-status-card:nth-of-type(3) .status-radio-btn",
         description: 'Request Approved Radio Button',
         waitForVisible: true,   
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -142,7 +142,7 @@ export class TCARequestSummary extends CSBasePage {
     public readonly requestApprovedRadioButton!: CSWebElement;
 
     @CSGetElement({
-        css: ".request-status-card:first-of-type .status-text",
+        css: ".request-status-card:nth-of-type(3) .status-text",
         description: 'Request Approved Label',
         waitForVisible: true,
         timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
@@ -151,7 +151,7 @@ export class TCARequestSummary extends CSBasePage {
     public readonly requestApprovedLabel!: CSWebElement;
 
     @CSGetElement({
-        css: ".request-status-card:first-of-type .status-text-desc",
+        css: ".request-status-card:nth-of-type(3) .status-text-desc",
         description: 'Request Approved Description',
         waitForVisible: true,
         timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
@@ -160,7 +160,7 @@ export class TCARequestSummary extends CSBasePage {
     public readonly requestApprovedDescription!: CSWebElement;
 
     @CSGetElement({
-        css: ".request-status-card:nth-of-type(2) .status-radio-btn",
+        css: ".request-status-card:nth-of-type(4) .status-radio-btn",
         description: 'Request Needs Correction Radio Button',
         waitForVisible: true,   
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -169,7 +169,7 @@ export class TCARequestSummary extends CSBasePage {
     public readonly requestNeedCorrectionRadioButton!: CSWebElement;
 
     @CSGetElement({
-        css: ".request-status-card:nth-of-type(2) .status-text",
+        css: ".request-status-card:nth-of-type(4) .status-text",
         description: 'Request Needs Correction Label',
         waitForVisible: true,
         timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
@@ -178,7 +178,7 @@ export class TCARequestSummary extends CSBasePage {
     public readonly requestNeedCorrectionLabel!: CSWebElement;
 
     @CSGetElement({
-        css: ".request-status-card:nth-of-type(2) .status-text-desc",
+        css: ".request-status-card:nth-of-type(4) .status-text-desc",
         description: 'Request Needs Correction Description',
         waitForVisible: true,
         timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
@@ -187,7 +187,7 @@ export class TCARequestSummary extends CSBasePage {
     public readonly requestNeedCorrectionDescription!: CSWebElement;
 
     @CSGetElement({
-        css: ".request-status-card:last-of-type .status-radio-btn",
+        css: ".request-status-card:nth-of-type(5) .status-radio-btn",
         description: 'Request Cancel Radio Button',
         waitForVisible: true,   
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -196,7 +196,7 @@ export class TCARequestSummary extends CSBasePage {
     public readonly requestCancelRadioButton!: CSWebElement;
 
     @CSGetElement({
-        css: ".request-status-card:last-of-type .status-text",
+        css: ".request-status-card:nth-of-type(5) .status-text",
         description: 'Request Cancel Label',
         waitForVisible: true,
         timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
@@ -205,7 +205,7 @@ export class TCARequestSummary extends CSBasePage {
     public readonly requestCancelLabel!: CSWebElement;
 
     @CSGetElement({
-        css: ".request-status-card:last-of-type .status-text-desc",
+        css: ".request-status-card:nth-of-type(5) .status-text-desc",
         description: 'Request Cancel Description',
         waitForVisible: true,
         timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
@@ -241,7 +241,7 @@ export class TCARequestSummary extends CSBasePage {
     public readonly backButton!: CSWebElement;
 
     @CSGetElement({
-        css: ".ctsjv-message-box__content .message-box-footer .ctsjv-button--primary",
+        css: ".ctsjv-message-box__content .ctsjv-panel__footer .ctsjv-button--primary",
         description: 'Confirmation OK Button',
         waitForVisible: true,   
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -250,8 +250,8 @@ export class TCARequestSummary extends CSBasePage {
     public readonly confirmOkButton!: CSWebElement; // TODO We should add the selectors for the popup so we can make sure they match up with expectations in the future
 
     @CSGetElement({
-        css: ".ctsjv-message-box__content .message-box-footer .ctsjv-button--simple",
-        description: 'Confirmation OK Button',
+        css: ".ctsjv-message-box__content .ctsjv-panel__footer .ctsjv-button--simple",
+        description: 'Confirmation Cancel Button',
         waitForVisible: true,   
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true
@@ -281,6 +281,7 @@ export class TCARequestSummary extends CSBasePage {
             CSReporter.debug(`Check that ${cardTitle} matches with ${title}...`)
             if(cardTitle === title){
                 const reviewSummaryCard = new ReviewSummaryCard(card.locator(".tc-accordion-content"));
+                await reviewSummaryCard.waitForPageLoad();
                 await reviewSummaryCard.waitForPageReady();
                 CSReporter.pass(`Located Review Summary Card with title: ${title}`);
                 return reviewSummaryCard;

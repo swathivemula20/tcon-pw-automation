@@ -21,8 +21,9 @@ Scenario: Create a New Company with Deals
     And I click on Next to navigate to the Review page
     And I verify that the Request Details of the new company created are displayed correctly on the Review
     Then I submit the request
-    And I log out of Trust Connect Admin
-    When I login to TCA with user "<OpUsername>" and password "<OpPassword>" 
+    And I log out of Trust Connect Admin  
+    When I navigate to the TCA
+    And I login to TCA with user "<OpUsername>" and password "<OpPassword>" 
     Then I click on Requests Module
     And I look for the last request created in the table and click on it
     And I verify that the Request Details of the new company created are displayed correctly on the summary
