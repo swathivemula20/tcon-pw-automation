@@ -96,12 +96,12 @@ export class HomeSteps{
                     expect.soft(appCardsInfo).toContain("Full suite of customizable data views and exports along with communications and self-service tools.");
                     break;
                 case "trade settlement":
-                    expect.soft(appCardsInfo).toContain("Account Information");
+                    expect.soft(appCardsInfo).toContain("Client Directed Transactions Service");
                     expect.soft(appCardsInfo).toContain("Trade Settlement");
                     expect.soft(appCardsInfo).toContain("Initiate and approve trades.");
                     break;
                 case "cash movement":
-                    expect.soft(appCardsInfo).toContain("Account Information");
+                    expect.soft(appCardsInfo).toContain("Client Directed Transactions Service");
                     expect.soft(appCardsInfo).toContain("Cash Movement");
                     expect.soft(appCardsInfo).toContain("Initiate and approve cash movement.");
                     break;

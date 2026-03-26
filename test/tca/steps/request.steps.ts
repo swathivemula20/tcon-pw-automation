@@ -402,7 +402,7 @@ export class RequestSteps{
         const table = await this.requestPage.getRequestTable();
         const data = await table.getRowData("BPM Instance ID", this.newBPMId.toString());
         expect.soft(data).toContain(this.newCompanyName);
-        expect.soft(data).toContain("Needs Corrections");
+        expect.soft(data).toContain("Needs Correction");
         expect.soft(data).toContain(`${(date.getMonth() + 1).toString().padStart(2, "0")}/${date.getDate().toString().padStart(2, "0")}/${date.getFullYear().toString().substring(2)}`);
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Verified that the new company data was shown in the request table.');
@@ -421,7 +421,8 @@ export class RequestSteps{
         
         const table = await this.requestPage.getRequestTable();
         const data = await table.getRowData("BPM Instance ID", this.newBPMId.toString());
-        expect.soft(data).toContain(this.newCompanyName);
+        const column = await table.isColumnNameInHeader("Company Name");
+        expect.soft(data[column]).toContain(this.newCompanyName);
         expect.soft(data).toContain("Canceled");
         expect.soft(data).toContain(`${(date.getMonth() + 1).toString().padStart(2, "0")}/${date.getDate().toString().padStart(2, "0")}/${date.getFullYear().toString().substring(2)}`);
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
