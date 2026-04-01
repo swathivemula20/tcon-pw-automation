@@ -1,23 +1,17 @@
-import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwright-test-framework/core';
-import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
+import { CSBasePage, CSPage } from '@computershare.cct/cs-playwright-test-framework/core';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 
 @CSPage('tca-review-summary-card')
 export class ReviewSummaryCard extends CSBasePage {
-	private readonly requestDetailTitleBy: string = ".fw-bold, div:first-of-type";
+	private readonly requestDetailTitleBy: string = ".request-card .rev-card-heading";
 
-	private readonly requestStatusLabelBy: string = "div[data-testid='memberUpdates'] .me-2";
-	private readonly requestStatusBy: string = "div[data-testid='memberUpdates'] .ctsjv-status-badge, .home-card > div:nth-of-type(2) .ctsjv-status-badge";
-	private readonly viewDetailsButtonBy: string = "div[data-testid='memberUpdates'] button";
+	private readonly requestStatusLabelBy: string = ".home-card div[data-testid*='-status-section'] .me-2";
+	private readonly requestStatusBy: string = ".home-card .ctsjv-status-badge";
+	private readonly viewDetailsButtonBy: string = "div[data-testid='view-details-button']";
 
-	private readonly firstSetSummaryTextBy: string = ".align-items-start .text-start:first-of-type .mb-2";
-	private readonly firstSetAddedTextBy: string = ".align-items-start .text-start:first-of-type .text-muted";
-	private readonly secondSetSummaryTextBy: string = ".align-items-start .text-start:nth-of-type(2) .mb-2";
-	private readonly secondSetAddedTextBy: string = ".align-items-start .text-start:nth-of-type(2) .text-muted";
-	private readonly thirdSetSummaryTextBy: string = ".align-items-start .text-start:last-of-type .mb-2";
-	private readonly thirdSetAddedTextBy: string = ".align-items-start .text-start:last-of-type .text-muted";
+    private readonly cardLabelsAndValuesBy: string = "div[class*='-card'] .rev-label, div[class*='-card'] .rev-value"
 
-	private sectionRoot: any;
+	private readonly sectionRoot: any;
     
     protected initializeElements(): void {
         CSReporter.debug('Review Summary Card elements initialized');
@@ -31,7 +25,7 @@ export class ReviewSummaryCard extends CSBasePage {
     }
 
     public async waitForPageReady(){
-        await this.page.locator(this.requestDetailTitleBy).waitFor({ state: 'visible', timeout: Number(process.env.EXPECT_TIMEOUT) || 10000 });
+        await this.sectionRoot.locator(this.cardLabelsAndValuesBy).first().waitFor({ state: 'visible', timeout: Number(process.env.NAVIGATION_TIMEOUT) || 10000 });
     }
 
     /***
@@ -46,33 +40,16 @@ export class ReviewSummaryCard extends CSBasePage {
     }
 
     /***
-     * Returns the text of the first line of summary information on the card (e.g. "Trust Accounts: Active")
+     * Returns an array containing all the labels and values found in the summary information on the card (e.g. "Company Name: QA Testing")
      */
-    public async getFirstLineSummaryInfo(): Promise<string[]>{
-        const statusLabel = await this.sectionRoot.locator(this.firstSetSummaryTextBy).innerText();
-        const status = await this.sectionRoot.locator(this.firstSetAddedTextBy).innerText();
-        CSReporter.debug(`First line of the summary info on Review Summary Card: ${statusLabel} ${status}`);
-        return [statusLabel, status];
-    }
-
-    /***
-     * Returns the text of the second line of summary information on the card (e.g. "Trust Accounts: Active")
-     */
-    public async getSecondLineSummaryInfo(): Promise<string[]>{
-        const statusLabel = await this.sectionRoot.locator(this.secondSetSummaryTextBy).innerText();
-        const status = await this.sectionRoot.locator(this.secondSetAddedTextBy).innerText();
-        CSReporter.debug(`Second line of the summary info on Review Summary Card: ${statusLabel} ${status}`);
-        return [statusLabel, status];
-    }
-
-    /***
-     * Returns the text of the third line of summary information on the card (e.g. "Trust Accounts: Active")
-     */
-    public async getThirdLineSummaryInfo(): Promise<string[]>{
-        const statusLabel = await this.sectionRoot.locator(this.thirdSetSummaryTextBy).innerText();
-        const status = await this.sectionRoot.locator(this.thirdSetAddedTextBy).innerText();
-        CSReporter.debug(`Third line of the summary info on Review Summary Card: ${statusLabel} ${status}`);
-        return [statusLabel, status];
+    public async getSummaryCardInfo(): Promise<string[]>{ // TODO: eventually replace this with some thing a bit more specific for each card type
+        const texts: string[] = [];
+        for(const element of await this.sectionRoot.locator(this.cardLabelsAndValuesBy).all()){
+            const text = await element.innerText();
+            texts.push(text);
+        }
+        CSReporter.debug(`Pulled the labels and Text on Review Summary Card: ${texts}`);
+        return texts;
     }
 
     /***

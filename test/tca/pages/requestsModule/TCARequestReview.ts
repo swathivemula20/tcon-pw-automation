@@ -1,7 +1,6 @@
 import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwright-test-framework/core';
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
-import { TCATasks } from './TCATasks';
 import { ReviewSummaryCard } from './cards/ReviewSummaryCard';
 
 @CSPage('tca-request-review')
@@ -18,7 +17,7 @@ export class TCARequestReview extends CSBasePage {
 
 
     @CSGetElement({
-        css: ".tc-accordion-section:first-of-type .tc-accordion",
+        css: ".tc-accordion-section:nth-of-type(2) .tc-accordion",
         description: 'Request Information Accordion',
         waitForVisible: true,
         timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
@@ -27,7 +26,7 @@ export class TCARequestReview extends CSBasePage {
     public readonly requestInformationAccordian!: CSWebElement;
 
     @CSGetElement({
-        css: ".tc-accordion-section:first-of-type .rev-row:first-of-type .rev-label",
+        css: ".tc-accordion-section:nth-of-type(2) .rev-row:first-of-type .rev-label",
         description: 'TCA Request ID Label',
         waitForVisible: true,
         timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
@@ -36,7 +35,7 @@ export class TCARequestReview extends CSBasePage {
     public readonly tcaRequestIDLabel!: CSWebElement;
 
     @CSGetElement({
-        css: ".tc-accordion-section:first-of-type .rev-row:first-of-type .rev-value",
+        css: ".tc-accordion-section:nth-of-type(2) .rev-row:first-of-type .rev-value",
         description: 'TCA Request ID Value',
         waitForVisible: true,
         timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
@@ -45,7 +44,7 @@ export class TCARequestReview extends CSBasePage {
     public readonly tcaRequestIDValue!: CSWebElement;
 
     @CSGetElement({
-        css: ".tc-accordion-section:first-of-type .rev-row:nth-of-type(2) .rev-label",
+        css: ".tc-accordion-section:nth-of-type(2) .rev-row:nth-of-type(2) .rev-label",
         description: 'BPM Instance ID Label',
         waitForVisible: true,
         timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
@@ -54,7 +53,7 @@ export class TCARequestReview extends CSBasePage {
     public readonly bpmInstanceIDLabel!: CSWebElement;
 
     @CSGetElement({
-        css: ".tc-accordion-section:first-of-type .rev-row:nth-of-type(2) .rev-value",
+        css: ".tc-accordion-section:nth-of-type(2) .rev-row:nth-of-type(2) .rev-value",
         description: 'BPM Instance ID Value',
         waitForVisible: true,
         timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
@@ -63,7 +62,7 @@ export class TCARequestReview extends CSBasePage {
     public readonly bpmInstanceIDValue!: CSWebElement;
 
     @CSGetElement({
-        css: ".tc-accordion-section:first-of-type .rev-row:last-of-type .rev-label",
+        css: ".tc-accordion-section:nth-of-type(2) .rev-row:last-of-type .rev-label",
         description: 'Business Key Label',
         waitForVisible: true,
         timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
@@ -98,8 +97,9 @@ export class TCARequestReview extends CSBasePage {
     })
     public readonly okButton!: CSWebElement;
 
-    public readonly requestAccordianRoot: string = ".tc-accordion-section .tc-accordion-content";
-    private readonly requestDetailTitle: string = ".fw-bold, div:first-of-type";
+    private readonly requestAccordianRoot: string = ".tc-accordion-section";
+    private readonly requestDetailTitle: string = ".tc-accordion span";
+    //private readonly requestDetailTitle: string = ".tc-accordion span, .tc-accordion-content rev-card-heading";
 
     protected initializeElements(): void {
         CSReporter.debug('Trust Connect Requests\'s Review Page elements initialized');
@@ -109,14 +109,20 @@ export class TCARequestReview extends CSBasePage {
         await this.requestSummaryTitle.waitForVisible();
     }
 
+    /***
+     * Return a summary card containing some of the edited data.
+     * @param title The name of the card to verify
+     * @returns a ReviewSummaryCard to interact with to get that information.
+     */
     public async getReviewSummaryCard(title:string): Promise<ReviewSummaryCard>{
-        const cards = await this.page.locator(this.requestAccordianRoot).all();
-        for(const card of cards){
+        CSReporter.info(`Looking for Review Summary Card with title: ${title}`);
+        for(const card of await this.page.locator(this.requestAccordianRoot).all()){
             const cardTitle = await card.locator(this.requestDetailTitle).innerText();
-            if(cardTitle.trim() === title){
-                CSReporter.info(`Located Review Summary Card with title: ${title}`);
-                const reviewSummaryCard = new ReviewSummaryCard(card);
+            CSReporter.debug(`Check that ${cardTitle} matches with ${title}...`)
+            if(cardTitle === title){
+                const reviewSummaryCard = new ReviewSummaryCard(card.locator(".tc-accordion-content"));
                 await reviewSummaryCard.waitForPageReady();
+                CSReporter.pass(`Located Review Summary Card with title: ${title}`);
                 return reviewSummaryCard;
             }
         }

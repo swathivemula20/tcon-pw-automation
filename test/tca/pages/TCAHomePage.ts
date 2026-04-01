@@ -14,7 +14,7 @@ export class TCAHomePage extends CSBasePage {
             'css:.form-control[autocomplete="homePageHeader"]',
         ]
     })
-        private readonly homePageHeader!: CSWebElement;
+    public readonly homePageHeader!: CSWebElement;
 
     @CSGetElement({ 
         xpath: '//div[@class="col-9 pl-2_5"]',
@@ -26,7 +26,7 @@ export class TCAHomePage extends CSBasePage {
             'css:.form-control[autocomplete="homePageFooter"]',
         ]
     })
-    private readonly homePageFooter!: CSWebElement;
+    public readonly homePageFooter!: CSWebElement;
 
     @CSGetElement({ 
         xpath: '//div[@id="ctsjvNavigatorBody"]',
@@ -38,7 +38,7 @@ export class TCAHomePage extends CSBasePage {
             'css:.form-control[autocomplete="homePageSideBar"]',
         ]
     })
-    private readonly homePageSideBar!: CSWebElement;
+    public readonly homePageSideBar!: CSWebElement;
 
     @CSGetElement({ 
         xpath: '//span[text()="Name"]/following-sibling::span',
@@ -49,7 +49,7 @@ export class TCAHomePage extends CSBasePage {
             'css:.form-control[autocomplete="homePageUserNameDisplay"]',
         ]
     })
-    private readonly homePageUserNameDisplay!: CSWebElement;    
+    public readonly homePageUserNameDisplay!: CSWebElement;    
 
     @CSGetElement({ 
         xpath: '//span[text()="Security Role"]/following-sibling::span', 
@@ -61,7 +61,7 @@ export class TCAHomePage extends CSBasePage {
             'css:.form-control[autocomplete="homePageRoleDisplay"]',
         ]
     })
-    private readonly homePageRoleDisplay!: CSWebElement; 
+    public readonly homePageRoleDisplay!: CSWebElement; 
 
     @CSGetElement({ 
         xpath: '//*[text()="Email"]',
@@ -73,7 +73,7 @@ export class TCAHomePage extends CSBasePage {
             'css:.form-control[autocomplete="homePageEmailDisplay"]',
         ]
     })
-    private readonly homePageEmailDisplay!: CSWebElement; 
+    public readonly homePageEmailDisplay!: CSWebElement; 
 
     @CSGetElement({ 
         xpath: '//span[text()="Security Role Description"]',
@@ -85,7 +85,16 @@ export class TCAHomePage extends CSBasePage {
             'css:.form-control[autocomplete="homePageRoleDescriptionDisplay"]',
         ]
     })
-    private readonly homePageRoleDescriptionDisplay!: CSWebElement; 
+    public readonly homePageRoleDescriptionDisplay!: CSWebElement; 
+
+    @CSGetElement({ 
+        css: '.api-pageHeader-app-name .logoutbtn',
+        description: 'TCA Logout Button',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly logoutButton!: CSWebElement; 
 
 
     protected initializeElements(): void {
@@ -94,6 +103,20 @@ export class TCAHomePage extends CSBasePage {
     }
     public async waitForPageReady(){
         this.homePageHeader.waitForVisible();
+        CSReporter.debug("The Home Page header loaded properly.");
+    }
+
+    /***
+     * Clicks on the Logout button
+     */
+    public async clickLogoutButton(){
+        CSReporter.debug("Clicking on the logout button.");
+        await this.logoutButton.click();
+        await this.logoutButton.waitForDetached();
+        // Clear the cookies so we can login again
+        
+        await this.clearCookies();
+        CSReporter.info("Logged out of Trust Connect Admin.");
     }
 
 }

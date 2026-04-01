@@ -9,7 +9,7 @@ export class CPUPasswordGenerator {
     /**
      * Get the first Friday of a given month
      */
-    private getFirstFriday(date: Date): Date {
+    private static getFirstFriday(date: Date): Date {
         const year = date.getFullYear();
         const month = date.getMonth();
         const firstDayOfMonth = new Date(year, month, 1);
@@ -33,7 +33,7 @@ export class CPUPasswordGenerator {
      * Password format: QAGroupsYYYYMM##
      * Uses previous month if current date is before first Friday of the month
      */
-    public generateCPUPassword(): string {
+    public static generateCPUPassword(): string {
         // Get current date in America/New_York timezone
         const currentDate = CSDateTimeUtility.now();
         const firstFriday = this.getFirstFriday(currentDate);
@@ -54,6 +54,6 @@ export class CPUPasswordGenerator {
 
         const password = `QAGroups${year}${month}##`;
         CSReporter.debug(`Generated password for ${year}-${month}`);
-        return password;
+        return Buffer.from(password,"utf-8").toString('base64');
     }
 }

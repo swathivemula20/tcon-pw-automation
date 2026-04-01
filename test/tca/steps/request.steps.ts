@@ -10,6 +10,7 @@ import { CompanyInfoCard } from "../pages/requestsModule/cards/CompanyInfoCard";
 import { TCARequestReview } from "../pages/requestsModule/TCARequestReview";
 import { faker } from "@faker-js/faker";
 import { AddDealsCard } from "../pages/requestsModule/cards/AddDealsCard";
+import { TCARequestSummary } from "../pages/requestsModule/TCARequestSummary";
 
 @StepDefinitions
 export class RequestSteps{ 
@@ -33,13 +34,23 @@ export class RequestSteps{
 
     @Page('tca-request-review')
     private requestReviewPage!: TCARequestReview;
+
+    @Page('tca-request-summary')
+    private requestSummaryPage!: TCARequestSummary;
     
     @Page('tca-add-deals-card')
     private addDealsCard!: AddDealsCard;
 
-    public readonly newCompanyName: string = "QA Automation Company" + faker.string.numeric(8);
-    public readonly newUserName: string = "QA Automationg User" + faker.string.numeric(8);
-    public readonly newBPMId: string = faker.string.numeric(5);
+    public readonly randomCompanyName: string = "QA Automation Company" + faker.string.numeric(8);
+    public readonly randomUserName: string = "QA Automationg User" + faker.string.numeric(8);
+    public readonly randomBPMId: string = faker.string.numeric(5);
+    
+    public newCompanyName: string = "";
+    public newUserName: string = "";
+    public newBPMId: number = 0;
+    public newRelationshipMananger: string = "";
+    public newDealKeys:string[] = []; 
+    public appAccesses:string[] = [];
 
     @CSBDDStepDef("I click on Requests Module")
     async clickInRequestsModule() {
@@ -95,6 +106,8 @@ export class RequestSteps{
         CSReporter.info('Verifying that the new company is displayed on the table');
         const table = await this.requestPage.getRequestTable();
         expect.soft(await table.getRowData('Company Name', 'New Company')).toBeTruthy();
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+
         CSReporter.pass('New company is displayed on the table');
     }
 
@@ -108,12 +121,13 @@ export class RequestSteps{
 
     @CSBDDStepDef("I enter a BPM Instance ID and click Next")
     async enterRandomBPMInstanceIDAndClickNext(){
-        await this.enterBPMInstanceIDAndClickNext(this.newBPMId);
+        await this.enterBPMInstanceIDAndClickNext(this.randomBPMId);
     }
 
     @CSBDDStepDef("I enter the BPM Instance ID {string} and click Next")
     async enterBPMInstanceIDAndClickNext(bpmInstanceId: string){
         CSReporter.info(`Entering BPM Instance ID: ${bpmInstanceId}`);
+        this.newBPMId = +bpmInstanceId;
         await this.requestInformationPage.enterBPMInstanceId(bpmInstanceId);
         expect(await this.requestInformationPage.nextButton.isEnabled()).toBeTruthy();
         this.selectTasksPage = await this.requestInformationPage.clickNextButton();
@@ -138,13 +152,14 @@ export class RequestSteps{
     }
 
     @CSBDDStepDef("I enter name for the Company")
-    async enterRandomCompanyName(companyName: string){
-        await this.enterCompanyName(this.newCompanyName);
+    async enterRandomCompanyName(){
+        await this.enterCompanyName(this.randomCompanyName);
     }
 
     @CSBDDStepDef("I enter {string} as the Company Name")
     async enterCompanyName(companyName: string){
         CSReporter.debug(`Entering ${companyName} as the Company Name`);
+        this.newCompanyName = companyName;
         await this.companyInfoCard.inputCompanyName(companyName, true);
         CSReporter.pass(`Entered ${companyName} as the Company Name successfully.`);
     }
@@ -156,12 +171,13 @@ export class RequestSteps{
         expect(dropdown.dropdownRoot.isVisible).toBeTruthy();
         await dropdown.selectOption(relationshipManager.trim());
         CSReporter.pass(`Selected ${relationshipManager} as the Relationship Manager successfully.`);
+        this.newRelationshipMananger = (await this.companyInfoCard.relationshipManagerTextBoxBy.inputValue()).split('(')[0].trim();
     }
 
     @CSBDDStepDef("I toggle the {string} access for the company")
     async toggleAccess(appAccess: string){
-        const accesses = appAccess.split(',');
-        for(const dirtyAccess of accesses){
+        this.appAccesses = appAccess.split(', ');
+        for(const dirtyAccess of this.appAccesses){
             const access = dirtyAccess.trim();
             CSReporter.debug(`Toggling Access ${access}`);
             switch(access){
@@ -200,9 +216,9 @@ export class RequestSteps{
 
     @CSBDDStepDef("I select the {string} deals and click save")
     async addDealsToCompanyAndSave(deals: string){
-        const dealKeys = deals.split(',');
-        CSReporter.debug(`Searching for all the deal keys ${dealKeys}`);
-        for(const dirtyDeal of dealKeys){
+        this.newDealKeys = deals.split(',');
+        CSReporter.debug(`Searching for all the deal keys ${this.newDealKeys}`);
+        for(const dirtyDeal of this.newDealKeys){
             const dealButton = await this.addDealsCard.addDealButton.isVisible()
             CSReporter.info(`Looking for the deal button: ${dealButton}`);
             if(dealButton){
@@ -212,6 +228,7 @@ export class RequestSteps{
             CSReporter.info(`Searching for the deal ${deal}`);
             const dropdown = await this.addDealsCard.enterTextIntoDealKeyInput(deal);
             await dropdown.selectOption(deal);
+            await this.addDealsCard.trustAccountCount.waitForVisible();
             const trustAccounts = await this.addDealsCard.getTrustAccountListTexts();
             expect(trustAccounts.length).toBeGreaterThan(0);
             CSReporter.info("Clicked on the Save button to confirm the additions.")
@@ -228,12 +245,195 @@ export class RequestSteps{
         CSReporter.pass(`Navigated to the Review page successfully after clicking Next.`);
     }
 
+    @CSBDDStepDef("I verify that the Request Details of the new company created are displayed correctly on the Review")
+    async verifyNewCompanyDetailsInReview(){
+        const companyCard = await this.requestReviewPage.getReviewSummaryCard(`Add Company`);
+        const dealsCard = await this.requestReviewPage.getReviewSummaryCard(`Add Company Deals`);
+
+        const companyInfo = (await companyCard.getSummaryCardInfo()).sort();
+        const dealsInfo = (await dealsCard.getSummaryCardInfo()).sort();
+        
+        CSReporter.info(`Started verifying that the company data lines up...`);
+        await this.requestReviewPage.bpmInstanceIDLabel.waitForVisible();
+        expect.soft(await this.requestReviewPage.bpmInstanceIDValue.innerText()).toContain(this.newBPMId.toString());
+        expect.soft(companyInfo).toContain(this.newCompanyName);
+        for(const access of this.appAccesses){
+            expect.soft(companyInfo).toContain(access);
+        }
+        expect.soft(companyInfo).toContain(this.newRelationshipMananger);
+        for(const deal of this.newDealKeys){
+            CSReporter.debug(deal);
+            expect.soft(dealsInfo).toContain(deal);
+        } // TODO Should we save and record the deal titles and trust accounts for validation in the future?
+        
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('Verified that the new company data was shown in the request review.');
+    }
+
     @CSBDDStepDef("I submit the request")
     async clickSubmitButton(){
+        const date = new Date();
         CSReporter.debug(`Clicking on the Submit button to submit the request`);
         await this.requestReviewPage.clickSubmitButton();
         await this.requestReviewPage.okButton.click();
         await this.requestReviewPage.okButton.waitForDetached();
         CSReporter.pass(`Clicked on the Submit button to submit the request successfully.`);
+        await this.requestPage.waitForPageLoad();
+        CSReporter.debug(`Looking for the request ${this.newBPMId.toString()} on the table...`);
+        const table = await this.requestPage.getRequestTable();
+        const data = await table.getRowData("BPM Instance ID", this.newBPMId.toString());
+        expect.soft(data).toContain(this.newCompanyName);
+        expect.soft(data).toContain("Needs Review");
+        expect.soft(data).toContain(`${(date.getMonth() + 1).toString().padStart(2, "0")}/${date.getDate().toString().padStart(2, "0")}/${date.getFullYear().toString().substring(2)}`);
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('Verified that the new company data was shown in the request table.');
+    }
+
+    @CSBDDStepDef("I look for the last request created in the table and click on it")
+    async findLastRequestOnTable(){
+        await this.findRequestOnTable(this.newBPMId.toString(), "BPM Instance ID");
+    }
+
+    @CSBDDStepDef("I look for the request {string} on the table under the column {string} and click on it")
+    async findRequestOnTable(requestInfo: string, columnHeader: string){
+        CSReporter.debug(`Looking for the request ${requestInfo} on the table...`);
+        const table = await this.requestPage.getRequestTable();
+        table.waitForPageReady();
+        const data = await table.getRowData(columnHeader, requestInfo);
+        await table.clickOnCellContents(columnHeader, requestInfo);
+        this.requestSummaryPage = new TCARequestSummary();
+        await this.requestSummaryPage.waitForPageLoad();
+        await this.requestSummaryPage.waitForPageReady();
+        CSReporter.info(`Found the item ${requestInfo} and navigated to the Request Summary page to process.`);
+        // Add a check for the request id to make sure we land on the correct one
+        CSReporter.info(data[0].trim());
+        expect(await this.requestSummaryPage.tcaRequestIDValue.innerText()).toContain(data[0].trim());
+    }
+
+    @CSBDDStepDef("I verify that the Request Details of the new company created are displayed correctly on the summary")
+    async verifyNewCompanyDetailsInSummary(){
+        CSReporter.info(`Verifying the Request Summary page....`);
+        const companyCard = await this.requestSummaryPage.getReviewSummaryCard(`Add Company`);
+        const dealsCard = await this.requestSummaryPage.getReviewSummaryCard(`Add Company Deals`);
+
+        const companyInfo = (await companyCard.getSummaryCardInfo()).sort();
+        const dealsInfo = (await dealsCard.getSummaryCardInfo()).sort();
+        CSReporter.debug(`Started verifying that the company data lines up...`);
+        await this.requestSummaryPage.bpmInstanceIDLabel.waitForVisible();
+        expect.soft(await this.requestSummaryPage.bpmInstanceIDValue.innerText()).toContain(this.newBPMId.toString());
+        expect.soft(companyInfo).toContain(this.newCompanyName);
+        for(const access of this.appAccesses){
+            expect.soft(companyInfo).toContain(access);
+        }
+        expect.soft(companyInfo).toContain(this.newRelationshipMananger);
+        for(const deal of this.newDealKeys){
+            CSReporter.info(`${deal} scanning ${dealsInfo}`);
+            expect.soft(dealsInfo).toContain(deal);
+        } // TODO Should we save and record the deal titles and trust accounts for validation in the future?
+        
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('Verified that the new company data was shown in the request.');
+    }
+
+    @CSBDDStepDef("I verify that the labels of the In Review summary are displayed correctly with a new company request")// TODO split this between the universal labels always found for checking in Review/Needs Review, and the application specific stuff
+    async verifyNewCompanyLabelValidation(){
+        CSReporter.debug(`Started verifying that the company data lines up...`);
+        const companyCard = await this.requestSummaryPage.getReviewSummaryCard(`Add Company`);
+        const dealsCard = await this.requestSummaryPage.getReviewSummaryCard(`Add Company Deals`);
+        expect.soft(await this.requestSummaryPage.requestInformationLabel.innerText()).toContain("Request Information");
+        expect.soft(await this.requestSummaryPage.tcaRequestIDLabel.innerText()).toContain("TCA Request ID");
+        expect.soft(await this.requestSummaryPage.bpmInstanceIDLabel.innerText()).toContain("BPM Instance ID");
+        expect.soft(await this.requestSummaryPage.businessKeyLabel.innerText()).toContain("Business Key");
+        expect.soft(await this.requestSummaryPage.activityLogLabel.innerText()).toContain("Activity Log");
+        expect.soft(await this.requestSummaryPage.createdLabel.innerText()).toContain("Created");
+        expect.soft(await this.requestSummaryPage.submittedLabel.innerText()).toContain("Submitted");
+        expect.soft(await this.requestSummaryPage.tcaRequestIDValue.isVisible()).toBeTruthy();
+        expect.soft(await this.requestSummaryPage.bpmInstanceIDValue.isVisible()).toBeTruthy();
+        expect.soft(await this.requestSummaryPage.businessKeyValue.isVisible()).toBeTruthy();
+        expect.soft(await this.requestSummaryPage.createdValue.isVisible()).toBeTruthy();
+        expect.soft(await this.requestSummaryPage.submittedValue.isVisible()).toBeTruthy();
+        expect.soft(companyCard).toContain("Company Name");
+        expect.soft(companyCard).toContain("Relationship Manager");
+        expect.soft(companyCard).toContain("Application Access");
+        expect.soft(dealsCard).toContain("Trust Accounts");
+        expect.soft(this.requestSummaryPage.backButton.isVisible()).toBeTruthy();
+        expect.soft(this.requestSummaryPage.updateStatusButton.isVisible()).toBeTruthy();
+        
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('Verified that the new company data was shown in the request.');
+    }
+
+    @CSBDDStepDef("I click on the Update Status button for the request")
+    async clickOnUpdateStatusForRequest(){
+        await this.requestSummaryPage.clickUpdateStatusButton();
+    }
+
+    @CSBDDStepDef("I approve the request")
+    async approveTheRequest(){
+        const date = new Date();
+        await this.requestSummaryPage.requestApprovedRadioButton.click();
+        await this.requestSummaryPage.saveButton.click();
+        CSReporter.info("Clicked onthe Save Button for approving the request.");
+        await this.requestSummaryPage.confirmOkButton.click();
+        await this.requestSummaryPage.confirmOkButton.waitForDetached();
+        await this.requestPage.waitForPageLoad();
+        CSReporter.pass("Navigated back to the Request page after clicking on the Ok button.");
+        const table = await this.requestPage.getRequestTable();
+        const data = await table.getRowData("BPM Instance ID", this.newBPMId.toString());
+        expect.soft(data).toContain(this.newCompanyName);
+        expect.soft(data).toContain("Approved");
+        CSReporter.info(date.toDateString());
+        expect.soft(data).toContain(`${(date.getMonth() + 1).toString().padStart(2, "0")}/${date.getDate().toString().padStart(2, "0")}/${date.getFullYear().toString().substring(2)}`);
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('Verified that the new company data was shown in the request table.');
+    }
+
+    @CSBDDStepDef("I send the request back for corrections")
+    async sendRequestBackForCorrections(){
+        const date = new Date();
+        await this.requestSummaryPage.requestNeedCorrectionRadioButton.click();
+        await this.requestSummaryPage.clickSaveButton();
+        CSReporter.info("Clicked onthe Save Button for sending the request back for corrections.");
+        await this.requestSummaryPage.confirmOkButton.click();
+        await this.requestSummaryPage.confirmOkButton.waitForDetached();
+        await this.requestPage.waitForPageLoad();
+        CSReporter.pass("Navigated back to the Request page after clicking on the Ok button.");
+        
+        const table = await this.requestPage.getRequestTable();
+        const data = await table.getRowData("BPM Instance ID", this.newBPMId.toString());
+        expect.soft(data).toContain(this.newCompanyName);
+        expect.soft(data).toContain("Needs Correction");
+        expect.soft(data).toContain(`${(date.getMonth() + 1).toString().padStart(2, "0")}/${date.getDate().toString().padStart(2, "0")}/${date.getFullYear().toString().substring(2)}`);
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('Verified that the new company data was shown in the request table.');
+    }
+
+    @CSBDDStepDef("I cancel the request")
+    async cancelTheRequest(){
+        const date = new Date();
+        await this.requestSummaryPage.requestCancelRadioButton.click();
+        await this.requestSummaryPage.clickSaveButton();
+        CSReporter.info("Clicked onthe Save Button for cancelling the request.");
+        await this.requestSummaryPage.confirmOkButton.click();
+        await this.requestSummaryPage.confirmOkButton.waitForDetached();
+        await this.requestPage.waitForPageLoad();
+        CSReporter.pass("Navigated back to the Request page after clicking on the Confirm button.");
+        
+        const table = await this.requestPage.getRequestTable();
+        const data = await table.getRowData("BPM Instance ID", this.newBPMId.toString());
+        const column = await table.isColumnNameInHeader("Company Name");
+        expect.soft(data[column]).toContain(this.newCompanyName);
+        expect.soft(data).toContain("Canceled");
+        expect.soft(data).toContain(`${(date.getMonth() + 1).toString().padStart(2, "0")}/${date.getDate().toString().padStart(2, "0")}/${date.getFullYear().toString().substring(2)}`);
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('Verified that the new company data was shown in the request table.');
+    }
+
+    @CSBDDStepDef("I click on the Back button for the request summary")
+    async clickOnTheBackButton(){
+        await this.requestSummaryPage.backButton.click();
+        await this.requestSummaryPage.backButton.waitForDetached();
+        await this.requestPage.waitForPageLoad();
+        CSReporter.pass("Navigated back to the Request page after clicking on the back button.");
     }
 }

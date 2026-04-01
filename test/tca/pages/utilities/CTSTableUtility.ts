@@ -71,7 +71,7 @@ export class CTSTableUtility extends CSBasePage {
     // Locator strings
     private readonly tableRow: string = ".ctsjv-table__row";
     private readonly tableRowCell: string = ".ctsjv-table__cell";
-    private readonly clickObject: string = "a, button, .ctsjv-checkbox__inner-container";
+    private readonly clickObject: string = "a"; // TODO: Look into how to do split selectors in playwright when referencing child nodes
     private readonly tablePaginationDisplayOptions: string = "//ul[@class='ctsjv-paginator__items-list']//li";
     private readonly tableRoot: string = ".ctsjv-table";
 
@@ -102,7 +102,7 @@ export class CTSTableUtility extends CSBasePage {
         CSReporter.debug("Waiting for the table to be ready for interactions. Checking for rows under the root: " + this.baseWebElementRoot);
         const element = this.baseWebElementRoot.locator(this.tableRow);
         CSReporter.debug("Waiting for the table rows to be visible for: " + element);
-        await this.baseWebElementRoot.waitFor({ state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 }); 
+        await element.first().waitFor({ state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 }); 
     }
 
     /**
@@ -161,15 +161,15 @@ export class CTSTableUtility extends CSBasePage {
         for (const row of rows) {
             const cells = await row.locator(this.tableRowCell).all();
             if (cells.length > headerIndex) {
-                const cellText = await cells[headerIndex].innerText().trim();
-                if (cellText.includes(cellValue)) {
-                    await cells[headerIndex].locator(this.clickObject).click();
-                    CSReporter.pass("Clicked on the cell with the value: " + cellValue);
+                const cellText = await cells[headerIndex].innerText();
+                if (cellText.trim().includes(cellValue)) {
+                    await row.locator(this.clickObject).first().click();
+                    CSReporter.pass("Clicked on the link tied to the value: " + cellValue);
                     return;
                 }
             }
         }
-        throw new Error("Could not find the cell with the value: " + cellValue + " in the column with header name: " + headerName);
+        throw new Error(`Could not find the cell with the value: ${cellValue} in the column with header name: ${headerName}`);
     }
 
     /***
@@ -187,18 +187,19 @@ export class CTSTableUtility extends CSBasePage {
         for (const row of rows) {
             const cells = await row.locator(this.tableRowCell).all();
             if (cells.length > headerIndex) {
-                const cellText = await cells[headerIndex].innerText().trim();
-                if (cellText.includes(cellValue)) {
+                const cellText = await cells[headerIndex].innerText();
+                if (cellText.trim().includes(cellValue)) {
                     const rowData = [];
                     for (const cell of cells) {
-                        rowData.push(await cell.innerText());
+                        const text = await cell.innerText();
+                        rowData.push(text.trim());
                     }
                     CSReporter.pass("Found a row containg the text: " + cellValue);
                     return rowData;
                 }
             }
         }
-        throw new Error("Could not find the cell with the value: " + cellValue + " in the column with header name: " + headerName);
+        throw new Error(`Could not find the cell with the value: ${cellValue} in the column with header name: ${headerName}`);
     }
 
     /**

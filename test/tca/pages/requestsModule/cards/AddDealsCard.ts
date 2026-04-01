@@ -19,7 +19,7 @@ export class AddDealsCard extends CSBasePage {
         css: '.request-id-font',
         description: 'Trust Account Count',
         waitForVisible: true,
-        timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true
     })
     public readonly trustAccountCount!: CSWebElement;
@@ -89,6 +89,7 @@ export class AddDealsCard extends CSBasePage {
         await this.saveButton.highlight();
         await this.saveButton.click();
         CSReporter.info('Save button clicked');
+        await this.waitForPageLoad();
         await this.addDealButton.waitForVisible();
     }
 
@@ -96,6 +97,7 @@ export class AddDealsCard extends CSBasePage {
      * Collects the trust accounts displayed for the selected deal and returns them as a string array
      */
     public async getTrustAccountListTexts(): Promise<string[]> {
+
         const locatorValue = (await this.trustAccountListItem.getLocatorInfo()).selectorValue;
         const elements = await this.page.locator(locatorValue).all();
         const texts: string[] = [];

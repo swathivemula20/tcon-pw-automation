@@ -1,7 +1,8 @@
-import { CSBDDStepDef, Page, StepDefinitions } from "@computershare.cct/cs-playwright-test-framework";
+import { Context, CSBDDStepDef, Page, StepDefinitions } from "@computershare.cct/cs-playwright-test-framework";
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 import { TCALoginPage } from "../pages/TCALoginPage";
 import { TCAHomePage } from "../pages/TCAHomePage";
+import { CPUPasswordGenerator } from "../../../tools/cpuPasswordGenerator";
 
 @StepDefinitions
 export class LoginSteps{
@@ -19,6 +20,11 @@ export class LoginSteps{
         CSReporter.pass('Navigated to TCA application');
     }
   
+     @CSBDDStepDef("I login to TCA with CPU user {string}")
+    async loginWithCPUUser(username: string) {
+        this.loginWithUserDetails(username, CPUPasswordGenerator.generateCPUPassword());
+    }
+  
      @CSBDDStepDef("I login to TCA with user {string} and password {string}")
     async loginWithUserDetails(username: string, password: string) {
         CSReporter.info('Logging in with provided credentials');
@@ -26,6 +32,11 @@ export class LoginSteps{
         await this.loginPage.enterPassword(password);
         this.homePage = await this.loginPage.clickLoginButton();
         CSReporter.pass('Login successful');
+    } 
+    
+    @CSBDDStepDef("I log out of Trust Connect Admin")
+    async logOutOfTCA(){
+        await this.homePage.clickLogoutButton();
+        await this.loginPage.waitForPageLoad();
     }
-
 }
