@@ -3,6 +3,7 @@ import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/el
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 import { TCAAdminNews } from './adminModule/TCA_AdminNews';
 import { TCARequestsPage } from './requestsModule/TCARequests';
+import { TCAUsersPage } from './usersModule/TCAUsers';
 
 @CSPage('tca-module-navigation')
 export class TCAModuleNavigation extends CSBasePage {
@@ -85,6 +86,21 @@ export class TCAModuleNavigation extends CSBasePage {
         await newPage.waitForPageLoad();
         await newPage.waitForPageReady();
         CSReporter.pass('Navigated to Trust Connect Requests Page');
+        return newPage;
+    }
+
+    /**
+     * Clicks on the Users Button
+     * @returns A new instance to interact with the Users Page after successful admin click
+     */
+    public async clickUsersButton() {
+        await this.usersModule.click();
+        CSReporter.info(`Users button clicked`);
+        await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
+        const newPage = new TCAUsersPage();
+        await newPage.waitForPageLoad();
+        await newPage.waitForPageReady();
+        CSReporter.pass('Navigated to Trust Connect Users Page');
         return newPage;
     }
 
