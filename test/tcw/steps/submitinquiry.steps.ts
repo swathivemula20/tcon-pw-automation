@@ -6,6 +6,8 @@ import type { DataTable } from "@cucumber/cucumber";
 // IMPORTANT: side-effect imports so @CSPage decorators execute and PageRegistry can find them
 import { TCWHomePage } from "../pages/TCWHomePage";
 import { TCWInquiryPage } from "../pages/TCWInquiryPage";
+import { faker } from "@faker-js/faker/locale/global";
+import { text } from "stream/consumers";
 
 @StepDefinitions
 export class SubmitInquirySteps {
@@ -14,6 +16,9 @@ export class SubmitInquirySteps {
 
   @Page("tcw-inquiry")
   public inquiryPage!: TCWInquiryPage;
+
+  paragraph = faker.word.words(2);
+  sentence = faker.word.words(2);
 
   public newPage: any;
 
@@ -104,6 +109,37 @@ export class SubmitInquirySteps {
     expect(headerCount).toBeGreaterThan(0);
     CSReporter.pass("Client Inquiries table contains a header row");
   }
+
+    @CSBDDStepDef("I select {string} from the Inquiry Topic dropdown")
+  public async iSelectFromTheInquiryTopicDropdown(option: string): Promise<void> {
+    await this.inquiryPage.selectInquiryTopic(option);
+    CSReporter.pass(`Selected "${option}" from the Inquiry Topic dropdown`);
+  }
+
+    @CSBDDStepDef("I select {string} from the Deal dropdown")
+  public async iSelectFromTheDealDropdown(option: string): Promise<void> {
+    await this.inquiryPage.selectDeal(option);
+    CSReporter.pass(`Selected "${option}" from the Deal dropdown`);
+  }
+
+    @CSBDDStepDef("I enter text in the Inquiry Details text area")
+  public async iEnterInTheInquiryDetailsTextArea(): Promise<void> {
+    await this.inquiryPage.enterInquiryDetails();
+    CSReporter.pass(`Entered text in the Inquiry Details text area`);
+  }
+  @CSBDDStepDef("I click on the Submit button")
+  public async iClickOnTheSubmitButton(): Promise<void> {
+    await this.inquiryPage.submitButton.click();
+    CSReporter.pass(`Clicked on the Submit button`);
+  }
+
+  @CSBDDStepDef("a confirmation message {string} should be displayed")
+  public async aConfirmationMessageShouldBeDisplayed(message: string): Promise<void> {
+    const isDisplayed = await this.inquiryPage.confirmationMessageIsDisplayed(message);
+    expect(isDisplayed).toBeTruthy();
+    CSReporter.pass(`Confirmation message "${message}" is displayed`);
+  }
+
 
   @CSBDDStepDef("the table should contain at least 1 data column")
   public async theTableShouldContainAtLeastOneDataColumn(): Promise<void> {

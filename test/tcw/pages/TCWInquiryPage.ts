@@ -4,6 +4,7 @@ import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/repo
 import type { Locator } from '@playwright/test';
 import { CTSTableUtility } from '../../tca/pages/utilities/CTSTableUtility';
 import { UIHighlightHelper } from '../utils/highlightHelper';
+import { faker } from '@faker-js/faker';
 
 @CSPage('tcw-inquiry')
 export class TCWInquiryPage extends CSBasePage {
@@ -137,6 +138,55 @@ export class TCWInquiryPage extends CSBasePage {
     })
     private paginationPreviousButton!: CSWebElement;
 
+     @CSGetElement({
+        css: ".form-select",
+        description: "Inquiry Topic dropdown",
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true,
+        alternativeLocators: [
+            "css:button:has-text(\"Previous\")"
+        ]
+    })
+    private inquiryTopicDropdown!: CSWebElement;
+
+    
+     @CSGetElement({
+        css: ".deal-search-input",
+        description: "Deal dropdown",
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true,
+        alternativeLocators: [
+            "css:button:has-text(\"Previous\")"
+        ]
+    })
+    private dealDropdown!: CSWebElement;
+
+    @CSGetElement({
+        css: ".submit-modal-button",
+        description: "Submit Inquiry button",
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true,
+        alternativeLocators: [
+            "css:button:has-text(\"Previous\")"
+        ]
+    })
+    public submitButton!: CSWebElement;
+
+      @CSGetElement({
+        css: ".form-textarea",
+        description: "Inquiry Details text area",
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true,
+        alternativeLocators: [
+            "css:button:has-text(\"Previous\")"
+        ]
+    })
+    private inquiryDetailsTextArea!: CSWebElement;
+
     @CSGetElement({
         css: ".ctsjv-paginator__nav-next-button",
         description: "Pagination Next button",
@@ -148,6 +198,16 @@ export class TCWInquiryPage extends CSBasePage {
         ]
     })
     private paginationNextButton!: CSWebElement;
+
+    
+    @CSGetElement({
+        css: ".success-banner-content",
+        description: "Success banner content",
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true,
+    })
+    private successBannerContent!: CSWebElement;
 
     protected initializeElements(): void {
         CSReporter.debug('Trust Connect Inquiry Page elements initialized');
@@ -291,8 +351,32 @@ public async copyrighttext2026ComputershareisDisplayed(): Promise<boolean> {
         return await this.paginationNextButton.isVisibleWithTimeout(this.config.getNumber('EXPECT_TIMEOUT', 10000));
     }
 
+    public async selectInquiryTopic(option: string): Promise<void> {
+        await UIHighlightHelper.highlight(this.inquiryTopicDropdown, this.page);
+        await this.inquiryTopicDropdown.first().selectOption({ label: option });
+        CSReporter.info(`Selected "${option}" from the Inquiry Topic dropdown`);
+    }
+
+     public async selectDeal(option: string): Promise<void> {
+        await UIHighlightHelper.highlight(this.dealDropdown, this.page);
+        await this.dealDropdown.selectOption({ label: option });
+        CSReporter.info(`Selected "${option}" from the Deal dropdown`);
+    }
+
+     public async enterInquiryDetails(): Promise<void> {
+        await UIHighlightHelper.highlight(this.inquiryDetailsTextArea, this.page);
+        const text = faker.lorem.sentence();
+        await this.inquiryDetailsTextArea.fill(text);
+        CSReporter.info(`Entered "${text}" in the Inquiry Details text area`);
+    }
+
+      public async confirmationMessageIsDisplayed(message: string): Promise<boolean> {
+        await UIHighlightHelper.highlight(this.successBannerContent, this.page);
+        const text = await this.successBannerContent.textContent();
+        return text?.includes(message) ?? false;
+    }
+
     
 }
 
 
-;
