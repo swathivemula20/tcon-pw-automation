@@ -6,7 +6,7 @@ Feature: TCA New Company Requests
 @smoke @company @deal @create
 Scenario: Create a New Company with Deals
     Given I navigate to the TCA
-    And I login to TCA with user "<Username>" and password "<Password>" 
+    And I login to TCA with CPU user "<Username>"
     When I click on Requests Module
     Then I click on New Request Button
     And I enter a BPM Instance ID and click Next
@@ -37,7 +37,7 @@ Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet":
 @smoke @company @deal @create
 Scenario: Create a New Company with Deals and Send back for Corrections
     Given I navigate to the TCA
-    And I login to TCA with user "<Username>" and password "<Password>" 
+    And I login to TCA with CPU user "<Username>"
     When I click on Requests Module
     Then I click on New Request Button
     And I enter a BPM Instance ID and click Next
@@ -68,7 +68,7 @@ Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet":
 @smoke @company @deal @create
 Scenario: Create a New Company with Deals and Cancel the request
     Given I navigate to the TCA
-    And I login to TCA with user "<Username>" and password "<Password>" 
+    And I login to TCA with CPU user "<Username>"
     When I click on Requests Module
     Then I click on New Request Button
     And I enter a BPM Instance ID and click Next

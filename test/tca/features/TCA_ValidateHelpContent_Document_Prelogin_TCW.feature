@@ -6,7 +6,7 @@ Feature: TCA Admin Help Content Display Validations
   @smoke @TCA @AddAdminHelpContent
   Scenario: Verify that a user can add help content to all modules successfully and verify the Document added in the help content is displayed in TCW PreLogin
     Given I navigate to the TCA
-    Then I login to TCA with user "<Username>" and password "<Password>" 
+    And I login to TCA with CPU user "<Username>"
     And click on Admin Module
     Then User navigates to admin help content tab and click on Add help content
     And User adds help content for "<Category>", "Document"
@@ -22,10 +22,8 @@ Feature: TCA Admin Help Content Display Validations
 
   @TCA @DeleteAdminHelpContent 
   Scenario: Deleting the Help Content in TCA and Validate the Help Content with a Document is not displayed in TCW Pre Login
-     Given I navigate to the TCA
-    Then I login to TCA with user "<Username>" and password "<Password>"
     Given I navigate to the TCA
-    Then I login to TCA with user "<Username>" and password "<Password>" 
+    And I login to TCA with CPU user "<Username>"
     And click on Admin Module
     And click on Help Content Tab
     And User update Help Content status

@@ -6,7 +6,7 @@ Feature: TCA Users Validations
   @smoke @TCA @Admin
   Scenario Outline: Verify that the Requests page is displayed as expected
     Given I navigate to the TCA
-    When I login to TCA with user "<Username>" and password "<Password>" 
+    And I login to TCA with CPU user "<Username>"
     And I click on Users Module
     Then I validate the Users Page is displayed with correct elements
     And I verify that the Users Table has the correct headers
