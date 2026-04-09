@@ -18,7 +18,7 @@ export class RequestSteps{
     private requestPage!: TCARequestsPage;
     
     @Page('tca-module-navigation')
-    private readonly moduleNav!: TCAModuleNavigation;
+    private readonly moduleNav = new TCAModuleNavigation();
 
     @Page('tca-requests-information')
     private requestInformationPage!: TCARequestInformation;

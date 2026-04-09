@@ -55,7 +55,7 @@ export class TCAModuleNavigation extends CSBasePage {
     }
 
     public async waitForPageReady(){
-        return this.adminModule.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+        return this.adminModule.waitForVisible();
     }
     
     /**
@@ -63,6 +63,7 @@ export class TCAModuleNavigation extends CSBasePage {
      * @returns A new instance to interact with the Admin News Page after successful admin click
      */
     public async clickAdminButton() {
+        await this.adminModule.waitForVisible();
         await this.adminModule.click();
         CSReporter.info(`Admin button clicked`);
         await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
@@ -94,6 +95,7 @@ export class TCAModuleNavigation extends CSBasePage {
      * @returns A new instance to interact with the Users Page after successful admin click
      */
     public async clickUsersButton() {
+        await this.usersModule.waitForVisible();
         await this.usersModule.click();
         CSReporter.info(`Users button clicked`);
         await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });

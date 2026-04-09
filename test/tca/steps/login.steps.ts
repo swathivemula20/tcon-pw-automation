@@ -22,7 +22,7 @@ export class LoginSteps{
   
      @CSBDDStepDef("I login to TCA with CPU user {string}")
     async loginWithCPUUser(username: string) {
-        this.loginWithUserDetails(username, CPUPasswordGenerator.generateCPUPassword());
+        await this.loginWithUserDetails(username, CPUPasswordGenerator.generateCPUPassword());
     }
   
      @CSBDDStepDef("I login to TCA with user {string} and password {string}")

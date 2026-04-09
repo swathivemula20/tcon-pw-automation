@@ -7,7 +7,7 @@ Feature: TCA Login Feature
   @smoke @login @TCA
   Scenario Outline: Verify that a user can login successfully to TCA
     Given I navigate to the TCA
-    Then I login to TCA with user "<Username>" and password "<Password>" 
+    And I login to TCA with CPU user "<Username>"
    
 
-  Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "TrustConnect", "filter": "Role=Superuser"}
+  Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "TrustConnect"}
