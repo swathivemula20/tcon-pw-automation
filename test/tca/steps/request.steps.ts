@@ -289,7 +289,7 @@ export class RequestSteps{
         CSReporter.pass('Verified that the new company data was shown in the request table.');
     }
 
-    @CSBDDStepDef("I look for the last request created in the table and click on it")
+    @CSBDDStepDef("I look for my submitted request in the table and click on it")
     async findLastRequestOnTable(){
         await this.findRequestOnTable(this.newBPMId.toString(), "BPM Instance ID");
     }
