@@ -97,10 +97,25 @@ export class TCWLoginPage extends CSBasePage {
     public async clickNextButton() {
         await this.nextButton.click();
         CSReporter.info(`Login button clicked`);
-        await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 100000) });
+
+        const navigationTimeout = this.config.getNumber('NAVIGATION_TIMEOUT', 100000);
+        const baseTcwUrl = String(this.config.get('BASE_TCW_URL') || '').trim();
+
+        // `networkidle` can be reached on intermediate auth spinner pages.
+        // Wait for either a redirect back to the app URL, or for the home page marker to appear.
+        await Promise.race([
+            this.page.waitForURL(
+                url => (baseTcwUrl ? url.toString().startsWith(baseTcwUrl) : true),
+                { timeout: navigationTimeout }
+            ),
+            this.page.waitForSelector('.tcon-www-header .logo-div .logo-img', { timeout: navigationTimeout })
+        ]).catch(() => undefined);
+
         const homePage = new TCWHomePage();
         await homePage.waitForPageLoad();
-        await homePage.waitForPageReady();
+
+        // Ensure we truly landed on the TCW home page.
+        await homePage.cpuLogo.waitForVisible(navigationTimeout);
         CSReporter.pass('Navigated to Trust Connect Home Page');
         return homePage;
     }

@@ -119,7 +119,8 @@ export class TCWHomePage extends CSBasePage {
     public readonly relationshipTeamLabel!: CSWebElement;
     
     @CSGetElement({ 
-        css: '.tcon-www-footer .w-30',
+        // `.w-30` matches multiple footer elements; filter to the actual copyright text.
+        css: '.tcon-www-footer :text("©")',
         description: 'Copyright Text',
         waitForClickable: true,
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
@@ -170,7 +171,8 @@ export class TCWHomePage extends CSBasePage {
      * @returns True if the page was ready for interactions
      */
     public async waitForPageReady(){
-        return this.cpuLogo.isPresentWithTimeout(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+        await this.cpuLogo.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+        return true;
     }
 
     /** 
@@ -259,6 +261,10 @@ export class TCWHomePage extends CSBasePage {
     public async clickTCWLogoutButton(){ 
         await this.logoutButton.click();
         CSReporter.pass('TCW Logout Button clicked successfully');
+    }
+
+    public async scrollToFooter(): Promise<void> {
+        await this.page.locator('.tcon-www-footer').scrollIntoViewIfNeeded();
     }
    
 }
