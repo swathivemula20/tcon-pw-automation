@@ -7,12 +7,11 @@ import type { DataTable } from "@cucumber/cucumber";
 import { TCWHomePage } from "../pages/TCWHomePage";
 import { TCWInquiryPage } from "../pages/TCWInquiryPage";
 import { faker } from "@faker-js/faker/locale/global";
-import { text } from "stream/consumers";
 
 @StepDefinitions
 export class SubmitInquirySteps {
   @Page("tcw-home")
-  public readonly homePage!: TCWHomePage;
+  public homePage: TCWHomePage = new TCWHomePage();
 
   @Page("tcw-inquiry")
   public inquiryPage!: TCWInquiryPage;
@@ -26,6 +25,7 @@ export class SubmitInquirySteps {
 
   @CSBDDStepDef("I click on the Link Submit or View Inquiries")
   public async clickOnSubmitOrViewInquiries(): Promise<void> {
+    this.homePage = new TCWHomePage();
     this.inquiryPage = await this.homePage.clickSubmitLink(); // IMPORTANT: click from HOME page (the link lives there)
   }
 
