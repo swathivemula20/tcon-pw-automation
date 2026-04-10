@@ -170,7 +170,7 @@ export class TCWHomePage extends CSBasePage {
      * @returns True if the page was ready for interactions
      */
     public async waitForPageReady(){
-        return this.cpuLogo.isPresentWithTimeout(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+        return this.cpuLogo.waitForVisible();
     }
 
     /** 
@@ -206,7 +206,7 @@ export class TCWHomePage extends CSBasePage {
     }
 
     public async clickSubmitLink(){ 
-        await this.clientInquiriesLink.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+        await this.clientInquiriesLink.waitForVisible();
        //  await this.clientInquiriesLink.click(); // TODO restore this when we better understand why clicking the link from the home page does not find  new tab that opened
           await this.page.goto('https://www-trustconnect-sit.apps.wata-sit-cct-01.americas.cshare.net/clientInquiry', { 
             timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000),

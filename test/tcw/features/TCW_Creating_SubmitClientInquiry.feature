@@ -5,7 +5,7 @@ I want to verify the TCW_Creating_SubmitClientInquiry is loaded as expected
 So that users can view all the expected options and data on the page
 
 @smoke @SubmitClientInquiry @tcw
-Scenario Outline: Verify that submit Client Inquiries is displayed as expected for TCW
+Scenario Outline: Create a Client Inquiry Submission
 Given I navigate to the TCW
 And I dismiss the pre-login Public News pop-up if it exists
 When I click on the Login button
