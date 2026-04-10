@@ -3,6 +3,8 @@ import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/el
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 import { TCWInquiryPage } from './TCWInquiryPage';
 
+const FOOTER_ROOT = '.tcon-www-footer';
+
 @CSPage('tcw-home')
 export class TCWHomePage extends CSBasePage {
 
@@ -120,7 +122,7 @@ export class TCWHomePage extends CSBasePage {
     
     @CSGetElement({ 
         // `.w-30` matches multiple footer elements; filter to the actual copyright text.
-        css: '.tcon-www-footer :text("©")',
+        css: `${FOOTER_ROOT} :text("©")`,
         description: 'Copyright Text',
         waitForClickable: true,
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
@@ -129,7 +131,7 @@ export class TCWHomePage extends CSBasePage {
     public readonly copyrightLabel!: CSWebElement;
     
     @CSGetElement({ 
-        css: '.tcon-www-footer .privacy-statement',
+        css: `${FOOTER_ROOT} .privacy-statement`,
         description: 'Privacy Statement Link',
         waitForClickable: true,
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
@@ -138,7 +140,7 @@ export class TCWHomePage extends CSBasePage {
     public readonly privacyStatementLink!: CSWebElement;
     
     @CSGetElement({ 
-        css: '.tcon-www-footer .terms-conditions',
+        css: `${FOOTER_ROOT} .terms-conditions`,
         description: 'Terms and Conditions Link',
         waitForClickable: true,
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
@@ -264,7 +266,7 @@ export class TCWHomePage extends CSBasePage {
     }
 
     public async scrollToFooter(): Promise<void> {
-        await this.page.locator('.tcon-www-footer').scrollIntoViewIfNeeded();
+        await this.page.locator(FOOTER_ROOT).scrollIntoViewIfNeeded();
     }
    
 }
