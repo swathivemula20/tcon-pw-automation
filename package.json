@@ -9,6 +9,9 @@
     "test:tcw:uat": "cross-env PROJECT=tcpw ENVIRONMENT=uat npx cs-playwright-test --feature=test/tcw/features",
     "test:tcw:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tcw/features/TCW_HelpPage_BeforeLogin.feature",
     "debug:tcw:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit PWDEBUG=1 npx cs-playwright-test --feature=test/tcw/features/TCW_HelpPage_BeforeLogin.feature --inspect",
+    "test:inquiry:tcw:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tcw/features/TCW_Client_Inquiries_Display_Validation.feature",
+    "test:FirstTimeinquiry:tcw:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tcw/features/TCW_First_Time_Client_Inquiry.feature",
+    
 
     "test:tca:sit": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tca/features",
     "test:tca:uat": "cross-env PROJECT=tcpw ENVIRONMENT=uat npx cs-playwright-test --feature=test/tca/features",

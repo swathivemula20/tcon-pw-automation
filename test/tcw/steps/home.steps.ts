@@ -34,6 +34,9 @@ export class HomeSteps{
         expect.soft((await this.homePage.techSupportPhoneLabel.innerText())).toContain("1-800-344-5128");
         expect.soft(await this.homePage.techSupportHelpLink.innerText()).toContain("Help");
         expect.soft(await this.homePage.relationshipTeamLabel.innerText()).toContain("My Relationship Team");
+
+        // Footer assertions require the footer to be in view.
+        await this.homePage.scrollToFooter();
         expect.soft(await this.homePage.copyrightLabel.isVisibleWithTimeout(timeout)).toBeTruthy();
         expect.soft(await this.homePage.termsConditionsLink.innerText()).toContain("Terms and Conditions");
         expect.soft(await this.homePage.privacyStatementLink.innerText()).toContain("Privacy Statement");

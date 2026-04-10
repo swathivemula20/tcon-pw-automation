@@ -3,6 +3,8 @@ import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/el
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 import { TCWInquiryPage } from './TCWInquiryPage';
 
+const FOOTER_ROOT = '.tcon-www-footer';
+
 @CSPage('tcw-home')
 export class TCWHomePage extends CSBasePage {
 
@@ -119,7 +121,8 @@ export class TCWHomePage extends CSBasePage {
     public readonly relationshipTeamLabel!: CSWebElement;
     
     @CSGetElement({ 
-        css: '.tcon-www-footer .w-30',
+        // `.w-30` matches multiple footer elements; filter to the actual copyright text.
+        css: `${FOOTER_ROOT} :text("©")`,
         description: 'Copyright Text',
         waitForClickable: true,
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
@@ -128,7 +131,7 @@ export class TCWHomePage extends CSBasePage {
     public readonly copyrightLabel!: CSWebElement;
     
     @CSGetElement({ 
-        css: '.tcon-www-footer .privacy-statement',
+        css: `${FOOTER_ROOT} .privacy-statement`,
         description: 'Privacy Statement Link',
         waitForClickable: true,
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
@@ -137,7 +140,7 @@ export class TCWHomePage extends CSBasePage {
     public readonly privacyStatementLink!: CSWebElement;
     
     @CSGetElement({ 
-        css: '.tcon-www-footer .terms-conditions',
+        css: `${FOOTER_ROOT} .terms-conditions`,
         description: 'Terms and Conditions Link',
         waitForClickable: true,
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
@@ -170,7 +173,8 @@ export class TCWHomePage extends CSBasePage {
      * @returns True if the page was ready for interactions
      */
     public async waitForPageReady(){
-        return this.cpuLogo.isPresentWithTimeout(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+        await this.cpuLogo.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+        return true;
     }
 
     /** 
@@ -259,6 +263,10 @@ export class TCWHomePage extends CSBasePage {
     public async clickTCWLogoutButton(){ 
         await this.logoutButton.click();
         CSReporter.pass('TCW Logout Button clicked successfully');
+    }
+
+    public async scrollToFooter(): Promise<void> {
+        await this.page.locator(FOOTER_ROOT).scrollIntoViewIfNeeded();
     }
    
 }
