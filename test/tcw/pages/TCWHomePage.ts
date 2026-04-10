@@ -236,23 +236,31 @@ export class TCWHomePage extends CSBasePage {
      * @param sentence Verify the Content Title with the given sentence is visible in the help content section
      */
      public async verifyHelpContentTitleExists(sentence: string){
-        return this.page.locator(`//span[contains(text(),"${sentence}")]`).isVisible();
+        await this.page.waitForTimeout(3000); 
+        console.log('Verifying Help Content Title exists with sentence: ' + sentence);
+       //const timeout = this.config.getNumber('EXPECT_TIMEOUT', 10000);
+        return this.page.locator(`//*[contains(text(),"${sentence}")]`).isVisible();
      }
 
     public async verifyHelpContentDescriptionExists(paragraph: string){
-        return this.page.locator(`//span[contains(text(),"${paragraph}")]`).isVisible(); 
+        await this.page.waitForTimeout(3000); // Adding a wait here as sometimes the description takes a bit longer to appear after the title is visible, we can optimize this later with better synchronization if needed
+        const timeout = this.config.getNumber('EXPECT_TIMEOUT', 10000);
+        return this.page.locator(`//*[contains(text(),"${paragraph}")]`).isVisible({ timeout });
     }
 
        public async verifyHelpContentTitleNotExists(sentence: string){
-        return this.page.locator(`//span[contains(text(),"${sentence}")]`).isHidden();
+        const timeout = this.config.getNumber('EXPECT_TIMEOUT', 10000);
+        return await this.page.locator(`//*[contains(text(),"${sentence}")]`).isHidden({ timeout });
      }
 
     public async verifyHelpContentDescriptionNotExists(paragraph: string){
-        return this.page.locator(`//span[contains(text(),"${paragraph}")]`).isHidden(); 
+        const timeout = this.config.getNumber('EXPECT_TIMEOUT', 10000);
+        return await this.page.locator(`//*[contains(text(),"${paragraph}")]`).isHidden({ timeout });
     }
     
     public async clickHelpLink(){
         await this.techSupportHelpLink.click();
+        await this.page.waitForLoadState('domcontentloaded', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
         CSReporter.pass('Tech Support Help Link clicked successfully');
     }
 
