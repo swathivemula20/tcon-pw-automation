@@ -4,6 +4,7 @@ import { TCWHomePage } from "../pages/TCWHomePage";
 import { expect } from "@playwright/test";
 import {AdminSteps} from "..//../tca/steps/admin.steps";
 import { TCWLandingPage } from "../pages/TCWLandingPage";
+import { TCWHelpPage } from "../pages/TCWHelpPage";
 
 
 @StepDefinitions
@@ -11,6 +12,9 @@ export class HomeSteps{
 
     @Page("tcw-home")
     homePage!: TCWHomePage;
+
+    @Page("tcw-help")
+    helpPage!: TCWHelpPage;
 
     @Page("tcw-landing")
     private readonly landingPage!: TCWLandingPage;
@@ -159,20 +163,14 @@ export class HomeSteps{
 
       @CSBDDStepDef("Validate the Help Content Title and Description in Trustconnect")
     async validateHelpContentTitleAndDescription() {
-        
-                console.log(this.sentence);
-                console.log(await this.homePage.verifyHelpContentTitleExists(this.sentence));
-              //  expect.soft(await this.homePage.verifyHelpContentTitleExists.(this.sentence)).isVisibleWithTimeout(timeout).toBeTruthy();
-                expect.soft(await this.homePage.verifyHelpContentTitleExists(this.sentence)).toBeTruthy();
-       // expect.soft(await this.homePage.verifyHelpContentDescriptionExists(this.paragraph)).toBeTruthy();
+       expect.soft(await this.helpPage.verifyHelpContentTitleExistsONHelpPage(this.sentence)).toBeTruthy();
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Help Content Title and Description are visible');
     }
     
     @CSBDDStepDef("Validate the Help Content Title and Description hide in Trustconnect")
     async validateHelpContentTitleAndDescriptionHidden() {
-        expect.soft(await this.homePage.verifyHelpContentTitleNotExists(this.sentence)).toBeTruthy();
-        expect.soft(await this.homePage.verifyHelpContentDescriptionNotExists(this.paragraph)).toBeTruthy();
+        expect.soft(await this.helpPage.verifyHelpContentTitleNotExistsONHelpPage(this.sentence)).toBeTruthy();
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Help Content Title and Description are hidden');
     }

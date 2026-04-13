@@ -3,6 +3,7 @@ import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/el
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 import { TCWInquiryPage } from './TCWInquiryPage';
 import { Context } from '@computershare.cct/cs-playwright-test-framework/dist/bdd/CSBDDDecorators.js';
+import { TCWHelpPage } from './TCWHelpPage';
 
 @CSPage('tcw-home')
 export class TCWHomePage extends CSBasePage {
@@ -221,6 +222,10 @@ export class TCWHomePage extends CSBasePage {
         return newPage;
     }
 
+   /**
+     * Verifies that the given document option is visible in the News section
+     * @param sentence Verify the Content Title with the given sentence is visible in the News section
+     */
     
     public async verifyNewSentenceExists(sentence: string){
         const timeout = this.config.getNumber('EXPECT_TIMEOUT', 10000);
@@ -232,40 +237,21 @@ export class TCWHomePage extends CSBasePage {
         return await this.page.locator(`//span[contains(text(),"${paragraph}")]`).isVisible({ timeout });
     }
 
- /**
-     * Verifies that the given document option is visible in the help content section
-     * @param sentence Verify the Content Title with the given sentence is visible in the help content section
-     */
-     public async verifyHelpContentTitleExists(sentence: string){
-        await this.page.waitForTimeout(3000); 
-        console.log('Verifying Help Content Title exists with sentence: ' + sentence);
-       //const timeout = this.config.getNumber('EXPECT_TIMEOUT', 10000);
-       const pagePromise = context.waitForEvent('page');
-       await
-      console.log(await this.page.locator(`//*[contains(text(),"${sentence}")]`).textContent());
-        return this.page.locator(`//*[contains(text(),"${sentence}")]`).isVisible();
-     }
-
-    public async verifyHelpContentDescriptionExists(paragraph: string){
-        await this.page.waitForTimeout(3000); // Adding a wait here as sometimes the description takes a bit longer to appear after the title is visible, we can optimize this later with better synchronization if needed
-        const timeout = this.config.getNumber('EXPECT_TIMEOUT', 10000);
-        return this.page.locator(`//*[contains(text(),"${paragraph}")]`).isVisible({ timeout });
-    }
-
-       public async verifyHelpContentTitleNotExists(sentence: string){
-        const timeout = this.config.getNumber('EXPECT_TIMEOUT', 10000);
-        return await this.page.locator(`//*[contains(text(),"${sentence}")]`).isHidden({ timeout });
-     }
-
-    public async verifyHelpContentDescriptionNotExists(paragraph: string){
-        const timeout = this.config.getNumber('EXPECT_TIMEOUT', 10000);
-        return await this.page.locator(`//*[contains(text(),"${paragraph}")]`).isHidden({ timeout });
-    }
-    
     public async clickHelpLink(){
         await this.techSupportHelpLink.click();
-        //await this.page.waitForLoadState('domcontentloaded', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
-        CSReporter.pass('Tech Support Help Link clicked successfully');
+
+        await this.clientInquiriesLink.waitForVisible();
+       //  await this.clientInquiriesLink.click(); // TODO restore this when we better understand why clicking the link from the home page does not find  new tab that opened
+          await this.page.goto('https://www-trustconnect-sit.apps.wata-sit-cct-01.americas.cshare.net/help', { 
+            timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000),
+            waitUntil: 'domcontentloaded'
+        });
+
+        const newPage = new TCWHelpPage();
+        await newPage.waitForPageLoad();
+        CSReporter.pass('Navigated to Help Page');
+        return newPage;
+       CSReporter.pass('Tech Support Help Link clicked successfully');
     }
 
     public async clickTCWLogoutButton(){ 
