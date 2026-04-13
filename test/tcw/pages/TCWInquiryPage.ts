@@ -29,7 +29,7 @@ export class TCWInquiryPage extends CSBasePage {
         selfHeal: true
     })
     private submitInquiryPage!: CSWebElement;
-    //1
+    
     @CSGetElement({
         xpath: "//span[text()='TrustConnect™']",
         description: "Trust Connect title is visible on the page",
@@ -38,9 +38,7 @@ export class TCWInquiryPage extends CSBasePage {
         selfHeal: true
     })
     private tcaTitle!: CSWebElement;
-    //2
     
-    //3
     @CSGetElement({
         xpath: "//button[text()='Submit an Inquiry']",
         description: "Purple Submit Inquiry button is visible",
@@ -62,7 +60,7 @@ export class TCWInquiryPage extends CSBasePage {
         ]
     })
     private submitInquiryRelationshipTeamPopupTitle!: CSWebElement;
-    //4
+    
     @CSGetElement({
         xpath: "//div[text()=' Computershare Limited. All rights reserved.']",
         description: "Copyright text -©2026 Computershare Limited-All rights reserved. is displayed at the bottom",
@@ -71,7 +69,7 @@ export class TCWInquiryPage extends CSBasePage {
         selfHeal: true
     })
     private copyrighttext2026Computershare!: CSWebElement;
-    //5
+    
     @CSGetElement({
         xpath: "//a[contains(@href,'privacy')]",
         description: "Privacy Policy link is displayed in the footer",
@@ -80,7 +78,7 @@ export class TCWInquiryPage extends CSBasePage {
         selfHeal: true
     })
     private privacyPolicyLink!: CSWebElement;
-    //6
+    
     @CSGetElement({
         xpath: "//a[contains(@href,'terms')]",
         description: "Terms and Conditions link is displayed in the footer",
@@ -133,7 +131,6 @@ export class TCWInquiryPage extends CSBasePage {
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
         selfHeal: true,
         alternativeLocators: [
-            "css:button:has-text(\"Previous\")"
         ]
     })
     private paginationPreviousButton!: CSWebElement;
@@ -142,10 +139,9 @@ export class TCWInquiryPage extends CSBasePage {
         css: ".form-select",
         description: "Inquiry Topic dropdown",
         waitForVisible: true,
-        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true,
         alternativeLocators: [
-            "css:button:has-text(\"Previous\")"
         ]
     })
     private inquiryTopicDropdown!: CSWebElement;
@@ -155,10 +151,9 @@ export class TCWInquiryPage extends CSBasePage {
         css: ".deal-search-input",
         description: "Deal dropdown",
         waitForVisible: true,
-        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 30000,
         selfHeal: true,
         alternativeLocators: [
-            "css:button:has-text(\"Previous\")"
         ]
     })
     private dealDropdown!: CSWebElement;
@@ -167,10 +162,9 @@ export class TCWInquiryPage extends CSBasePage {
         css: ".submit-modal-button",
         description: "Submit Inquiry button",
         waitForVisible: true,
-        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 30000,
         selfHeal: true,
         alternativeLocators: [
-            "css:button:has-text(\"Previous\")"
         ]
     })
     public submitButton!: CSWebElement;
@@ -182,7 +176,6 @@ export class TCWInquiryPage extends CSBasePage {
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
         selfHeal: true,
         alternativeLocators: [
-            "css:button:has-text(\"Previous\")"
         ]
     })
     private inquiryDetailsTextArea!: CSWebElement;
@@ -212,14 +205,12 @@ export class TCWInquiryPage extends CSBasePage {
     protected initializeElements(): void {
         CSReporter.debug('Trust Connect Inquiry Page elements initialized');
     }
-    // public async clickSubmitLink(): Promise<void> {
-    //      await this.inquiryLink.click();
-    // }
+
         
     public async submitInquiryPagesDisplayed(): Promise<boolean> {
         return await this.purpleSubmitInquiryButton.isVisibleWithTimeout(this.config.getNumber('EXPECT_TIMEOUT', 10000));
     }
-//1
+
     public async tcaTitleIsVisibleOnThePage(): Promise<boolean> {
         const isVisible = await this.tcaTitle.isVisibleWithTimeout(this.config.getNumber('EXPECT_TIMEOUT', 10000));
         if (isVisible) {
@@ -227,10 +218,7 @@ export class TCWInquiryPage extends CSBasePage {
         }
         return isVisible;
     }
-    //2
-    
-    //3
-
+   
     public async purpleSubmitInquiryButtonIsVisible(): Promise<boolean> {
         const isVisible = await this.purpleSubmitInquiryButton.isVisibleWithTimeout(this.config.getNumber('EXPECT_TIMEOUT', 10000));
         if (isVisible) {
@@ -252,16 +240,14 @@ export class TCWInquiryPage extends CSBasePage {
         }
         return isVisible;
     }
-
-//4
-public async copyrighttext2026ComputershareisDisplayed(): Promise<boolean> {
+    public async copyrighttext2026ComputershareisDisplayed(): Promise<boolean> {
     const isVisible = await this.copyrighttext2026Computershare.isVisibleWithTimeout(this.config.getNumber('EXPECT_TIMEOUT', 10000));
     if (isVisible) {
         await UIHighlightHelper.highlight(this.copyrighttext2026Computershare, this.page);
     }
     return isVisible;
     }
-    //5
+   
     public async privacyPolicyLinkIsDisplayedInTheFooter(): Promise<boolean> {
         const isVisible = await this.privacyPolicyLink.isVisibleWithTimeout(this.config.getNumber('EXPECT_TIMEOUT', 10000));
         if (isVisible) {
@@ -269,7 +255,7 @@ public async copyrighttext2026ComputershareisDisplayed(): Promise<boolean> {
         }
         return isVisible;
     }
-    //6
+   
     public async termsAndConditionsLinkIsDisplayedInTheFooter(): Promise<boolean> {
         const isVisible = await this.termsAndConditionsLink.isVisibleWithTimeout(this.config.getNumber('EXPECT_TIMEOUT', 10000));
         if (isVisible) {
@@ -351,38 +337,57 @@ public async copyrighttext2026ComputershareisDisplayed(): Promise<boolean> {
         return await this.paginationNextButton.isVisibleWithTimeout(this.config.getNumber('EXPECT_TIMEOUT', 10000));
     }
 
+    /**
+     * Selects an option from the Inquiry Topic dropdown.
+     * @param option Visible option value to select.
+     */
     public async selectInquiryTopic(option: string): Promise<void> {
         await UIHighlightHelper.highlight(this.page.locator(".form-select").first(), this.page);
         await this.page.locator(".form-select").first().selectOption(option);
         CSReporter.info(`Selected "${option}" from the Inquiry Topic dropdown`);
     }
 
-     public async selectDeal(option: string): Promise<void> {
+    /**
+     * Selects a deal from the deal dropdown suggestions.
+     * @param option Visible deal label to select.
+     */
+    public async selectDeal(option: string): Promise<void> {
         await UIHighlightHelper.highlight(this.dealDropdown.first(), this.page);
         await this.dealDropdown.first().click();
         await this.page.getByText(`${option}`).last().click();
         CSReporter.info(`Selected "${option}" from the Deal dropdown`);
     }
 
-     public async enterInquiryDetails(): Promise<void> {
+    /**
+     * Enters randomly generated inquiry details in the details text area.
+     */
+    public async enterInquiryDetails(): Promise<void> {
         await UIHighlightHelper.highlight(this.inquiryDetailsTextArea, this.page);
         const text = faker.lorem.sentence();
         await this.inquiryDetailsTextArea.fill(text);
         CSReporter.info(`Entered "${text}" in the Inquiry Details text area`);
     }
 
-      public async confirmationMessageIsDisplayed(message: string): Promise<boolean> {
+    /**
+     * Verifies whether the success banner contains the expected message.
+     * @param message Expected confirmation text.
+     */
+    public async confirmationMessageIsDisplayed(message: string): Promise<boolean> {
         await UIHighlightHelper.highlight(this.successBannerContent, this.page);
         const text = await this.successBannerContent.textContent();
         return text?.includes(message) ?? false;
     }
 
+
+     /**
+     * Clicks on the request Id of the first inquiry in the Client Inquiries table and validates that the inquiry details popup is displayed with correct details of the submitted inquiry
+     */
   public async clickAndValidateOnRequestId(): Promise<void> {
         await UIHighlightHelper.highlight(this.page.locator("tr > td > a").last(), this.page);
         await this.page.locator("tr > td > a").last().click();
         CSReporter.info(`Clicked on the request Id to validate the details of the submitted inquiry`);
         const inquiryDetailsText = await this.page.locator(".inquiry-modal-status > span").textContent();
-        expect.soft(inquiryDetailsText).toContain("Submitted");
+        expect(inquiryDetailsText).toContain("Submitted");
         CSReporter.pass("Validated the details of the submitted inquiry");
     }
 

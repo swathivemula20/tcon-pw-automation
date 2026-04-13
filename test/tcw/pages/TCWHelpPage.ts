@@ -28,12 +28,11 @@ export class TCWHelpPage extends CSBasePage {
      * @param sentence Verify the Content Title with the given sentence is visible in the help content section
      */
      public async verifyHelpContentTitleExistsONHelpPage(sentence: string){
-        await this.page.waitForTimeout(3000); 
-        return this.page.locator(`//*[contains(text(),"${sentence}")]`).isVisible();
+        const timeout = this.config.getNumber('EXPECT_TIMEOUT', 10000);
+        return this.page.locator(`//*[contains(text(),"${sentence}")]`).isVisible({ timeout });
      }
 
     public async verifyHelpContentDescriptionExistsONHelpPage(paragraph: string){
-        await this.page.waitForTimeout(3000); // Adding a wait here as sometimes the description takes a bit longer to appear after the title is visible, we can optimize this later with better synchronization if needed
         const timeout = this.config.getNumber('EXPECT_TIMEOUT', 10000);
         return this.page.locator(`//*[contains(text(),"${paragraph}")]`).isVisible({ timeout });
     }
