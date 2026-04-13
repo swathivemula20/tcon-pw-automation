@@ -2,8 +2,8 @@ import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwrig
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 import { TCWInquiryPage } from './TCWInquiryPage';
-
-const FOOTER_ROOT = '.tcon-www-footer';
+import { Context } from '@computershare.cct/cs-playwright-test-framework/dist/bdd/CSBDDDecorators.js';
+import { TCWHelpPage } from './TCWHelpPage';
 
 @CSPage('tcw-home')
 export class TCWHomePage extends CSBasePage {
@@ -87,7 +87,7 @@ export class TCWHomePage extends CSBasePage {
     public readonly techSupportPhoneLabel!: CSWebElement;
 
     @CSGetElement({ 
-        css: '.home-content-right a[href="/help"]',
+        css: '.home-content-right > a',
         description: 'Tech Support Help Link',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -121,8 +121,7 @@ export class TCWHomePage extends CSBasePage {
     public readonly relationshipTeamLabel!: CSWebElement;
     
     @CSGetElement({ 
-        // `.w-30` matches multiple footer elements; filter to the actual copyright text.
-        css: `${FOOTER_ROOT} :text("©")`,
+        css: '.tcon-www-footer .w-30',
         description: 'Copyright Text',
         waitForClickable: true,
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
@@ -131,7 +130,7 @@ export class TCWHomePage extends CSBasePage {
     public readonly copyrightLabel!: CSWebElement;
     
     @CSGetElement({ 
-        css: `${FOOTER_ROOT} .privacy-statement`,
+        css: '.tcon-www-footer .privacy-statement',
         description: 'Privacy Statement Link',
         waitForClickable: true,
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
@@ -140,7 +139,7 @@ export class TCWHomePage extends CSBasePage {
     public readonly privacyStatementLink!: CSWebElement;
     
     @CSGetElement({ 
-        css: `${FOOTER_ROOT} .terms-conditions`,
+        css: '.tcon-www-footer .terms-conditions',
         description: 'Terms and Conditions Link',
         waitForClickable: true,
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
@@ -173,8 +172,7 @@ export class TCWHomePage extends CSBasePage {
      * @returns True if the page was ready for interactions
      */
     public async waitForPageReady(){
-        await this.cpuLogo.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
-        return true;
+        return this.cpuLogo.waitForVisible();
     }
 
     /** 
@@ -210,7 +208,7 @@ export class TCWHomePage extends CSBasePage {
     }
 
     public async clickSubmitLink(){ 
-        await this.clientInquiriesLink.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+        await this.clientInquiriesLink.waitForVisible();
        //  await this.clientInquiriesLink.click(); // TODO restore this when we better understand why clicking the link from the home page does not find  new tab that opened
           await this.page.goto('https://www-trustconnect-sit.apps.wata-sit-cct-01.americas.cshare.net/clientInquiry', { 
             timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000),
@@ -224,6 +222,10 @@ export class TCWHomePage extends CSBasePage {
         return newPage;
     }
 
+   /**
+     * Verifies that the given document option is visible in the News section
+     * @param sentence Verify the Content Title with the given sentence is visible in the News section
+     */
     
     public async verifyNewSentenceExists(sentence: string){
         const timeout = this.config.getNumber('EXPECT_TIMEOUT', 10000);
@@ -235,38 +237,26 @@ export class TCWHomePage extends CSBasePage {
         return await this.page.locator(`//span[contains(text(),"${paragraph}")]`).isVisible({ timeout });
     }
 
- /**
-     * Verifies that the given document option is visible in the help content section
-     * @param sentence Verify the Content Title with the given sentence is visible in the help content section
-     */
-     public async verifyHelpContentTitleExists(sentence: string){
-        return this.page.locator(`//span[contains(text(),"${sentence}")]`).isVisible();
-     }
-
-    public async verifyHelpContentDescriptionExists(paragraph: string){
-        return this.page.locator(`//span[contains(text(),"${paragraph}")]`).isVisible(); 
-    }
-
-       public async verifyHelpContentTitleNotExists(sentence: string){
-        return this.page.locator(`//span[contains(text(),"${sentence}")]`).isHidden();
-     }
-
-    public async verifyHelpContentDescriptionNotExists(paragraph: string){
-        return this.page.locator(`//span[contains(text(),"${paragraph}")]`).isHidden(); 
-    }
-    
     public async clickHelpLink(){
         await this.techSupportHelpLink.click();
-        CSReporter.pass('Tech Support Help Link clicked successfully');
+
+        await this.clientInquiriesLink.waitForVisible();
+       //  await this.clientInquiriesLink.click(); // TODO restore this when we better understand why clicking the link from the home page does not find  new tab that opened
+          await this.page.goto('https://www-trustconnect-sit.apps.wata-sit-cct-01.americas.cshare.net/help', { 
+            timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000),
+            waitUntil: 'domcontentloaded'
+        });
+
+        const newPage = new TCWHelpPage();
+        await newPage.waitForPageLoad();
+        CSReporter.pass('Navigated to Help Page');
+        return newPage;
+       CSReporter.pass('Tech Support Help Link clicked successfully');
     }
 
     public async clickTCWLogoutButton(){ 
         await this.logoutButton.click();
         CSReporter.pass('TCW Logout Button clicked successfully');
-    }
-
-    public async scrollToFooter(): Promise<void> {
-        await this.page.locator(FOOTER_ROOT).scrollIntoViewIfNeeded();
     }
    
 }

@@ -6,7 +6,7 @@ Feature: TCA Admin Help Content Display Validations
   @smoke @TCA @AddAdminHelpContent
   Scenario: Verify that a user can add help content to all modules successfully and verify the Document added in the help content is displayed in TCW PostAuthentication
     Given I navigate to the TCA
-    Then I login to TCA with user "<Username>" and password "<Password>" 
+    And I login to TCA with CPU user "<Username>"
     And click on Admin Module
     Then User navigates to admin help content tab and click on Add help content
     And User adds help content for "<Category>", "Document" and Authentication Type
@@ -25,7 +25,7 @@ Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet":
   @TCA @DeleteAdminHelpContent 
   Scenario: Deleting the document in the Help Content in TCA and Validate the Document is not displayed in TCW Post Authentication
     Given I navigate to the TCA
-    Then I login to TCA with user "<Username>" and password "<Password>" 
+    Then I login to TCA with CPU user "<Username>" 
     And click on Admin Module
     And click on Help Content Tab
     And User update Help Content status
