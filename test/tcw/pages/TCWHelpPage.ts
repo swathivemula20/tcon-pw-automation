@@ -20,7 +20,7 @@ export class TCWHelpPage extends CSBasePage {
     private helpHeading!: CSWebElement;
 
     protected initializeElements(): void {
-        CSReporter.debug('Trust Connect Inquiry Page elements initialized');
+        CSReporter.debug('Trust Connect Help Page elements initialized');
     }
 
      /**
@@ -29,8 +29,6 @@ export class TCWHelpPage extends CSBasePage {
      */
      public async verifyHelpContentTitleExistsONHelpPage(sentence: string){
         await this.page.waitForTimeout(3000); 
-        console.log('Verifying Help Content Title exists with sentence: ' + sentence);
-        console.log(await this.page.locator(`//*[contains(text(),"${sentence}")]`).textContent());
         return this.page.locator(`//*[contains(text(),"${sentence}")]`).isVisible();
      }
 
@@ -49,9 +47,6 @@ export class TCWHelpPage extends CSBasePage {
         const timeout = this.config.getNumber('EXPECT_TIMEOUT', 10000);
         return await this.page.locator(`//*[contains(text(),"${paragraph}")]`).isHidden({ timeout });
     }
-    
-   
-
     
 }
 
