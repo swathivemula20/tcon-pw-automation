@@ -1,7 +1,7 @@
 import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwright-test-framework/core';
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
-import type { Locator } from '@playwright/test';
+import { expect, type Locator } from '@playwright/test';
 import { CTSTableUtility } from '../../tca/pages/utilities/CTSTableUtility';
 import { UIHighlightHelper } from '../utils/highlightHelper';
 import { faker } from '@faker-js/faker';
@@ -352,14 +352,15 @@ public async copyrighttext2026ComputershareisDisplayed(): Promise<boolean> {
     }
 
     public async selectInquiryTopic(option: string): Promise<void> {
-        await UIHighlightHelper.highlight(this.inquiryTopicDropdown, this.page);
-        await this.inquiryTopicDropdown.first().selectOption({ label: option });
+        await UIHighlightHelper.highlight(this.page.locator(".form-select").first(), this.page);
+        await this.page.locator(".form-select").first().selectOption(option);
         CSReporter.info(`Selected "${option}" from the Inquiry Topic dropdown`);
     }
 
      public async selectDeal(option: string): Promise<void> {
-        await UIHighlightHelper.highlight(this.dealDropdown, this.page);
-        await this.dealDropdown.selectOption({ label: option });
+        await UIHighlightHelper.highlight(this.dealDropdown.first(), this.page);
+        await this.dealDropdown.first().click();
+        await this.page.getByText(`${option}`).last().click();
         CSReporter.info(`Selected "${option}" from the Deal dropdown`);
     }
 
@@ -374,6 +375,15 @@ public async copyrighttext2026ComputershareisDisplayed(): Promise<boolean> {
         await UIHighlightHelper.highlight(this.successBannerContent, this.page);
         const text = await this.successBannerContent.textContent();
         return text?.includes(message) ?? false;
+    }
+
+  public async clickAndValidateOnRequestId(): Promise<void> {
+        await UIHighlightHelper.highlight(this.page.locator("tr > td > a").last(), this.page);
+        await this.page.locator("tr > td > a").last().click();
+        CSReporter.info(`Clicked on the request Id to validate the details of the submitted inquiry`);
+        const inquiryDetailsText = await this.page.locator(".inquiry-modal-status > span").textContent();
+        expect.soft(inquiryDetailsText).toContain("Submitted");
+        CSReporter.pass("Validated the details of the submitted inquiry");
     }
 
     

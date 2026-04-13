@@ -146,7 +146,7 @@ export class HomeSteps{
         CSReporter.pass('News Headline and Description are hidden');
     }
 
- @CSBDDStepDef("I click on the Help Button in TCW")
+    @CSBDDStepDef("I click on the Help Button in TCW")
     async clickHelpButton() {
         await this.homePage.clickHelpLink();
     }
@@ -163,7 +163,7 @@ export class HomeSteps{
                 console.log(this.sentence);
                 console.log(await this.homePage.verifyHelpContentTitleExists(this.sentence));
               //  expect.soft(await this.homePage.verifyHelpContentTitleExists.(this.sentence)).isVisibleWithTimeout(timeout).toBeTruthy();
-                expect.soft(await this.homePage.verifyHelpContentTitleExists(this.sentence)).toBeFalsy();
+                expect.soft(await this.homePage.verifyHelpContentTitleExists(this.sentence)).toBeTruthy();
        // expect.soft(await this.homePage.verifyHelpContentDescriptionExists(this.paragraph)).toBeTruthy();
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Help Content Title and Description are visible');

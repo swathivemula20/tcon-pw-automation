@@ -30,7 +30,7 @@ export class AdminSteps{
       reportsPage!: TCAAdminReports;
 
       paragraph ="Test HelpContent";
-      sentence = "Test Sentence";
+       sentence = "Test Sentence";
 
     @CSBDDStepDef("click on Admin Module")
         async clickAdminButton() {

@@ -140,6 +140,12 @@ export class SubmitInquirySteps {
     CSReporter.pass(`Confirmation message "${message}" is displayed`);
   }
 
+   @CSBDDStepDef("I click on the request Id to validate the details of the submitted inquiry")
+  public async iClickOnTheRequestIdToValidateTheDetailsOfTheSubmittedInquiry(): Promise<void> {
+    await this.inquiryPage.clickAndValidateOnRequestId();
+    CSReporter.pass("Clicked on the request Id to validate the details of the submitted inquiry");
+  }
+
 
   @CSBDDStepDef("the table should contain at least 1 data column")
   public async theTableShouldContainAtLeastOneDataColumn(): Promise<void> {

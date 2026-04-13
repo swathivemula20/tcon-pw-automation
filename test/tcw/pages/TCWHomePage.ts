@@ -2,6 +2,7 @@ import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwrig
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 import { TCWInquiryPage } from './TCWInquiryPage';
+import { Context } from '@computershare.cct/cs-playwright-test-framework/dist/bdd/CSBDDDecorators.js';
 
 @CSPage('tcw-home')
 export class TCWHomePage extends CSBasePage {
@@ -85,7 +86,7 @@ export class TCWHomePage extends CSBasePage {
     public readonly techSupportPhoneLabel!: CSWebElement;
 
     @CSGetElement({ 
-        css: '.home-content-right a[href="/help"]',
+        css: '.home-content-right > a',
         description: 'Tech Support Help Link',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -239,6 +240,9 @@ export class TCWHomePage extends CSBasePage {
         await this.page.waitForTimeout(3000); 
         console.log('Verifying Help Content Title exists with sentence: ' + sentence);
        //const timeout = this.config.getNumber('EXPECT_TIMEOUT', 10000);
+       const pagePromise = context.waitForEvent('page');
+       await
+      console.log(await this.page.locator(`//*[contains(text(),"${sentence}")]`).textContent());
         return this.page.locator(`//*[contains(text(),"${sentence}")]`).isVisible();
      }
 
@@ -260,7 +264,7 @@ export class TCWHomePage extends CSBasePage {
     
     public async clickHelpLink(){
         await this.techSupportHelpLink.click();
-        await this.page.waitForLoadState('domcontentloaded', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
+        //await this.page.waitForLoadState('domcontentloaded', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
         CSReporter.pass('Tech Support Help Link clicked successfully');
     }
 
