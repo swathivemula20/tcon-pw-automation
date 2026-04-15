@@ -2,10 +2,12 @@ import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwrig
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 import { CTSDropDownUtility } from '../../utilities/CTS_DropDownUtility';
+import { CTSTableUtility } from '../../utilities/CTSTableUtility';
 
 @CSPage('tca-add-users-card')
 export class AddUsersCard extends CSBasePage {
 
+    //----------------------------------------- Elements to add users to the company-----------------------------------------
     @CSGetElement({ 
         css: 'form[data-testid="user-detail-form"] [class*="header-blk"]',
         description: 'User Information header',
@@ -366,6 +368,72 @@ export class AddUsersCard extends CSBasePage {
     })
     public readonly expandFutureBToggleLabel!: CSWebElement;
 
+    //------------------------------------------ Elemenets to Apply Application Access to the user-----------------------------------------
+    
+    @CSGetElement({
+        xpath: "//button[contains(@aria-label, 'Details')]",
+        description: 'Expand Details Button',
+        waitForClickable: true,
+        timeout: Number(process.env.NAVIGATION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly expandDetailsIcon!: CSWebElement;
+    
+    @CSGetElement({
+        css: "input[data-testid='FindBy']",
+        description: 'Search Label',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly searchInputTextbox!: CSWebElement;
+    
+    @CSGetElement({
+        xpath: "( //span[@class='ctsjv-radio-button__label-text'])",
+        description: 'Access Search Option',
+        waitForClickable: true,
+        timeout: Number(process.env.NAVIGATION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly appAccessSearchOption!: CSWebElement;
+    
+    @CSGetElement({
+        css: ".ctsjv-expandable--expanded .remove-btn",
+        description: 'Remove Item Link',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly removeItemButton!: CSWebElement;
+    
+    @CSGetElement({
+        css: ".ctsjv-expandable--expanded .ctsjv-table",
+        description: 'App Access Table Root',
+        waitForClickable: true,
+        timeout: Number(process.env.NAVIGATION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly appAccessTableRoot!: CSWebElement;
+    
+    @CSGetElement({
+        css: ".ctsjv-expandable--expanded button[data-testid='select-all-button'], .ctsjv-expandable--expanded .button-select-all, .ctsjv-expandable--expanded button[data-testid='select-all-deals-button']",
+        description: 'Add All Button',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly addAllButton!: CSWebElement;
+    
+    @CSGetElement({
+        css: ".ctsjv-expandable--expanded div[class*='ctsjv-col--desk']:nth-of-type(2) .ctsjv-button:first-of-type",
+        description: 'Add Selected Button',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly addSelectedButton!: CSWebElement;
+
+    // ----------------------------------------- Elements to close out the user-----------------------------------------
     @CSGetElement({
         xpath: "//button[@data-testid='save-button']",
         description: 'Save User Button',
@@ -390,6 +458,18 @@ export class AddUsersCard extends CSBasePage {
 
     public async waitForPageReady(){
         await this.saveButton.waitForVisible();
+    }
+
+    /***
+     * Gets the table that is available in the currently active application access.
+     * 
+     * returns {CTSTableUtility} An instance of the CTSTableUtility class that represents the access table, allowing for interactions such as retrieving data, clicking on headers, and navigating through pages within the table.
+     */
+    public async getAccessTable(): Promise<CTSTableUtility> {
+        const accessTable = new CTSTableUtility(this.appAccessTableRoot);
+        accessTable.waitForPageLoad();
+        accessTable.waitForPageReady();
+        return accessTable;
     }
 
     /***

@@ -11,6 +11,8 @@ import { TCARequestReview } from "../pages/requestsModule/TCARequestReview";
 import { faker } from "@faker-js/faker";
 import { AddDealsCard } from "../pages/requestsModule/cards/AddDealsCard";
 import { TCARequestSummary } from "../pages/requestsModule/TCARequestSummary";
+import { AddUsersCard } from "../pages/requestsModule/cards/AddUsersCard";
+import { CTSDropDownUtility } from "../pages/utilities/CTS_DropDownUtility";
 
 @StepDefinitions
 export class RequestSteps{ 
@@ -40,6 +42,9 @@ export class RequestSteps{
     
     @Page('tca-add-deals-card')
     private addDealsCard!: AddDealsCard;
+
+    @Page('tca-add-users-card')
+    private addUsersCard!: AddUsersCard;
 
     public readonly randomCompanyName: string = "QA Automation Company" + faker.string.numeric(8);
     public readonly randomUserName: string = "QA Automationg User" + faker.string.numeric(8);
@@ -144,6 +149,26 @@ export class RequestSteps{
         CSReporter.pass(`Navigated to the Request Tasks page successfully after clicking Add Company.`);
     }
 
+    @CSBDDStepDef("I click on Add Users")
+    async clickAddUsersTasks(){
+        CSReporter.info(`Clicking on Add Users`);
+        await this.selectTasksPage.clickAddUsersCheckbox();
+        expect(await this.selectTasksPage.addUsersCheckbox.isChecked()).toBeTruthy();
+    }
+
+    @CSBDDStepDef("I search for the company {string} and click Next")
+    async searchForCompanyInTasksAndClickNext(name: string){
+        await this.selectTasksPage.searchCompanyTextbox.fill(name);
+        const search = new CTSDropDownUtility();
+        await search.waitForPageReady();
+        await search.selectOption(name);
+        await search.dropdownRoot.waitForDetached();
+
+        this.requestTasksPage = await this.selectTasksPage.clickNextButton();
+        expect(await this.requestTasksPage.expandAddCompany.isVisible()).toBeTruthy();
+        CSReporter.pass(`Navigated to the Request Tasks page successfully.`);
+    }
+
     @CSBDDStepDef("I expand the Add Company card")
     async expandAddCompanyCard(){
         CSReporter.info(`Expanding the Add Company card`);
@@ -236,6 +261,62 @@ export class RequestSteps{
             CSReporter.debug(`Saved the Deal ${deal}.`);
         }
         CSReporter.pass("Successfully added the deals.");
+    }
+
+    @CSBDDStepDef("I expand the Add Users section")
+    async expandAddUsers(){
+        CSReporter.debug("Expanding the Add Users via the toggle");
+        this.addUsersCard = await this.requestTasksPage.clickExpandAddUsers();
+        await this.addUsersCard.expandDetailsIcon.click();
+        CSReporter.pass(`Expanded the Add Users card successfully.`);
+    }
+
+    @CSBDDStepDef("I add a user with the application access {string} and click save")
+    async addUserToCompanyAndSave(access: string){
+        this.appAccesses = access.split(',');
+        CSReporter.debug(`Begun creating a user with the application access ${this.appAccesses}`);
+        await this.addUsersCard.firstNameTextbox.fill("QA user " + faker.string.numeric(5));
+        await this.addUsersCard.lastNameTextbox.fill("Automation Testing");
+        await this.addUsersCard.primaryPhoneTextbox.fill(faker.phone.number());
+        await this.addUsersCard.secondaryPhoneTextbox.fill(faker.phone.number());
+        await this.addUsersCard.emailTextbox.fill(faker.internet.email());
+        await this.addUsersCard.generateUsernameButton.click();
+        for(const dirtyAccess of this.appAccesses){
+            const appAccess = dirtyAccess.trim();   
+            CSReporter.info(`Toggling Access ${appAccess} for the new user`);
+            switch(appAccess){
+                case "Account Activity":
+                    // Expands the Account Activity Toggle and expands the details
+                    await this.addUsersCard.expandAccountActivityToggle.click();
+                    expect(await this.addUsersCard.expandAccountActivityToggle.getAttribute("class")).toContain("--on");
+                    await this.addUsersCard.expandDetailsIcon.click();
+                    await this.addUsersCard.searchInputTextbox.waitForVisible();
+                    // Selects all the available accounts for the user and saves
+                    await this.addUsersCard.addAllButton.click();
+                    await this.addUsersCard.getAccessTable();
+                    break;
+                case "Account Statement":
+                    // Expands the Account Statement Toggle and expands the details
+                    await this.addUsersCard.expandAccountStatementToggle.click();
+                    expect(await this.addUsersCard.expandAccountStatementToggle.getAttribute("class")).toContain("--on");
+                    await this.addUsersCard.expandDetailsIcon.click();
+                    await this.addUsersCard.searchInputTextbox.waitForVisible();
+                    // Selects all the available accounts for the user and saves
+                    await this.addUsersCard.addAllButton.click();
+                    await this.addUsersCard.getAccessTable();
+                    break;
+                default:
+                    throw new Error(`Access type ${appAccess} not available.`);
+            }
+        }
+        await this.addUsersCard.saveButton.click();
+    }
+    @CSBDDStepDef("I add {number} random users with the application access {string} and click save")
+    async addRandomUsersToCompanyAndSave(numberOfUsers: number, access: string){
+        for(let i = 0; i < numberOfUsers; i++){
+            await this.addUserToCompanyAndSave(access);
+            await this.addUsersCard.clickAddUserButton();
+        }
     }
 
     @CSBDDStepDef("I click on Next to navigate to the Review page")
