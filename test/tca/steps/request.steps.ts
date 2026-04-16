@@ -519,7 +519,9 @@ export class RequestSteps{
         await this.requestSummaryPage.confirmOkButton.click();
         await this.requestSummaryPage.confirmOkButton.waitForDetached();
         await this.requestPage.waitForPageLoad();
+        await this.requestPage.waitForPageReady();
         CSReporter.pass("Navigated back to the Request page after clicking on the Ok button.");
+        
         const table = await this.requestPage.getRequestTable();
         const data = await table.getRowData("BPM Instance ID", this.newBPMId.toString());
         expect.soft(data).toContain(this.newCompanyName);
@@ -539,6 +541,7 @@ export class RequestSteps{
         await this.requestSummaryPage.confirmOkButton.click();
         await this.requestSummaryPage.confirmOkButton.waitForDetached();
         await this.requestPage.waitForPageLoad();
+        await this.requestPage.waitForPageReady();
         CSReporter.pass("Navigated back to the Request page after clicking on the Ok button.");
         
         const table = await this.requestPage.getRequestTable();
@@ -559,6 +562,7 @@ export class RequestSteps{
         await this.requestSummaryPage.confirmOkButton.click();
         await this.requestSummaryPage.confirmOkButton.waitForDetached();
         await this.requestPage.waitForPageLoad();
+        await this.requestPage.waitForPageReady();
         CSReporter.pass("Navigated back to the Request page after clicking on the Confirm button.");
         
         const table = await this.requestPage.getRequestTable();

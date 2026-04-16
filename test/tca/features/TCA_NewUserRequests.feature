@@ -48,7 +48,7 @@ Scenario: Create a New User for a company and Send back for Corrections
     When I navigate to the TCA
     And I login to TCA with CPU user "<OpUsername>"
     Then I click on Requests Module
-    And I look for my submitted request in the table and click on it
+    And I look for the last request created in the table and click on it
     And I verify that the Request Details of the new users created are displayed correctly on the summary
     Then I click on the Update Status button for the request
     And I send the request back for corrections
