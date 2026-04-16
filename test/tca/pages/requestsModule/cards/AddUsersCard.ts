@@ -547,7 +547,8 @@ export class AddUsersCard extends CSBasePage {
      * returns {CTSTableUtility} An instance of the CTSTableUtility class that represents the access table, allowing for interactions such as retrieving data, clicking on headers, and navigating through pages within the table.
      */
     public async getAccessTable(): Promise<CTSTableUtility> {
-        const accessTable = new CTSTableUtility(this.appAccessTableRoot);
+        const root = this.page.locator((await this.appAccessTableRoot.getLocatorInfo()).selectorValue);
+        const accessTable = new CTSTableUtility(root);
         accessTable.waitForPageLoad();
         accessTable.waitForPageReady();
         return accessTable;
