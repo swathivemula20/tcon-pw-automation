@@ -18,7 +18,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly userInfoHeader!: CSWebElement;
 
     @CSGetElement({ 
-        css: 'form[data-testid="user-detail-form"] > div:first-of-type ctsjv-row:nth-of-type(1) div[class*="ctsjv-coll--desk"]:first-of-child label[for="textinput"]',
+        css: 'form[data-testid="user-detail-form"] > div:first-of-type .ctsjv-row:nth-of-type(2) div[class*="ctsjv-col--desk"]:first-of-type label[for="txtinput"]',
         description: 'First Name Label',
         waitForVisible: true,
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
@@ -36,7 +36,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly firstNameTextbox!: CSWebElement;
 
     @CSGetElement({ 
-        css: 'form[data-testid="user-detail-form"] > div:first-of-type ctsjv-row:nth-of-type(1) div[class*="ctsjv-coll--desk"]:last-of-child label[for="textinput"]',
+        css: 'form[data-testid="user-detail-form"] > div:first-of-type .ctsjv-row:nth-of-type(1) div[class*="ctsjv-col--desk"]:last-of-type label[for="txtinput"]',
         description: 'Last Name Label',
         waitForVisible: true,
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
@@ -54,7 +54,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly lastNameTextbox!: CSWebElement;
 
     @CSGetElement({ 
-        css: 'form[data-testid="user-detail-form"] > div:first-of-type ctsjv-row:last-of-type div[class*="ctsjv-coll--desk"]:first-of-child label[for="textinput"]',
+        css: 'form[data-testid="user-detail-form"] > div:first-of-type .ctsjv-row:last-of-type div[class*="ctsjv-col--desk"]:first-of-type label[for="txtinput"]',
         description: 'Primary Phone Label',
         waitForVisible: true,
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
@@ -72,7 +72,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly primaryPhoneTextbox!: CSWebElement;
 
     @CSGetElement({ 
-        css: 'form[data-testid="user-detail-form"] > div:first-of-type ctsjv-row:last-of-type div[class*="ctsjv-coll--desk"]:last-of-child label[for="textinput"]',
+        css: 'form[data-testid="user-detail-form"] > div:first-of-type .ctsjv-row:last-of-type div[class*="ctsjv-col--desk"]:last-of-type label[for="txtinput"]',
         description: 'Secondary Phone Label',
         waitForVisible: true,
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
@@ -90,7 +90,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly secondaryPhoneTextbox!: CSWebElement;
 
     @CSGetElement({ 
-        css: '.ctsjv-row:last-of-type div[class*="ctsjv-coll--desk"]:first-of-child .ctsjv-checkbox__label-text',
+        css: '.ctsjv-row:last-of-type div[class*="ctsjv-col--desk"]:first-of-type .ctsjv-checkbox__label-text',
         description: 'Primary Phone Label',
         waitForVisible: true,
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
@@ -99,7 +99,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly primaryPhoneUnconventionalLabel!: CSWebElement;
 
     @CSGetElement({
-        css: ".ctsjv-row:last-of-type > div:first-of-type div[class*='ctsjv-coll--desk']:first-of-child .ctsjv-checkbox span[aria-label='Uncoventional phone number']",
+        css: "div[class*='ctsjv-col--desk']:first-of-type .ctsjv-checkbox span[aria-label='Unconventional phone number']",
         description: 'Primary Phone Textbox',
         waitForVisible: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -108,7 +108,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly primaryPhoneUnconventionalCheckbox!: CSWebElement;
 
     @CSGetElement({ 
-        css: '.ctsjv-row:last-of-type div[class*="ctsjv-coll--desk"]:last-of-child .ctsjv-checkbox__label-text',
+        css: '.ctsjv-row:last-of-type div[class*="ctsjv-col--desk"]:last-of-type .ctsjv-checkbox__label-text',
         description: 'Secondary Phone Label',
         waitForVisible: true,
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
@@ -117,7 +117,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly secondaryPhoneUnconventionalLabel!: CSWebElement;
 
     @CSGetElement({
-        css: ".ctsjv-row:last-of-type div[class*='ctsjv-coll--desk']:last-of-child .ctsjv-checkbox span[aria-label='Uncoventional phone number']",
+        css: "div[class*='ctsjv-col--desk']:last-of-type .ctsjv-checkbox span[aria-label='Unconventional phone number']",
         description: 'Secondary Phone Textbox',
         waitForVisible: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -126,7 +126,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly secondaryPhoneUnconventionalCheckbox!: CSWebElement;
 
     @CSGetElement({ 
-        css: 'form[data-testid="user-detail-form"] > div:nth-of-type(2) ctsjv-row:nth-of-type(1) div[class*="ctsjv-coll--desk"]:first-of-child label[for="textinput"]',
+        css: 'form[data-testid="user-detail-form"] > div:nth-of-type(2) .ctsjv-row:nth-of-type(1) div[class*="ctsjv-col--desk"]:first-of-type label[for="txtinput"]',
         description: 'First Name Label',
         waitForVisible: true,
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
@@ -144,7 +144,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly emailTextbox!: CSWebElement;
 
     @CSGetElement({ 
-        css: 'form[data-testid="user-detail-form"] > div:nth-of-type(2) ctsjv-row:nth-of-type(1) div[class*="ctsjv-coll--desk"]:last-of-child label[for="textinput"]',
+        css: 'form[data-testid="user-detail-form"] > div:nth-of-type(2) .ctsjv-row:nth-of-type(1) div[class*="ctsjv-col--desk"]:last-of-type label[for="txtinput"]',
         description: 'Last Name Label',
         waitForVisible: true,
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
@@ -153,7 +153,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly usernameLabel!: CSWebElement;
 
     @CSGetElement({
-        xpath: "//input[@data-testid='username-id-input']",
+        xpath: "//input[@data-testid='user-id-input']",
         description: 'Username Textbox',
         waitForVisible: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -162,7 +162,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly usernameTextbox!: CSWebElement;
 
     @CSGetElement({
-        xpath: "//button[@data-testid='button-select-all']",
+        xpath: "//span[contains(text(),'GENERATE USERNAME')]", // TODO Let devs know to update dataid on this button
         description: 'Generate Username Button',
         waitForVisible: true,
         timeout: Number(process.env.NAVIGATION_TIMEOUT) || 10000,
@@ -205,6 +205,87 @@ export class AddUsersCard extends CSBasePage {
         selfHeal: true
     })
     public readonly appAccessHeader!: CSWebElement;
+    
+    @CSGetElement({
+        css: "div[data-testid='CTPR'] .ctsjv-toggleswitch__button",
+        description: 'Access Account Activity toggle',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly accessAccountActivityToggle!: CSWebElement;
+
+    @CSGetElement({
+        css: "div[data-testid='CTID'] .ctsjv-toggleswitch__button",
+        description: 'Access Account Statement toggle',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly accessAccountStatementToggle!: CSWebElement;
+
+    @CSGetElement({
+        css: "div[data-testid='VLTNA'] .ctsjv-toggleswitch__button",
+        description: 'Access CLO ABL toggle',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly accessCLOABLToggle!: CSWebElement;
+
+    @CSGetElement({
+        css: "div[data-testid='EMBTMDC'] .ctsjv-toggleswitch__button",
+        description: 'Access Mortgage Document Custody toggle',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly accessMortgageDocumentCustodyToggle!: CSWebElement;
+
+    @CSGetElement({
+        css: "div[data-testid='EMBTABDC'] .ctsjv-toggleswitch__button",
+        description: 'Access Asset-Backed Document Custody toggle',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly accessAssetBackedDocumentCustodyToggle!: CSWebElement;
+
+    @CSGetElement({
+        css: "div[data-testid='TCTD'] .ctsjv-toggleswitch__button",
+        description: 'Access Trade Entry toggle',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly accessTradeSettlementToggle!: CSWebElement;
+
+    @CSGetElement({
+        css: "div[data-testid='WIRES'] .ctsjv-toggleswitch__button",
+        description: 'Access Cash Movement toggle',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly accessCashMovementToggle!: CSWebElement;
+
+    @CSGetElement({
+        css: "div[data-testid='FANA'] .ctsjv-toggleswitch__button",
+        description: 'Access Future A toggle',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly accessFutureAToggle!: CSWebElement;
+
+    @CSGetElement({
+        css: "div[data-testid='FBA'] .ctsjv-toggleswitch__button",
+        description: 'Access Future B toggle',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly accessFutureBToggle!: CSWebElement;
     
     @CSGetElement({
         css: "div[data-testid='CTPR'] .ctsjv-button--simple",
@@ -258,7 +339,7 @@ export class AddUsersCard extends CSBasePage {
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true
     })
-    public readonly expandTradeEntryToggle!: CSWebElement;
+    public readonly expandTradeSettlementToggle!: CSWebElement;
 
     @CSGetElement({
         css: "div[data-testid='WIRES'] .ctsjv-button--simple",
@@ -380,7 +461,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly expandDetailsIcon!: CSWebElement;
     
     @CSGetElement({
-        css: "input[data-testid='FindBy']",
+        css: ".text-dark .ctsjv-expandable--expanded input[data-testid='FindBy']",
         description: 'Search Label',
         waitForVisible: true,
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
@@ -398,7 +479,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly appAccessSearchOption!: CSWebElement;
     
     @CSGetElement({
-        css: ".ctsjv-expandable--expanded .remove-btn",
+        css: ".text-dark .ctsjv-expandable--expanded .remove-btn",
         description: 'Remove Item Link',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -407,7 +488,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly removeItemButton!: CSWebElement;
     
     @CSGetElement({
-        css: ".ctsjv-expandable--expanded .ctsjv-table",
+        css: ".text-dark .ctsjv-expandable--expanded .ctsjv-table",
         description: 'App Access Table Root',
         waitForClickable: true,
         timeout: Number(process.env.NAVIGATION_TIMEOUT) || 10000,
@@ -416,7 +497,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly appAccessTableRoot!: CSWebElement;
     
     @CSGetElement({
-        css: ".ctsjv-expandable--expanded button[data-testid='select-all-button'], .ctsjv-expandable--expanded .button-select-all, .ctsjv-expandable--expanded button[data-testid='select-all-deals-button']",
+        css: ".text-dark .ctsjv-expandable--expanded button[data-testid='select-all-button'], .text-dark .ctsjv-expandable--expanded .button-select-all, .text-dark .ctsjv-expandable--expanded button[data-testid='select-all-deals-button']",
         description: 'Add All Button',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -425,7 +506,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly addAllButton!: CSWebElement;
     
     @CSGetElement({
-        css: ".ctsjv-expandable--expanded div[class*='ctsjv-col--desk']:nth-of-type(2) .ctsjv-button:first-of-type",
+        css: ".text-dark .ctsjv-expandable--expanded div[class*='ctsjv-col--desk']:nth-of-type(2) .ctsjv-button:first-of-type",
         description: 'Add Selected Button',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -444,7 +525,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly saveButton!: CSWebElement;
 
     @CSGetElement({
-        xpath: "//button[@data-testid='add-user-button']",
+        css: ".ctsjv-expandable--expanded .ctsjv-button:first-of-type",
         description: 'Add User Button',
         waitForVisible: true,
         timeout: Number(process.env.NAVIGATION_TIMEOUT) || 10000,
@@ -470,6 +551,21 @@ export class AddUsersCard extends CSBasePage {
         accessTable.waitForPageLoad();
         accessTable.waitForPageReady();
         return accessTable;
+    }
+
+    /***
+     * Clicks the generate username button and waits for the username to be generated and populated in the username textbox.
+     */
+    public async genereateUserName() {      
+        let timeout = Number(process.env.ACTION_TIMEOUT) || 10000; 
+        await this.generateUsernameButton.click();
+        for(let i = 0; i < timeout; i+100){ // Polling every 100ms to check if the username has been generated and populated in the username textbox, or until the timeout is reached            
+            const value = await this.usernameTextbox.getAttribute("value");
+            if(value?.length! > 0){
+                return value || "";
+            }
+        }       
+        throw new Error('Username generation timed out after clicking the generate username button'); 
     }
 
     /***

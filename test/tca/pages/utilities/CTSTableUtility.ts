@@ -68,12 +68,20 @@ export class CTSTableUtility extends CSBasePage {
     })
     private readonly selectAllCheckbox!: CSWebElement;
     
+    @CSGetElement({
+        css: ".ctsjv-table",
+        description: "Table Root",
+        waitForVisible: true,
+        timeout: Number(process.env.NAVIGATION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    private readonly tableRoot!: CSWebElement;
+    
     // Locator strings
     private readonly tableRow: string = ".ctsjv-table__row";
     private readonly tableRowCell: string = ".ctsjv-table__cell";
     private readonly clickObject: string = "a"; // TODO: Look into how to do split selectors in playwright when referencing child nodes
     private readonly tablePaginationDisplayOptions: string = "//ul[@class='ctsjv-paginator__items-list']//li";
-    private readonly tableRoot: string = ".ctsjv-table";
 
     private baseWebElementRoot: any; // This will be set to the root of the table if provided in the constructor, otherwise it will default to the page root
 
@@ -100,7 +108,7 @@ export class CTSTableUtility extends CSBasePage {
      */
     public async waitForPageReady(){
         CSReporter.debug("Waiting for the table to be ready for interactions. Checking for rows under the root: " + this.baseWebElementRoot);
-        const element = this.baseWebElementRoot.locator(this.tableRow);
+        const element = this.baseWebElementRoot.subLocator(this.tableRow);
         CSReporter.debug("Waiting for the table rows to be visible for: " + element);
         await element.first().waitFor({ state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 }); 
     }
@@ -112,7 +120,7 @@ export class CTSTableUtility extends CSBasePage {
      */
     public async isColumnNameInHeader(columnName: string): Promise<number> {
         const headerLocator = (await this.tableHeaderCell.getLocatorInfo()).selectorValue;
-        const headerElements = await this.baseWebElementRoot.locator(headerLocator).all();  
+        const headerElements = await this.baseWebElementRoot.subLocator(headerLocator).all();  
         
         CSReporter.info("Looking for a header with the name: " + columnName);
         for (let i = 0; i < headerElements.length; i++) {
@@ -132,7 +140,7 @@ export class CTSTableUtility extends CSBasePage {
      */
     public async clickOnHeader(columnName: string) {
         const headerLocator = (await this.tableHeaderCell.getLocatorInfo()).selectorValue;
-        const headerElements = await this.baseWebElementRoot.locator(headerLocator).all();  
+        const headerElements = await this.baseWebElementRoot.subLocator(headerLocator).all();  
         
         CSReporter.info("Looking for a header to click on with the name: " + columnName);
         for (const element of headerElements) {
@@ -157,7 +165,7 @@ export class CTSTableUtility extends CSBasePage {
             throw new Error("Could not find the header with the name: " + headerName);
         }
 
-        const rows = await this.baseWebElementRoot.locator(this.tableRow).all();
+        const rows = await this.baseWebElementRoot.subLocator(this.tableRow).all();
         for (const row of rows) {
             const cells = await row.locator(this.tableRowCell).all();
             if (cells.length > headerIndex) {
@@ -183,7 +191,7 @@ export class CTSTableUtility extends CSBasePage {
             throw new Error("Could not find the header with the name: " + headerName);
         }  
         
-        const rows = await this.baseWebElementRoot.locator(this.tableRow).all();
+        const rows = await this.baseWebElementRoot.subLocator(this.tableRow).all();
         for (const row of rows) {
             const cells = await row.locator(this.tableRowCell).all();
             if (cells.length > headerIndex) {

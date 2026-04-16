@@ -9,7 +9,7 @@
 // Set your test configuration here
 const testConfig = {
     project: 'tcpw',
-    features: 'test/tcw/features/TCW_First_Time_Client_Inquiry.feature',
+    features: 'test/tca/features/TCA_NewUserRequests.feature',
     env: 'sit',
     headless: false,
 };
@@ -34,8 +34,6 @@ process.argv = [
 // Set environment variables expected by the framework (matches package scripts)
 if (testConfig.project) process.env.PROJECT = testConfig.project;
 if (testConfig.env) process.env.ENVIRONMENT = testConfig.env;
-// PWDEBUG=1 enables Playwright debug mode (set when not headless)
-//process.env.PWDEBUG = testConfig.headless ? '0' : '1';
 
 console.log('[DEBUG] Environment:', {
     PROJECT: process.env.PROJECT,
