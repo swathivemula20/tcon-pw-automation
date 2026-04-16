@@ -9,7 +9,7 @@ import { AdminSteps } from '../../tca/steps/admin.steps';
 export class TCWHelpPageBeforeLogin extends CSBasePage {
 
      @CSGetElement({
-        css: 'a[href*="/help"]',
+          css: 'a[href="/help"]',
         description: 'Trust Connect Help button',
         waitForVisible: true,
         selfHeal: true

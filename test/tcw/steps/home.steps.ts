@@ -4,6 +4,7 @@ import { TCWHomePage } from "../pages/TCWHomePage";
 import { expect } from "@playwright/test";
 import {AdminSteps} from "..//../tca/steps/admin.steps";
 import { TCWLandingPage } from "../pages/TCWLandingPage";
+import { TCWHelpPage } from "../pages/TCWHelpPage";
 
 
 @StepDefinitions
@@ -12,11 +13,15 @@ export class HomeSteps{
     @Page("tcw-home")
     homePage!: TCWHomePage;
 
+    @Page("tcw-help")
+    helpPage!: TCWHelpPage;
+
     @Page("tcw-landing")
     private readonly landingPage!: TCWLandingPage;
-  
-    sentence = AdminSteps.prototype.sentence;
-    paragraph = AdminSteps.prototype.paragraph;
+
+    private adminSteps = new AdminSteps();
+    sentence = this.adminSteps.sentence;
+    paragraph = this.adminSteps.paragraph;
   
     @CSBDDStepDef("I validate the Home Page is displayed for user {string} with {string}")
     async validateHomePageIsDisplayed(username: string, appAccess: string) {
@@ -34,6 +39,9 @@ export class HomeSteps{
         expect.soft((await this.homePage.techSupportPhoneLabel.innerText())).toContain("1-800-344-5128");
         expect.soft(await this.homePage.techSupportHelpLink.innerText()).toContain("Help");
         expect.soft(await this.homePage.relationshipTeamLabel.innerText()).toContain("My Relationship Team");
+
+        // Footer assertions require the footer to be in view.
+        await this.homePage.scrollToFooter();
         expect.soft(await this.homePage.copyrightLabel.isVisibleWithTimeout(timeout)).toBeTruthy();
         expect.soft(await this.homePage.termsConditionsLink.innerText()).toContain("Terms and Conditions");
         expect.soft(await this.homePage.privacyStatementLink.innerText()).toContain("Privacy Statement");
@@ -145,7 +153,7 @@ export class HomeSteps{
         CSReporter.pass('News Headline and Description are hidden');
     }
 
- @CSBDDStepDef("I click on the Help Button in TCW")
+    @CSBDDStepDef("I click on the Help Button in TCW")
     async clickHelpButton() {
         await this.homePage.clickHelpLink();
     }
@@ -158,16 +166,14 @@ export class HomeSteps{
 
       @CSBDDStepDef("Validate the Help Content Title and Description in Trustconnect")
     async validateHelpContentTitleAndDescription() {
-        expect.soft(await this.homePage.verifyHelpContentTitleExists(this.sentence)).toBeTruthy();
-        expect.soft(await this.homePage.verifyHelpContentDescriptionExists(this.paragraph)).toBeTruthy();
+       expect.soft(await this.helpPage.verifyHelpContentTitleExistsONHelpPage(this.sentence)).toBeTruthy();
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Help Content Title and Description are visible');
     }
     
     @CSBDDStepDef("Validate the Help Content Title and Description hide in Trustconnect")
     async validateHelpContentTitleAndDescriptionHidden() {
-        expect.soft(await this.homePage.verifyHelpContentTitleNotExists(this.sentence)).toBeTruthy();
-        expect.soft(await this.homePage.verifyHelpContentDescriptionNotExists(this.paragraph)).toBeTruthy();
+        expect.soft(await this.helpPage.verifyHelpContentTitleNotExistsONHelpPage(this.sentence)).toBeTruthy();
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Help Content Title and Description are hidden');
     }

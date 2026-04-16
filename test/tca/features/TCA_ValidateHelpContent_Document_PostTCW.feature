@@ -25,7 +25,7 @@ Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet":
   @TCA @DeleteAdminHelpContent 
   Scenario: Deleting the document in the Help Content in TCA and Validate the Document is not displayed in TCW Post Authentication
     Given I navigate to the TCA
-    And I login to TCA with CPU user "<Username>"
+    Then I login to TCA with CPU user "<Username>" 
     And click on Admin Module
     And click on Help Content Tab
     And User update Help Content status
