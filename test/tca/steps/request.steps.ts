@@ -163,7 +163,7 @@ export class RequestSteps{
         const search = new CTSDropDownUtility();
         await search.waitForPageLoad();
         await search.waitForPageReady();
-        await search.selectOption(name);
+        this.newCompanyName = await search.selectOption(name);
         await search.dropdownRoot.waitForDetached();
 
         this.requestTasksPage = await this.selectTasksPage.clickNextButton();

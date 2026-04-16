@@ -36,7 +36,7 @@ export class CTSDropDownUtility extends CSBasePage {
     /***
      * Selects an option from the drop-down based on the visible text.
      */
-    public async selectOption(optionText: string): Promise<void> {
+    public async selectOption(optionText: string): Promise<string> {
         CSReporter.info(`Searching for option: ${optionText}`);
         const options = await this.dropdownRoot.subLocator(this.dropdownOption).all();
         for (const option of options) {
@@ -45,7 +45,7 @@ export class CTSDropDownUtility extends CSBasePage {
             if (text?.trim().toUpperCase().indexOf(optionText.toUpperCase()) >=0) {
                 await option.click();
                 CSReporter.info(`Selected option: ${optionText}`);
-                return;
+                return text.trim();
             }
         }
         throw new Error(`Option not found: ${optionText}`);
