@@ -456,7 +456,7 @@ export class RequestSteps{
         CSReporter.pass('Verified that the new company data was shown in the request.');
     }
 
-    @CSBDDStepDef("I verify that the Request Details of the new user created are displayed correctly on the summary")
+    @CSBDDStepDef("I verify that the Request Details of the new users created are displayed correctly on the summary")
     async verifyNewUserDetailsInSummary(){
         CSReporter.info(`Verifying the Request Summary page....`);
         
