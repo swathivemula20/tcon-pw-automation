@@ -16,6 +16,8 @@ import { TCARequestSummary } from "../pages/requestsModule/TCARequestSummary";
 export class RequestSteps{ 
     @Page("tca-request")
     private requestPage!: TCARequestsPage;
+
+    requestId: string = "";    
     
     @Page('tca-module-navigation')
     private readonly moduleNav!: TCAModuleNavigation;
@@ -247,6 +249,7 @@ export class RequestSteps{
 
     @CSBDDStepDef("I verify that the Request Details of the new company created are displayed correctly on the Review")
     async verifyNewCompanyDetailsInReview(){
+        this.requestId = await this.requestReviewPage.getRequestId();
         const companyCard = await this.requestReviewPage.getReviewSummaryCard(`Add Company`);
         const dealsCard = await this.requestReviewPage.getReviewSummaryCard(`Add Company Deals`);
 
@@ -435,5 +438,20 @@ export class RequestSteps{
         await this.requestSummaryPage.backButton.waitForDetached();
         await this.requestPage.waitForPageLoad();
         CSReporter.pass("Navigated back to the Request page after clicking on the back button.");
+    }
+
+     @CSBDDStepDef("I search for the request created in the previous scenario in the table and click on it")
+    async searchForRequestInTable(){
+       await this.requestPage.searchRequestsField.fill(this.requestId);
+       await this.requestPage.searchButton.click();
+       await (await this.requestPage.getRequestTable()).waitForPageReady();
+        const table = await this.requestPage.getRequestTable();
+        const data = await table.getRowData("TCA ID", this.requestId.toString());
+        expect.soft(data).toContain(this.newCompanyName);
+        expect.soft(data).toContain("Needs Correction");
+     const  firstrequestId= data[0].trim();
+     table.clickOnCellContents("TCA ID", firstrequestId);
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+    CSReporter.pass("Navigated back to the Request page after clicking on the back button.");
     }
 }

@@ -149,4 +149,10 @@ export class TCARequestInformation extends CSBasePage {
         await this.backButton.waitForDetached(); // Wait for the Back button to be removed from the DOM, indicating navigation
         CSReporter.info('Clicked Back button on Request Information page');
     }
+
+     public async clickNextButton(): Promise<TCASelectTasks> {
+        CSReporter.info("Clicking on the Next Button");
+        await this.nextButton.click();
+        CSReporter.debug("Clicked the button and waiting for the page to load.");
+        await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
 }

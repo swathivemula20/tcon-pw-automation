@@ -139,4 +139,12 @@ export class TCARequestReview extends CSBasePage {
         await this.submitButton.click();
         CSReporter.info('Request submitted');
     }
-}
+
+    public async getRequestId(){
+        await this.tcaRequestIDValue.waitForVisible();
+        const requestId = await this.tcaRequestIDValue.innerText();
+        CSReporter.info(`Request ID: ${requestId}`);
+        return requestId;
+    }
+    }
+
