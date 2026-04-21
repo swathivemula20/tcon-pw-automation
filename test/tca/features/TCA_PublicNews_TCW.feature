@@ -6,7 +6,7 @@ Feature: TCA AdminNews Display Validations
   @smoke @TCA @AdminNews @PublicPreLogin
   Scenario: Verify that a user can login successfully to TCA and add New to view PreLogin
     Given I navigate to the TCA
-    Then I login to TCA with user "<Username>" and password "<Password>" 
+    And I login to TCA with CPU user "<Username>"
     And click on Admin Module
     Then User navigates to admin news tab and click on Add news
     And User enters News Headline and Description in Add News screen
@@ -21,8 +21,8 @@ Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet":
 @TCA @AdminNews @DeleteNews
 Scenario: Admin Tab_Add News_In_Active for PreLogin
    Given I navigate to the TCA
-    Then I login to TCA with user "<Username>" and password "<Password>" 
-    And click on Admin Module
+   And I login to TCA with CPU user "<Username>"
+   And click on Admin Module
    And User update News status
    And User Delete News status
    Given I navigate to the TCW

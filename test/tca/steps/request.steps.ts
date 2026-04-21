@@ -11,6 +11,8 @@ import { TCARequestReview } from "../pages/requestsModule/TCARequestReview";
 import { faker } from "@faker-js/faker";
 import { AddDealsCard } from "../pages/requestsModule/cards/AddDealsCard";
 import { TCARequestSummary } from "../pages/requestsModule/TCARequestSummary";
+import { AddUsersCard } from "../pages/requestsModule/cards/AddUsersCard";
+import { CTSDropDownUtility } from "../pages/utilities/CTS_DropDownUtility";
 
 @StepDefinitions
 export class RequestSteps{ 
@@ -18,7 +20,7 @@ export class RequestSteps{
     private requestPage!: TCARequestsPage;
     
     @Page('tca-module-navigation')
-    private readonly moduleNav!: TCAModuleNavigation;
+    private readonly moduleNav = new TCAModuleNavigation();
 
     @Page('tca-requests-information')
     private requestInformationPage!: TCARequestInformation;
@@ -41,6 +43,9 @@ export class RequestSteps{
     @Page('tca-add-deals-card')
     private addDealsCard!: AddDealsCard;
 
+    @Page('tca-add-users-card')
+    private addUsersCard!: AddUsersCard;
+
     public readonly randomCompanyName: string = "QA Automation Company" + faker.string.numeric(8);
     public readonly randomUserName: string = "QA Automationg User" + faker.string.numeric(8);
     public readonly randomBPMId: string = faker.string.numeric(5);
@@ -51,6 +56,7 @@ export class RequestSteps{
     public newRelationshipMananger: string = "";
     public newDealKeys:string[] = []; 
     public appAccesses:string[] = [];
+    public newUserComparisonData: string[][] = [];
 
     @CSBDDStepDef("I click on Requests Module")
     async clickInRequestsModule() {
@@ -142,6 +148,27 @@ export class RequestSteps{
         this.requestTasksPage = await this.selectTasksPage.clickNextButton();
         expect(await this.requestTasksPage.expandAddCompany.isVisible()).toBeTruthy();
         CSReporter.pass(`Navigated to the Request Tasks page successfully after clicking Add Company.`);
+    }
+
+    @CSBDDStepDef("I click on Add Users")
+    async clickAddUsersTasks(){
+        CSReporter.info(`Clicking on Add Users`);
+        await this.selectTasksPage.clickAddUsersCheckbox();
+        expect(await this.selectTasksPage.addUsersCheckbox.isChecked()).toBeTruthy();
+    }
+
+    @CSBDDStepDef("I search for the company {string} and click Next")
+    async searchForCompanyInTasksAndClickNext(name: string){
+        await this.selectTasksPage.searchCompanyTextbox.pressSequentially(name);
+        const search = new CTSDropDownUtility();
+        await search.waitForPageLoad();
+        await search.waitForPageReady();
+        this.newCompanyName = (await search.selectOption(name)).split('(')[0].trim();
+        await search.dropdownRoot.waitForDetached();
+
+        this.requestTasksPage = await this.selectTasksPage.clickNextButton();
+        expect(await this.requestTasksPage.activeStepIcon.isVisible()).toBeTruthy();
+        CSReporter.pass(`Navigated to the Request Tasks page successfully.`);
     }
 
     @CSBDDStepDef("I expand the Add Company card")
@@ -238,6 +265,77 @@ export class RequestSteps{
         CSReporter.pass("Successfully added the deals.");
     }
 
+    @CSBDDStepDef("I expand the Add Users section")
+    async expandAddUsers(){
+        CSReporter.debug("Expanding the Add Users via the toggle");
+        this.addUsersCard = await this.requestTasksPage.clickExpandAddUsers();
+        CSReporter.pass(`Expanded the Add Users card successfully.`);
+    }
+    
+    @CSBDDStepDef("I add {string} random users with the application access {string} and click save")
+    async addRandomUsersToCompanyAndSave(numberOfUsers: number, access: string){
+        for(let i = 0; i < numberOfUsers; i++){
+            await this.addUserToCompanyAndSave(access);
+            await this.addUsersCard.clickAddUserButton();
+        }
+    }
+
+    @CSBDDStepDef("I add a user with the application access {string} and click save")
+    async addUserToCompanyAndSave(access: string){
+        this.appAccesses = access.split(',');
+        let userData: string[] = [];
+        CSReporter.debug(`Begun creating a user with the application access ${this.appAccesses}`);
+        await this.addUsersCard.firstNameTextbox.fill("QA user " + faker.string.numeric(5));
+        const firstName = await this.addUsersCard.firstNameTextbox.getAttribute("value") || ""; 
+        userData.push(firstName);
+        await this.addUsersCard.lastNameTextbox.fill("Automation Testing");
+        const lastName = await this.addUsersCard.lastNameTextbox.getAttribute("value") || "";
+        userData.push(lastName);
+        await this.addUsersCard.primaryPhoneTextbox.fill(faker.phone.number());
+        userData.push(await this.addUsersCard.primaryPhoneTextbox.getAttribute("value") || "");
+        await this.addUsersCard.secondaryPhoneTextbox.fill(faker.phone.number());
+        userData.push(await this.addUsersCard.secondaryPhoneTextbox.getAttribute("value") || "");
+        await this.addUsersCard.emailTextbox.fill(faker.internet.email());
+        userData.push(await this.addUsersCard.emailTextbox.getAttribute("value") || "");
+        const username = await this.addUsersCard.genereateUserName();
+        userData.push(`${firstName} ${lastName} | ${username}`);
+        userData = userData.concat(this.appAccesses);
+        CSReporter.debug("User data filled in with: " + userData);
+        for(const dirtyAccess of this.appAccesses){
+            const appAccess = dirtyAccess.trim();   
+            CSReporter.debug(`Toggling Access ${appAccess} for the new user`);
+            switch(appAccess){
+                case "Account Activity":
+                    // Expands the Account Activity Toggle and expands the details
+                    await this.addUsersCard.accessAccountActivityToggle.click();
+                    await this.addUsersCard.expandAccountActivityToggle.waitForVisible();
+                    expect(await this.addUsersCard.accessAccountActivityToggle.getAttribute("class")).toContain("--on");
+                    await this.addUsersCard.expandAccountActivityToggle.click();
+                    await this.addUsersCard.searchInputTextbox.waitForVisible();
+                    // Selects all the available accounts for the user and saves
+                    await this.addUsersCard.addAllButton.click();
+                    await this.addUsersCard.getAccessTable();
+                    break;
+                case "Account Statements":
+                    // Expands the Account Statement Toggle and expands the details
+                    await this.addUsersCard.accessAccountStatementToggle.click();
+                    await this.addUsersCard.expandAccountStatementToggle.waitForVisible();
+                    expect(await this.addUsersCard.accessAccountStatementToggle.getAttribute("class")).toContain("--on");
+                    await this.addUsersCard.expandAccountStatementToggle.click();
+                    await this.addUsersCard.searchInputTextbox.waitForVisible();
+                    // Selects all the available accounts for the user and saves
+                    await this.addUsersCard.addAllButton.click();
+                    await this.addUsersCard.getAccessTable();
+                    break;
+                default:
+                    throw new Error(`Access type ${appAccess} not available.`);
+            }
+        }
+        await this.addUsersCard.saveButton.click();
+        await this.addUsersCard.addUserButton.waitForVisible();
+        this.newUserComparisonData.push(userData);
+    }
+
     @CSBDDStepDef("I click on Next to navigate to the Review page")
     async clickNextToNavigateToReviewPage(){
         CSReporter.debug(`Clicking on Next to navigate to the Review page`);
@@ -270,15 +368,38 @@ export class RequestSteps{
         CSReporter.pass('Verified that the new company data was shown in the request review.');
     }
 
+    @CSBDDStepDef("I verify that the Request Details of the new users created are displayed correctly on the Review")
+    async verifyNewUsersDetailsInReview(){
+        const userCard = await this.requestReviewPage.getReviewSummaryCard(`Add Users`);
+
+        const userInfo = (await userCard.getSummaryCardInfo()).sort();
+        
+        CSReporter.info(`Started verifying that the company data lines up...`);
+        await this.requestReviewPage.bpmInstanceIDLabel.waitForVisible();
+        expect.soft(await this.requestReviewPage.bpmInstanceIDValue.innerText()).toContain(this.newBPMId.toString());
+
+        for (const newUser of this.newUserComparisonData){
+            for(const userData of newUser){
+                CSReporter.debug(userData + " is found in " + userInfo);
+                expect.soft(userInfo).toContain(userData);
+            }      
+        }
+        
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('Verified that the new user data was shown in the request review.');
+    }
+
     @CSBDDStepDef("I submit the request")
     async clickSubmitButton(){
         const date = new Date();
         CSReporter.debug(`Clicking on the Submit button to submit the request`);
         await this.requestReviewPage.clickSubmitButton();
+        await this.requestReviewPage.okButton.waitForVisible();
         await this.requestReviewPage.okButton.click();
         await this.requestReviewPage.okButton.waitForDetached();
         CSReporter.pass(`Clicked on the Submit button to submit the request successfully.`);
         await this.requestPage.waitForPageLoad();
+        await this.requestPage.waitForPageReady();
         CSReporter.debug(`Looking for the request ${this.newBPMId.toString()} on the table...`);
         const table = await this.requestPage.getRequestTable();
         const data = await table.getRowData("BPM Instance ID", this.newBPMId.toString());
@@ -335,6 +456,27 @@ export class RequestSteps{
         CSReporter.pass('Verified that the new company data was shown in the request.');
     }
 
+    @CSBDDStepDef("I verify that the Request Details of the new users created are displayed correctly on the summary")
+    async verifyNewUserDetailsInSummary(){
+        CSReporter.info(`Verifying the Request Summary page....`);
+        
+        const userCard = await this.requestSummaryPage.getReviewSummaryCard(`Add Users`);
+
+        const userInfo = (await userCard.getSummaryCardInfo()).sort();
+        CSReporter.debug(`Started verifying that the user data lines up...`);
+        await this.requestSummaryPage.bpmInstanceIDLabel.waitForVisible();
+        expect.soft(await this.requestSummaryPage.bpmInstanceIDValue.innerText()).toContain(this.newBPMId.toString());
+
+        for (const newUser of this.newUserComparisonData){
+            for(const userData of newUser){
+                expect.soft(userInfo).toContain(userData);
+            }      
+        }
+        
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('Verified that the new user data was shown in the request.');
+    }
+
     @CSBDDStepDef("I verify that the labels of the In Review summary are displayed correctly with a new company request")// TODO split this between the universal labels always found for checking in Review/Needs Review, and the application specific stuff
     async verifyNewCompanyLabelValidation(){
         CSReporter.debug(`Started verifying that the company data lines up...`);
@@ -377,7 +519,9 @@ export class RequestSteps{
         await this.requestSummaryPage.confirmOkButton.click();
         await this.requestSummaryPage.confirmOkButton.waitForDetached();
         await this.requestPage.waitForPageLoad();
+        await this.requestPage.waitForPageReady();
         CSReporter.pass("Navigated back to the Request page after clicking on the Ok button.");
+        
         const table = await this.requestPage.getRequestTable();
         const data = await table.getRowData("BPM Instance ID", this.newBPMId.toString());
         expect.soft(data).toContain(this.newCompanyName);
@@ -397,6 +541,7 @@ export class RequestSteps{
         await this.requestSummaryPage.confirmOkButton.click();
         await this.requestSummaryPage.confirmOkButton.waitForDetached();
         await this.requestPage.waitForPageLoad();
+        await this.requestPage.waitForPageReady();
         CSReporter.pass("Navigated back to the Request page after clicking on the Ok button.");
         
         const table = await this.requestPage.getRequestTable();
@@ -417,6 +562,7 @@ export class RequestSteps{
         await this.requestSummaryPage.confirmOkButton.click();
         await this.requestSummaryPage.confirmOkButton.waitForDetached();
         await this.requestPage.waitForPageLoad();
+        await this.requestPage.waitForPageReady();
         CSReporter.pass("Navigated back to the Request page after clicking on the Confirm button.");
         
         const table = await this.requestPage.getRequestTable();

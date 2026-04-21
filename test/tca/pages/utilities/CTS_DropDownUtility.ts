@@ -21,22 +21,31 @@ export class CTSDropDownUtility extends CSBasePage {
     }
 
     public async waitForPageReady(): Promise<void> {
+        let timeout: number = Number(process.env.ACTION_TIMEOUT) || 10000;
+        let length: number = -1;
         await this.dropdownRoot.waitForVisible();
+        do{ // Sometimes the drop down takes a moment to populate the options after becoming visible, so we wait in a loop until we see options or timeout occurs.
+            await this.page.waitForTimeout(100);
+            timeout -= 100;
+            length = (await this.dropdownRoot.subLocator(this.dropdownOption).all()).length;
+            CSReporter.info('Drop down options count: ' + length);
+        } while((length === undefined ||length <= 0) && timeout > 0)
         CSReporter.debug('The drop down was opened and is ready for interaction');
     }
 
     /***
      * Selects an option from the drop-down based on the visible text.
      */
-    public async selectOption(optionText: string): Promise<void> {
-        const options = await this.page.locator(this.dropdownOption).all();
+    public async selectOption(optionText: string): Promise<string> {
+        CSReporter.info(`Searching for option: ${optionText}`);
+        const options = await this.dropdownRoot.subLocator(this.dropdownOption).all();
         for (const option of options) {
             const text = await option.innerText();
-            CSReporter.debug(`Comparing ${text} with ${optionText}`)
-            if (text?.trim().indexOf(optionText.toUpperCase()) >=0) {
+            CSReporter.info(`Comparing ${text} with ${optionText}`)
+            if (text?.trim().toUpperCase().indexOf(optionText.toUpperCase()) >=0) {
                 await option.click();
                 CSReporter.info(`Selected option: ${optionText}`);
-                return;
+                return text.trim();
             }
         }
         throw new Error(`Option not found: ${optionText}`);

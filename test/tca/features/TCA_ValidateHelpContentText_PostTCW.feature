@@ -5,7 +5,7 @@ Feature: TCA Admin Validate Help Content Text
   @smoke @TCA @AddAdminHelpContent
   Scenario: Verify that a user can add help content with text to all modules successfully and verify the help content is displayed in TCW PostAuthentication
     Given I navigate to the TCA
-    Then I login to TCA with user "<Username>" and password "<Password>" 
+    And I login to TCA with CPU user "<Username>"
     And click on Admin Module
     Then User navigates to admin help content tab and click on Add help content
     And User adds help content for "<Category>", "Text" and Authentication Type
@@ -25,7 +25,7 @@ Feature: TCA Admin Validate Help Content Text
   @TCA @DeleteAdminHelpContent 
   Scenario: Deleting the Help Content in TCA and Validate the Help Content with text is not displayed in TCW Post Authentication
     Given I navigate to the TCA
-    Then I login to TCA with user "<Username>" and password "<Password>" 
+    And I login to TCA with CPU user "<Username>"
     And click on Admin Module
     And click on Help Content Tab
     And User update Help Content status
