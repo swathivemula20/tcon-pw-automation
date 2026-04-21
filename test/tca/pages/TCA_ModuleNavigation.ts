@@ -12,6 +12,7 @@ export class TCAModuleNavigation extends CSBasePage {
     @CSGetElement({ 
         xpath: '//*[@href="/admin"]',
         description: 'Admin Module',
+        waitForVisible: true,
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true,
@@ -22,6 +23,7 @@ export class TCAModuleNavigation extends CSBasePage {
     @CSGetElement({ 
         xpath: '//*[@href="/requests"]',
         description: 'Requests Module',
+        waitForVisible: true,
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true,
@@ -30,8 +32,9 @@ export class TCAModuleNavigation extends CSBasePage {
          public readonly requestsModule!: CSWebElement;
 
     @CSGetElement({ 
-        xpath: '//a[contains(@href, "/companies")]',
+        xpath: '//*[@href="/companies"]',
         description: 'Companies Module',
+        waitForVisible: true,
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true,
@@ -40,8 +43,9 @@ export class TCAModuleNavigation extends CSBasePage {
          public readonly companiesModule!: CSWebElement;
 
     @CSGetElement({ 
-        xpath: '//a[contains(@href, "/users")]',
+        xpath: '//*[@href="/users"]',
         description: 'Users Module',
+        waitForVisible: true,
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true,
@@ -80,6 +84,7 @@ export class TCAModuleNavigation extends CSBasePage {
      * @returns A new instance to interact with the Requests Page after successful admin click
      */
     public async clickRequestsButton() {
+        await this.requestsModule.waitForVisible(); // Wait isn't enough so I had to put a second one in
         await this.requestsModule.click();
         CSReporter.info(`Requests button clicked`);
         await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
