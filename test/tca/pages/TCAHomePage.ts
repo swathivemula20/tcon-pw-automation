@@ -105,7 +105,6 @@ export class TCAHomePage extends CSBasePage {
 
     public async waitforPageReady(){
         await this.page.waitForLoadState('visible', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
-        await this.page.waitForTimeout(30000); // Wait for any potential page load animations or transitions
         await this.homePageHeader.waitForVisible(this.config.getNumber('NAVIGATION_TIMEOUT', 10000));
         await this.homePageFooter.waitForVisible(this.config.getNumber('NAVIGATION_TIMEOUT', 10000));
         await this.homePageSideBar.waitForVisible(this.config.getNumber('NAVIGATION_TIMEOUT', 10000));

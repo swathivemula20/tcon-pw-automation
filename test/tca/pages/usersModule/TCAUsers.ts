@@ -85,7 +85,7 @@ export class TCAUsersPage extends CSBasePage {
         xpath: '//span[contains(text(), "EXPORT RESULTS")]', //TODO: update when Levi update code
         description: 'Export Results',
         waitForClickable: true,
-        timeout: Number(process.env.ACTION_TIMEOUT) || 20000,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true
     })
         public readonly exportResults!: CSWebElement;
@@ -98,8 +98,9 @@ export class TCAUsersPage extends CSBasePage {
     }
 
     public async waitForPageReady(){
-        await this.page.waitForTimeout(10000); // Wait for any potential page load animations or transitions
+        await this.page.waitForLoadState('domcontentloaded', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
         await this.searchButton.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+        await this.tableUtility.waitForPageReady();
     }
 
     /**
@@ -108,7 +109,6 @@ export class TCAUsersPage extends CSBasePage {
      */
     public async getUsersTable(): Promise<CTSTableUtility> {
         await this.tableUtility.waitForPageReady();
-        await this.page.locator('table tr').all();
         return this.tableUtility;
     }
 

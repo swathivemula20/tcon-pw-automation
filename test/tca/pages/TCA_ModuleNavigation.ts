@@ -87,7 +87,6 @@ export class TCAModuleNavigation extends CSBasePage {
         await this.requestsModule.waitForVisible(); // Wait isn't enough so I had to put a second one in
         await this.requestsModule.click();
         CSReporter.info(`Requests button clicked`);
-        await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
         const newPage = new TCARequestsPage();
         await newPage.waitForPageLoad();
         await newPage.waitForPageReady();
@@ -102,7 +101,6 @@ export class TCAModuleNavigation extends CSBasePage {
     public async clickUsersButton() {
         await this.usersModule.click();
         CSReporter.info(`Users button clicked`);
-        await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
         const newPage = new TCAUsersPage();
         await newPage.waitForPageLoad();
         await newPage.waitForPageReady();
@@ -117,7 +115,6 @@ export class TCAModuleNavigation extends CSBasePage {
     public async clickCompaniesButton() {
         await this.companiesModule.click();
         CSReporter.info(`Companies button clicked`);
-        await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
         const newPage = new TCACompaniesPage();
         await newPage.waitForPageLoad();
         await newPage.waitForPageReady();

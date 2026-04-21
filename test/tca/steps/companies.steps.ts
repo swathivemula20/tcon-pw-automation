@@ -27,7 +27,7 @@ export class CompanySteps{
         expect.soft(await this.companiesPage.searchCompanyField.getAttribute("placeholder")).toContain("Search for Company Code or Company Name or Trust Account or Internal ID or Deal Key or Deal Name");
         expect.soft(await this.companiesPage.searchCompanyLabel.innerText()).toContain("Company");
         expect.soft(await this.companiesPage.searchCompanyInstructions.innerText()).toContain("Type at least 3 characters to start searching");
-        expect.soft(await this.companiesPage.searchStatusLabel.innerText()).toContain("");
+        expect.soft(await this.companiesPage.searchStatusLabel.innerText()).toContain("Status");
         expect.soft(await this.companiesPage.searchStatusDropdown.innerText()).toContain("All");
         //expect.soft(await this.companiesPage.searchButton.innerText()).toContain("SEARCH");
         expect.soft(await this.companiesPage.clearButton.innerText()).toContain("CLEAR SEARCH");
