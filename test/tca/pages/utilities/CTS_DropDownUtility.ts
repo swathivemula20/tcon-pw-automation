@@ -21,8 +21,8 @@ export class CTSDropDownUtility extends CSBasePage {
     }
 
     public async waitForPageReady(): Promise<void> {
-        let timeout = Number(process.env.ACTION_TIMEOUT) || 10000;
-        let length: any = -1;
+        let timeout: number = Number(process.env.ACTION_TIMEOUT) || 10000;
+        let length: number = -1;
         await this.dropdownRoot.waitForVisible();
         do{ // Sometimes the drop down takes a moment to populate the options after becoming visible, so we wait in a loop until we see options or timeout occurs.
             await this.page.waitForTimeout(100);
