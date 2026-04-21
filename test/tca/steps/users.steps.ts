@@ -1,8 +1,9 @@
 import { CSBDDStepDef, Page, StepDefinitions } from "@computershare.cct/cs-playwright-test-framework";
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
+import { TCAModuleNavigation } from "../pages/TCA_ModuleNavigation";
 import { TCAUsersPage } from "../pages/usersModule/TCAUsers";
 import { expect } from "playwright/test";
-import { TCAModuleNavigation } from "../pages/TCA_ModuleNavigation";
+
 
 @StepDefinitions
 export class UserSteps{ 

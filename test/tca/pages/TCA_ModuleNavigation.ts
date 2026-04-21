@@ -4,13 +4,15 @@ import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/repo
 import { TCAAdminNews } from './adminModule/TCA_AdminNews';
 import { TCARequestsPage } from './requestsModule/TCARequests';
 import { TCAUsersPage } from './usersModule/TCAUsers';
+import { TCACompaniesPage } from './companiesModule/TCACompanies';
+
 
 @CSPage('tca-module-navigation')
 export class TCAModuleNavigation extends CSBasePage {
     @CSGetElement({ 
         xpath: '//*[@href="/admin"]',
         description: 'Admin Module',
-        waitForVisible: true,
+        waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true,
         
@@ -18,19 +20,19 @@ export class TCAModuleNavigation extends CSBasePage {
          public readonly adminModule!: CSWebElement;
 
     @CSGetElement({ 
-        css: 'a[href="/requests"]',
+        xpath: '//*[@href="/requests"]',
         description: 'Requests Module',
-        waitForVisible: true,
-        timeout: Number(process.env.NAVIGATION_TIMEOUT) || 10000,
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true,
         
     })
          public readonly requestsModule!: CSWebElement;
 
     @CSGetElement({ 
-        xpath: '//*[@href="/companies"]',
+        xpath: '//a[contains(@href, "/companies")]',
         description: 'Companies Module',
-        waitForVisible: true,
+        waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true,
         
@@ -38,9 +40,9 @@ export class TCAModuleNavigation extends CSBasePage {
          public readonly companiesModule!: CSWebElement;
 
     @CSGetElement({ 
-        xpath: '//*[@href="/users"]',
+        xpath: '//a[contains(@href, "/users")]',
         description: 'Users Module',
-        waitForVisible: true,
+        waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true,
         
@@ -78,7 +80,6 @@ export class TCAModuleNavigation extends CSBasePage {
      * @returns A new instance to interact with the Requests Page after successful admin click
      */
     public async clickRequestsButton() {
-        await this.requestsModule.waitForVisible(); // Wait isn't enough so I had to put a second one in
         await this.requestsModule.click();
         CSReporter.info(`Requests button clicked`);
         await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
@@ -89,7 +90,7 @@ export class TCAModuleNavigation extends CSBasePage {
         return newPage;
     }
 
-    /**
+   /**
      * Clicks on the Users Button
      * @returns A new instance to interact with the Users Page after successful admin click
      */
@@ -101,6 +102,21 @@ export class TCAModuleNavigation extends CSBasePage {
         await newPage.waitForPageLoad();
         await newPage.waitForPageReady();
         CSReporter.pass('Navigated to Trust Connect Users Page');
+        return newPage;
+    }
+
+    /**
+     * Clicks on the Companies Button
+     * @returns A new instance to interact with the Companies Page after successful admin click
+     */
+    public async clickCompaniesButton() {
+        await this.companiesModule.click();
+        CSReporter.info(`Companies button clicked`);
+        await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
+        const newPage = new TCACompaniesPage();
+        await newPage.waitForPageLoad();
+        await newPage.waitForPageReady();
+        CSReporter.pass('Navigated to Trust Connect Companies Page');
         return newPage;
     }
 
