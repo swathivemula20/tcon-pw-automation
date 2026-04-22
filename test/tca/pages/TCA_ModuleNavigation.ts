@@ -12,7 +12,7 @@ export class TCAModuleNavigation extends CSBasePage {
     @CSGetElement({ 
         xpath: '//*[@href="/admin"]',
         description: 'Admin Module',
-        waitForVisible: true,
+        waitForVisible: true, //: Todo - test whether we need the additional wait for visible or if the wait for clickable is sufficient on its own
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true,
@@ -23,7 +23,7 @@ export class TCAModuleNavigation extends CSBasePage {
     @CSGetElement({ 
         xpath: '//*[@href="/requests"]',
         description: 'Requests Module',
-        waitForVisible: true,
+        waitForVisible: true, //: Todo - test whether we need the additional wait for visible or if the wait for clickable is sufficient on its own
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true,
@@ -34,7 +34,7 @@ export class TCAModuleNavigation extends CSBasePage {
     @CSGetElement({ 
         xpath: '//*[@href="/companies"]',
         description: 'Companies Module',
-        waitForVisible: true,
+        waitForVisible: true, //: Todo - test whether we need the additional wait for visible or if the wait for clickable is sufficient on its own
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true,
@@ -45,7 +45,7 @@ export class TCAModuleNavigation extends CSBasePage {
     @CSGetElement({ 
         xpath: '//*[@href="/users"]',
         description: 'Users Module',
-        waitForVisible: true,
+        waitForVisible: true, //: Todo - test whether we need the additional wait for visible or if the wait for clickable is sufficient on its own
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true,
