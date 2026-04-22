@@ -82,20 +82,13 @@ export class TCAUsersPage extends CSBasePage {
         public readonly clearButton!: CSWebElement;      
 
     @CSGetElement({ 
-        css: '.ctsjv-u-text-align-right.pt-3.pos-relative .ctsjv-button--simple',
+        xpath: '//span[contains(text(), "EXPORT RESULTS")]', //TODO: update when Levi update code
         description: 'Export Results',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true
     })
         public readonly exportResults!: CSWebElement;
-
-
-
-    public async waitForPageReady(){
-        return await this.searchButton.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
-    }
-
 
         
     private readonly tableUtility: CTSTableUtility = new CTSTableUtility();      
@@ -104,6 +97,11 @@ export class TCAUsersPage extends CSBasePage {
         CSReporter.debug('Trust Connect Admin Users Page elements initialized');
     }
 
+    public async waitForPageReady(){
+        await this.page.waitForLoadState('domcontentloaded', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
+        await this.searchButton.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+        await this.tableUtility.waitForPageReady();
+    }
 
     /**
      * Checks that the Users Table is ready for interaction and returns the table utility object to interact with it
@@ -113,4 +111,6 @@ export class TCAUsersPage extends CSBasePage {
         await this.tableUtility.waitForPageReady();
         return this.tableUtility;
     }
+
+
 }

@@ -101,9 +101,14 @@ export class TCAHomePage extends CSBasePage {
         CSReporter.debug('Trust Connect Admin Home Page elements initialized');
 
     }
-    public async waitForPageReady(){
-        this.homePageHeader.waitForVisible();
-        CSReporter.debug("The Home Page header loaded properly.");
+
+
+    public async waitforPageReady(){
+        await this.page.waitForLoadState('visible', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
+        await this.homePageHeader.waitForVisible(this.config.getNumber('NAVIGATION_TIMEOUT', 10000));
+        await this.homePageFooter.waitForVisible(this.config.getNumber('NAVIGATION_TIMEOUT', 10000));
+        await this.homePageSideBar.waitForVisible(this.config.getNumber('NAVIGATION_TIMEOUT', 10000));
+        CSReporter.info('Trust Connect Admin Home Page loaded successfully');
     }
 
     /***
