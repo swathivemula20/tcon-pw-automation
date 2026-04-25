@@ -150,9 +150,6 @@ export class TCARequestInformation extends CSBasePage {
         CSReporter.info('Clicked Back button on Request Information page');
     }
 
-     public async clickNextButton(): Promise<TCASelectTasks> {
-        CSReporter.info("Clicking on the Next Button");
-        await this.nextButton.click();
-        CSReporter.debug("Clicked the button and waiting for the page to load.");
-        await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
+     
+    
 }

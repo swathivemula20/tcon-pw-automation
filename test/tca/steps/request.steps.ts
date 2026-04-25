@@ -451,7 +451,54 @@ export class RequestSteps{
         expect.soft(data).toContain("Needs Correction");
      const  firstrequestId= data[0].trim();
      table.clickOnCellContents("TCA ID", firstrequestId);
+     expect(await this.requestInformationPage.nextButton.isEnabled()).toBeTruthy();
+        this.selectTasksPage = await this.requestInformationPage.clickNextButton();
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+    CSReporter.pass("Navigated back to the Request page after clicking on the back button.");
+
+    }
+
+
+   @CSBDDStepDef("change the {String} and click on save")
+    async modifyCompanyDetails(relationshipManager: string){
+      await this.requestTasksPage.clickExpandAddCompany();
+        CSReporter.pass(`Expanded the Add Company card successfully.`);
+        await this.requestTasksPage.clickEditButton();
+        CSReporter.debug(`Selecting ${relationshipManager} as the Relationship Manager`);
+        const dropdown = await this.companyInfoCard.inputRelationshipManagerText(relationshipManager.trim());
+        expect(dropdown.dropdownRoot.isVisible).toBeTruthy();
+        await dropdown.selectOption(relationshipManager.trim());
+        CSReporter.pass(`Selected ${relationshipManager} as the Relationship Manager successfully.`);
+        this.newRelationshipMananger = (await this.companyInfoCard.relationshipManagerTextBoxBy.inputValue()).split('(')[0].trim();
+        await this.companyInfoCard.clickSaveButton();
+        CSReporter.pass(`Saved the changes to the company info successfully.`);
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
     CSReporter.pass("Navigated back to the Request page after clicking on the back button.");
     }
+
+    @CSBDDStepDef("add a deal {String} and click on save")
+    async modifyDealKey(dealKey: string){
+      this.addDealsCard = await this.requestTasksPage.clickExpandAddDeals();
+        CSReporter.pass(`Expanded the Add Company Deals card successfully.`);
+        this.newDealKeys = dealKey.split(',');
+        CSReporter.debug(`Searching for all the deal keys ${this.newDealKeys}`);
+        for(const dirtyDeal of this.newDealKeys){
+            const dealButton = await this.addDealsCard.addDealButton.isVisible()
+            CSReporter.info(`Looking for the deal button: ${dealButton}`);
+            if(dealButton){
+                await this.addDealsCard.clickAddDealButton();
+            }
+            const deal = dirtyDeal.trim();
+            CSReporter.info(`Searching for the deal ${deal}`);
+            const dropdown = await this.addDealsCard.enterTextIntoDealKeyInput(deal);
+            await dropdown.selectOption(deal);
+            await this.addDealsCard.trustAccountCount.waitForVisible();
+            const trustAccounts = await this.addDealsCard.getTrustAccountListTexts();
+            expect(trustAccounts.length).toBeGreaterThan(0);
+            CSReporter.info("Clicked on the Save button to confirm the additions.")
+            await this.addDealsCard.clickSaveButton();
+            CSReporter.debug(`Saved the Deal ${deal}.`);
+        }
+        CSReporter.pass("Successfully added the deals.");
+}
 }

@@ -6,7 +6,7 @@ Feature: TCA New Company Requests
 @TCA @company @deal @create
 Scenario: Create a New Company with Deals and Send back for Corrections
     Given I navigate to the TCA
-    And I login to TCA with user "<Username>" and password "<Password>" 
+    And I login to TCA with CPU user "<Username>"
     When I click on Requests Module
     Then I click on New Request Button
     And I enter a BPM Instance ID and click Next
@@ -23,7 +23,7 @@ Scenario: Create a New Company with Deals and Send back for Corrections
     Then I submit the request
     And I log out of Trust Connect Admin  
     When I navigate to the TCA
-    And I login to TCA with user "<OpUsername>" and password "<OpPassword>" 
+    And I login to TCA with CPU user "<OpUsername>"
     Then I click on Requests Module
     And I look for the last request created in the table and click on it
     And I verify that the Request Details of the new company created are displayed correctly on the summary
@@ -37,17 +37,17 @@ Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet":
 @TCA @company @deal @create @corrections
 Scenario: Create a New Company with Deals, Send back for Corrections and Resubmit
     Given I navigate to the TCA
-    And I login to TCA with user "<Username>" and password "<Password>" 
+    And I login to TCA with CPU user "<Username>"
      When I click on Requests Module
      Then I search for the request created in the previous scenario in the table and click on it
-     And Modify the company details and click on save
-     And Modify the company deals and click on save
+     And change the "MATTHEW AUSTIN" and click on save
+     And add a deal"55317" and click on save
      Then I click on Next to navigate to the Review page
      And I verify that the Request Details of the new company created are displayed correctly on the Review
      Then I submit the request
      And I log out of Trust Connect Admin  
      When I navigate to the TCA
-     And I login to TCA with user "<OpUsername>" and password "<OpPassword>" 
+     And I login to TCA with CPU user "<OpUsername>"
      Then I click on Requests Module
      And I look for the last request created in the table and click on it
      And I verify that the Request Details of the new company created are displayed correctly on the summary

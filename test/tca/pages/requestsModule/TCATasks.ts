@@ -31,6 +31,18 @@ export class TCATasks extends CSBasePage {
     public readonly backButton!: CSWebElement;
 
     @CSGetElement({ 
+        xpath: '//div[text()="Edit"]',
+        description: 'Edit Button',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+        alternativeLocators: [
+            'css:a[href="/requests"]',
+        ]
+    })
+    public readonly editButton!: CSWebElement;
+
+    @CSGetElement({ 
         xpath: '//button[@data-testid="next-button"]',
         description: 'Next Button',
         waitForVisible: true,
@@ -121,5 +133,18 @@ export class TCATasks extends CSBasePage {
         await newCard.waitForPageLoad(); 
         await newCard.waitForPageReady();  
         return newCard;
+    }
+     /***    
+     * Edits the request by clicking on the Edit button and navigates to the Review page
+     * @returns an instance of the TCARequestReview page object for interactions with the page after clicking Edit
+     */
+    public async clickEditButton(): Promise<TCARequestReview> {
+        await this.editButton.click();
+        // Wait for potential navigation or page update after clicking Edit
+        const newPage = new TCARequestReview();
+        await newPage.waitForPageLoad();
+        await newPage.waitForPageReady();
+        CSReporter.debug('Navigated to Review page after clicking Edit on Tasks page');
+        return newPage;
     }
 }

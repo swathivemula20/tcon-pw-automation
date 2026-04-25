@@ -130,12 +130,6 @@ export class TCARequestsPage extends CSBasePage {
         await requestInformationPage.waitForPageReady();
         return requestInformationPage;
     }
-  public async (): Promise<TCARequestInformation> {
-        await this.newRequestButton.click();
-        const requestInformationPage = new TCARequestInformation();
-        CSReporter.info('Clicked on New Request Button');
-        await requestInformationPage.waitForPageReady();
-        return requestInformationPage;
-    }
+ 
 
 }
