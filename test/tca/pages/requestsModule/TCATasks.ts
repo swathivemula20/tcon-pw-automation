@@ -5,6 +5,7 @@ import { TCASelectTasks } from './TCASelectTasks';
 import { TCARequestReview } from './TCARequestReview';
 import { CompanyInfoCard } from './cards/CompanyInfoCard';
 import { AddDealsCard } from './cards/AddDealsCard';
+import { AddUsersCard } from './cards/AddUsersCard';
 
 @CSPage('tca-request-tasks')
 export class TCATasks extends CSBasePage {
@@ -72,6 +73,15 @@ export class TCATasks extends CSBasePage {
     })
     public readonly expandAddDeals!: CSWebElement;
 
+    @CSGetElement({
+        xpath: "//*[@aria-label='Expand Add Users']",
+        description: 'Add Users Toggle',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly expandAddUsers!: CSWebElement;
+
 	private readonly expandSectionRootBy: string = ".ctsjv-section:focus-within";
 
     protected initializeElements(): void {
@@ -134,6 +144,7 @@ export class TCATasks extends CSBasePage {
         await newCard.waitForPageReady();  
         return newCard;
     }
+
      /***    
      * Edits the request by clicking on the Edit button and navigates to the Review page
      * @returns an instance of the TCARequestReview page object for interactions with the page after clicking Edit
@@ -146,5 +157,19 @@ export class TCATasks extends CSBasePage {
         await newPage.waitForPageReady();
         CSReporter.debug('Navigated to Review page after clicking Edit on Tasks page');
         return newPage;
+
+
+    /***    
+     * Expands the Add Users section
+     * @returns an instance of the AddUsersCard page object for interactions with the card after expanding the section
+     */
+    public async clickExpandAddUsers(): Promise<AddUsersCard>{
+        await this.expandAddUsers.click();
+        CSReporter.info('Clicked on Expand Add Users to expand the section');
+        const newCard = new AddUsersCard();
+        await newCard.waitForPageLoad(); 
+        await newCard.waitForPageReady();  
+        return newCard;
+
     }
 }

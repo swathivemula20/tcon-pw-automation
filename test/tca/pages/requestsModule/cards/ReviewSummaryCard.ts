@@ -9,7 +9,7 @@ export class ReviewSummaryCard extends CSBasePage {
 	private readonly requestStatusBy: string = ".home-card .ctsjv-status-badge";
 	private readonly viewDetailsButtonBy: string = "div[data-testid='view-details-button']";
 
-    private readonly cardLabelsAndValuesBy: string = "div[class*='-card'] .rev-label, div[class*='-card'] .rev-value"
+    private readonly cardLabelsAndValuesBy: string = "div[class*='-card'] .rev-label, div[class*='-card'] .rev-value, div[class*='-card'] .ctsjv-table__cell";
 
 	private readonly sectionRoot: any;
     
@@ -31,7 +31,7 @@ export class ReviewSummaryCard extends CSBasePage {
     /***
      * Clicks the View Details button on the card to open a popup with more details about the summary information.
      */
-    public async clickViewDetails(){ // TODO return a popup object for the summary details card
+    public async clickViewDetails(){ // TODO return a popup object for the summary details card and update to allow to find specific view details links
         const viewDetailsButton = this.sectionRoot.locator(this.viewDetailsButtonBy);
         await viewDetailsButton.waitFor({ state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 });
         await viewDetailsButton.highlight();
@@ -44,6 +44,12 @@ export class ReviewSummaryCard extends CSBasePage {
      */
     public async getSummaryCardInfo(): Promise<string[]>{ // TODO: eventually replace this with some thing a bit more specific for each card type
         const texts: string[] = [];
+        if(await this.sectionRoot.locator(this.requestDetailTitleBy).first().isVisible()){
+            for(const element of await this.sectionRoot.locator(this.requestDetailTitleBy).all()){
+                const text = await element.innerText();
+                texts.push(text);
+            }
+        }
         for(const element of await this.sectionRoot.locator(this.cardLabelsAndValuesBy).all()){
             const text = await element.innerText();
             texts.push(text);

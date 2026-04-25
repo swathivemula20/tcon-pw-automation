@@ -8,7 +8,7 @@ import { TCWLoginPage } from './TCWLoginPage';
 export class TCWLandingPage extends CSBasePage {
 
     @CSGetElement({
-        css: 'a[href*="/help"]',
+        css: 'a[href="/help"]',
         description: 'Trust Connect Help button',
         waitForVisible: true,
         selfHeal: true
@@ -147,6 +147,11 @@ export class TCWLandingPage extends CSBasePage {
     }
 
     public async clickHelpButton() {
+        const isPopupVisible = await this.publicNewsDoneButton.isVisible().catch(() => false);
+        if (isPopupVisible) {
+            CSReporter.info('Pre-login Public News pop-up detected; dismissing before clicking Help');
+            await this.publicNewsDoneButton.click();
+        }
         await this.helpButton.waitFor({ state: 'visible', timeout: this.config.getNumber('ACTION_TIMEOUT', 10000) });
         await this.helpButton.click();
         CSReporter.info(`Help button clicked`);

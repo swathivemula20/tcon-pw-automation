@@ -102,7 +102,6 @@ export class TCALoginPage extends CSBasePage {
         await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
         const homePage = new TCAHomePage();
         await homePage.waitForPageLoad();
-        await homePage.waitForPageReady();
         CSReporter.pass('Navigated to Trust Connect Home Page');
         return homePage;
     }

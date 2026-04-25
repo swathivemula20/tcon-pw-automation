@@ -1,4 +1,4 @@
-Feature: TCW_First_Time_Client_Inquiry.feature
+Feature: TCW_First_Time_Client_Inquiry
   
 As a QA engineer
 I want to verify the Client Inquiry page is loaded as expected

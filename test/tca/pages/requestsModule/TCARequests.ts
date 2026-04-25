@@ -107,7 +107,7 @@ export class TCARequestsPage extends CSBasePage {
     }
 
     public async waitForPageReady(){
-        return await this.sendToIDPButton.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
+        return await this.sendToIDPButton.waitForVisible(this.config.getNumber('NAVIGATION_TIMEOUT', 10000));
     }
 
     /**

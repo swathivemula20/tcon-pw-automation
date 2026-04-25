@@ -97,9 +97,14 @@ export class TCWLoginPage extends CSBasePage {
     public async clickNextButton() {
         await this.nextButton.click();
         CSReporter.info(`Login button clicked`);
-        await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 100000) });
+
+        const navigationTimeout = this.config.getNumber('NAVIGATION_TIMEOUT', 100000);
+        await this.page.waitForLoadState('networkidle', { timeout: navigationTimeout });
+
         const homePage = new TCWHomePage();
         await homePage.waitForPageLoad();
+
+        // Centralized readiness check (keeps "home page is ready" logic in one place).
         await homePage.waitForPageReady();
         CSReporter.pass('Navigated to Trust Connect Home Page');
         return homePage;

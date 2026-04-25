@@ -4,7 +4,7 @@ Feature: TCA Users Validations
   I want to verify the Users Module is displayed correctly
   
   @smoke @TCA @Admin
-  Scenario Outline: Verify that the Requests page is displayed as expected
+  Scenario Outline: Verify that the Users page is displayed as expected
     Given I navigate to the TCA
     When I login to TCA with CPU user "<Username>" 
     And I click on Users Module

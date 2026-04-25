@@ -6,7 +6,7 @@ Feature: TCA Admin Validations Feature
   @smoke @TCA @Admin
   Scenario Outline: Verify that a user can login successfully to TCA
     Given I navigate to the TCA
-    Then I login to TCA with user "<Username>" and password "<Password>" 
+    And I login to TCA with CPU user "<Username>"
     And click on Admin Module
     And Validate all the table headers on News Tab
     And click on Help Content Tab
