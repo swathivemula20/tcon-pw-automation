@@ -100,6 +100,7 @@ export class TCARequestInformation extends CSBasePage {
     }
 
     public async waitForPageReady(){
+        await this.page.waitForLoadState('domcontentloaded', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
         await this.newRequestHeader.waitForVisible();
     }
 
@@ -134,7 +135,7 @@ export class TCARequestInformation extends CSBasePage {
         await this.nextButton.click();
         CSReporter.debug("Clicked the button and waiting for the page to load.");
         await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
-        // Wait for potential navigation or page update after clicking Next
+        //Wait for potential navigation or page update after clicking Next
         const selectTasksPage = new TCASelectTasks();
         await selectTasksPage.waitForPageLoad();
         await selectTasksPage.waitForPageReady();
@@ -150,6 +151,14 @@ export class TCARequestInformation extends CSBasePage {
         CSReporter.info('Clicked Back button on Request Information page');
     }
 
-     
+    public async clickNextButtonOnExistingRequest(): Promise<void> {
+        CSReporter.info("Clicking on the Next Button");
+        await this.nextButton.click();
+        CSReporter.debug("Clicked the button and waiting for the page to load.");
+        await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
+        
+        CSReporter.pass('Navigated to Select Tasks page after clicking Next on Request Information page');
+       
+    } 
     
 }

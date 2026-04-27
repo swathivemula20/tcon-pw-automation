@@ -157,7 +157,7 @@ export class TCATasks extends CSBasePage {
         await newPage.waitForPageReady();
         CSReporter.debug('Navigated to Review page after clicking Edit on Tasks page');
         return newPage;
-
+    }
 
     /***    
      * Expands the Add Users section

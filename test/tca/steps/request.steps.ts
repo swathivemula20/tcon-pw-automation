@@ -13,6 +13,7 @@ import { AddDealsCard } from "../pages/requestsModule/cards/AddDealsCard";
 import { TCARequestSummary } from "../pages/requestsModule/TCARequestSummary";
 import { AddUsersCard } from "../pages/requestsModule/cards/AddUsersCard";
 import { CTSDropDownUtility } from "../pages/utilities/CTS_DropDownUtility";
+import { time } from "console";
 
 @StepDefinitions
 export class RequestSteps{ 
@@ -596,17 +597,21 @@ export class RequestSteps{
         expect.soft(data).toContain(this.newCompanyName);
         expect.soft(data).toContain("Needs Correction");
      const  firstrequestId= data[0].trim();
-     table.clickOnCellContents("TCA ID", firstrequestId);
-     expect(await this.requestInformationPage.nextButton.isEnabled()).toBeTruthy();
-        this.selectTasksPage = await this.requestInformationPage.clickNextButton();
+     await table.clickOnCellContents("TCA ID", firstrequestId);
+    this.requestInformationPage = new TCARequestInformation();
+     //await this.requestInformationPage.waitForPageLoad();
+      await this.requestInformationPage.nextButton.waitForVisible();
+    expect(await this.requestInformationPage.nextButton.isEnabled()).toBeTruthy();
+       await this.requestInformationPage.clickNextButtonOnExistingRequest();
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
     CSReporter.pass("Navigated back to the Request page after clicking on the back button.");
 
     }
 
 
-   @CSBDDStepDef("change the {String} and click on save")
+   @CSBDDStepDef("change the {string} and click on save")
     async modifyCompanyDetails(relationshipManager: string){
+        await this.requestTasksPage.expandAddCompany.waitForVisible();
       await this.requestTasksPage.clickExpandAddCompany();
         CSReporter.pass(`Expanded the Add Company card successfully.`);
         await this.requestTasksPage.clickEditButton();
@@ -622,7 +627,7 @@ export class RequestSteps{
     CSReporter.pass("Navigated back to the Request page after clicking on the back button.");
     }
 
-    @CSBDDStepDef("add a deal {String} and click on save")
+    @CSBDDStepDef("add a deal {string} and click on save")
     async modifyDealKey(dealKey: string){
       this.addDealsCard = await this.requestTasksPage.clickExpandAddDeals();
         CSReporter.pass(`Expanded the Add Company Deals card successfully.`);
