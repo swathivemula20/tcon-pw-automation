@@ -246,7 +246,7 @@ export class RequestSteps{
 
     @CSBDDStepDef("I select the {string} deals and click save")
     async addDealsToCompanyAndSave(deals: string){
-        this.newDealKeys = deals.split(',');
+        this.newDealKeys = deals.toString().split(',');
         CSReporter.debug(`Searching for all the deal keys ${this.newDealKeys}`);
         for(const dirtyDeal of this.newDealKeys){
             const dealButton = await this.addDealsCard.addDealButton.isVisible()

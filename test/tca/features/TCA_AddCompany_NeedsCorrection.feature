@@ -41,7 +41,8 @@ Scenario: Create a New Company with Deals, Send back for Corrections and Resubmi
      When I click on Requests Module
      Then I search for the request created in the previous scenario in the table and click on it
      And change the "GRACE" and click on save
-     And add a deal "55317" and click on save
+     Then I expand the Add Company Deals section
+     And I select the "55317" deals and click save
      Then I click on Next to navigate to the Review page
      And I verify that the Request Details of the new company created are displayed correctly on the Review
      Then I submit the request
