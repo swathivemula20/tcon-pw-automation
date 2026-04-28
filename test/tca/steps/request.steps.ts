@@ -634,15 +634,14 @@ export class RequestSteps{
     async modifyDealKey(dealKey: string){
        await this.requestTasksPage.expandAddDeals.click();
         CSReporter.pass(`Expanded the Add Company Deals card successfully.`);
-         this.addDealsCard = await this.requestTasksPage.clickEditButtonOnDeals();
+         //this.addDealsCard = await this.requestTasksPage.clickEditButtonOnDeals();
        //this.newDealKeys = dealKey.split(',');
         CSReporter.debug(`Searching for the deal key ${dealKey}`);
-        await this.addDealsCard.clickAddDealButton();
-        //const dirtyDeal = dealKey;
-           // await this.addDealsCard.addDealButton.waitForVisible();
-           // CSReporter.info(`Looking for the deal button.`);
-           // await this.addDealsCard.addDealButton.click();
-           //const deal = dirtyDeal.trim();
+        const dealButton = await this.addDealsCard.addDealButton.isVisible()
+            CSReporter.info(`Looking for the deal button: ${dealButton}`);
+            if(dealButton){
+                await this.addDealsCard.clickAddDealButton();
+            }
             CSReporter.info(`Searching for the deal ${dealKey}`);
             await this.addDealsCard.dealKeyInput.waitForVisible();
             const dropdown = await this.addDealsCard.enterTextIntoDealKeyInput(dealKey);
