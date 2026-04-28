@@ -612,9 +612,12 @@ export class RequestSteps{
    @CSBDDStepDef("change the {string} and click on save")
     async modifyCompanyDetails(relationshipManager: string){
         await this.requestTasksPage.expandAddCompany.waitForVisible();
-      await this.requestTasksPage.clickExpandAddCompany();
+        await this.requestTasksPage.expandAddCompany.click();
         CSReporter.pass(`Expanded the Add Company card successfully.`);
-        await this.requestTasksPage.clickEditButton();
+        await this.requestTasksPage.editButton.waitForVisible();
+         await this.requestTasksPage.editButton.click();
+         CSReporter.pass(`Clicked on Edit button to edit the company details.`);
+         await this.requestTasksPage.clearRelationshipManager();
         CSReporter.debug(`Selecting ${relationshipManager} as the Relationship Manager`);
         const dropdown = await this.companyInfoCard.inputRelationshipManagerText(relationshipManager.trim());
         expect(dropdown.dropdownRoot.isVisible).toBeTruthy();
@@ -629,27 +632,28 @@ export class RequestSteps{
 
     @CSBDDStepDef("add a deal {string} and click on save")
     async modifyDealKey(dealKey: string){
-      this.addDealsCard = await this.requestTasksPage.clickExpandAddDeals();
+       await this.requestTasksPage.expandAddDeals.click();
         CSReporter.pass(`Expanded the Add Company Deals card successfully.`);
-        this.newDealKeys = dealKey.split(',');
-        CSReporter.debug(`Searching for all the deal keys ${this.newDealKeys}`);
-        for(const dirtyDeal of this.newDealKeys){
-            const dealButton = await this.addDealsCard.addDealButton.isVisible()
-            CSReporter.info(`Looking for the deal button: ${dealButton}`);
-            if(dealButton){
-                await this.addDealsCard.clickAddDealButton();
-            }
-            const deal = dirtyDeal.trim();
-            CSReporter.info(`Searching for the deal ${deal}`);
-            const dropdown = await this.addDealsCard.enterTextIntoDealKeyInput(deal);
-            await dropdown.selectOption(deal);
+         this.addDealsCard = await this.requestTasksPage.clickEditButtonOnDeals();
+       //this.newDealKeys = dealKey.split(',');
+        CSReporter.debug(`Searching for the deal key ${dealKey}`);
+        await this.addDealsCard.clickAddDealButton();
+        //const dirtyDeal = dealKey;
+           // await this.addDealsCard.addDealButton.waitForVisible();
+           // CSReporter.info(`Looking for the deal button.`);
+           // await this.addDealsCard.addDealButton.click();
+           //const deal = dirtyDeal.trim();
+            CSReporter.info(`Searching for the deal ${dealKey}`);
+            await this.addDealsCard.dealKeyInput.waitForVisible();
+            const dropdown = await this.addDealsCard.enterTextIntoDealKeyInput(dealKey);
+            await dropdown.selectOption(dealKey);
             await this.addDealsCard.trustAccountCount.waitForVisible();
             const trustAccounts = await this.addDealsCard.getTrustAccountListTexts();
             expect(trustAccounts.length).toBeGreaterThan(0);
             CSReporter.info("Clicked on the Save button to confirm the additions.")
             await this.addDealsCard.clickSaveButton();
-            CSReporter.debug(`Saved the Deal ${deal}.`);
-        }
+            CSReporter.debug(`Saved the Deal ${dealKey}.`);
+        
         CSReporter.pass("Successfully added the deals.");
-}
+    }
 }

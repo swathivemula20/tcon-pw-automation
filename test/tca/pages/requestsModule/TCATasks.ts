@@ -104,6 +104,14 @@ export class TCATasks extends CSBasePage {
         CSReporter.info('Navigated back to Select Tasks page after clicking Back on Tasks page');
     } 
 
+     /***
+     * Clicks the Clear Relationship Manager button and navigates back to the Request Information page
+     */
+    public async clearRelationshipManager(): Promise<void> {
+       await this.page.getByRole('button', { name: 'Clear Relationship Manager' }).click();
+        CSReporter.info('Clicked on Clear Relationship Manager button to clear the selected manager');
+    } 
+
     /*** 
      * Clicks the Next buttonand navigates to the Review page
      * 
@@ -171,5 +179,14 @@ export class TCATasks extends CSBasePage {
         await newCard.waitForPageReady();  
         return newCard;
 
+    }
+     public async clickEditButtonOnDeals(): Promise<AddDealsCard> {
+        await this.editButton.click();
+        // Wait for potential navigation or page update after clicking Edit
+        const newPage = new AddDealsCard();
+        await newPage.waitForPageLoad();
+        await newPage.waitForPageReady();
+        CSReporter.debug('Navigated to Review page after clicking Edit on Tasks page');
+        return newPage;
     }
 }
