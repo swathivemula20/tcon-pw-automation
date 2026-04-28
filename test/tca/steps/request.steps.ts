@@ -634,25 +634,46 @@ export class RequestSteps{
     async modifyDealKey(dealKey: string){
        await this.requestTasksPage.expandAddDeals.click();
         CSReporter.pass(`Expanded the Add Company Deals card successfully.`);
-         //this.addDealsCard = await this.requestTasksPage.clickEditButtonOnDeals();
-       //this.newDealKeys = dealKey.split(',');
-        CSReporter.debug(`Searching for the deal key ${dealKey}`);
-        const dealButton = await this.addDealsCard.addDealButton.isVisible()
+        this.newDealKeys = dealKey.split(',');
+        CSReporter.debug(`Searching for all the deal keys ${this.newDealKeys}`);
+        for(const dirtyDeal of this.newDealKeys){
+            const dealButton = await this.addDealsCard.addDealButton.isVisible()
             CSReporter.info(`Looking for the deal button: ${dealButton}`);
             if(dealButton){
                 await this.addDealsCard.clickAddDealButton();
             }
-            CSReporter.info(`Searching for the deal ${dealKey}`);
-            await this.addDealsCard.dealKeyInput.waitForVisible();
-            const dropdown = await this.addDealsCard.enterTextIntoDealKeyInput(dealKey);
-            await dropdown.selectOption(dealKey);
+            const deal = dirtyDeal.trim();
+            CSReporter.info(`Searching for the deal ${deal}`);
+            const dropdown = await this.addDealsCard.enterTextIntoDealKeyInput(deal);
+            await dropdown.selectOption(deal);
             await this.addDealsCard.trustAccountCount.waitForVisible();
             const trustAccounts = await this.addDealsCard.getTrustAccountListTexts();
             expect(trustAccounts.length).toBeGreaterThan(0);
             CSReporter.info("Clicked on the Save button to confirm the additions.")
             await this.addDealsCard.clickSaveButton();
-            CSReporter.debug(`Saved the Deal ${dealKey}.`);
-        
+            CSReporter.debug(`Saved the Deal ${deal}.`);
+        }
         CSReporter.pass("Successfully added the deals.");
     }
+
+         //this.addDealsCard = await this.requestTasksPage.clickEditButtonOnDeals();
+       //this.newDealKeys = dealKey.split(',');
+        //CSReporter.debug(`Searching for the deal key ${dealKey}`);
+        //const dealButton = await this.addDealsCard.addDealButton.isVisible()
+           // CSReporter.info(`Looking for the deal button: ${dealButton}`);
+           // if(dealButton){
+           //     await this.addDealsCard.clickAddDealButton();
+           // }
+            //CSReporter.info(`Searching for the deal ${dealKey}`);
+            //await this.addDealsCard.dealKeyInput.waitForVisible();
+            //const dropdown = await this.addDealsCard.enterTextIntoDealKeyInput(dealKey);
+           // await dropdown.selectOption(dealKey);
+          //  await this.addDealsCard.trustAccountCount.waitForVisible();
+           // const trustAccounts = await this.addDealsCard.getTrustAccountListTexts();
+            //expect(trustAccounts.length).toBeGreaterThan(0);
+            //CSReporter.info("Clicked on the Save button to confirm the additions.")
+            //await this.addDealsCard.clickSaveButton();
+           // CSReporter.debug(`Saved the Deal ${dealKey}.`);
+        
+    
 }
