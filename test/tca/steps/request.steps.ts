@@ -249,9 +249,7 @@ export class RequestSteps{
         this.newDealKeys = deals.toString().split(',');
         CSReporter.debug(`Searching for all the deal keys ${this.newDealKeys}`);
         for(const dirtyDeal of this.newDealKeys){
-            const dealButton = await this.addDealsCard.addDealButton.isVisible()
-            CSReporter.info(`Looking for the deal button: ${dealButton}`);
-            if(dealButton){
+            if(await this.addDealsCard.addDealButton.isVisible()){
                 await this.addDealsCard.clickAddDealButton();
             }
             const deal = dirtyDeal.trim();

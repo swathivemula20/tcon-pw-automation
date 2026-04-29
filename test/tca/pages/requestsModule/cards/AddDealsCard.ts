@@ -66,6 +66,7 @@ export class AddDealsCard extends CSBasePage {
 
     public async waitForPageReady(){
         await this.collapseSection.waitForVisible();
+        await this.page.locator(".ctsjv-expandable--expanded button").waitFor({ state: 'visible', timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
     }
 
     /***
