@@ -377,6 +377,38 @@ export class RequestSteps{
         CSReporter.pass('Verified that the new company data was shown in the request review.');
     }
 
+    @CSBDDStepDef("I verify that the Request Details {string} of the company are displayed correctly on the Review")
+    async verifyCompanyDetailsInReview(dataToVerify: string){
+        this.requestId = await this.requestReviewPage.getRequestId();
+        (await this.requestReviewPage.getReviewSummaryCard(`Add Company`)).waitForPageReady();
+        const companyCard = await this.requestReviewPage.getReviewSummaryCard(`Add Company`);
+        const dealsCard = await this.requestReviewPage.getReviewSummaryCard(`Add Company Deals`);
+
+        const companyInfo = (await companyCard.getSummaryCardInfo()).sort();
+        const dealsInfo = (await dealsCard.getSummaryCardInfo()).sort();
+
+        let dataArray: string[] = dataToVerify.toString().split(',');
+        
+        CSReporter.info(`Started verifying that the company data lines up...`);
+        await this.requestReviewPage.bpmInstanceIDLabel.waitForVisible();
+
+        console.log("BPM Instance ID on Review page: " + await this.requestReviewPage.getBPMInstanceId());
+        expect.soft(await this.requestReviewPage.getBPMInstanceId()).toContain(this.newBPMId.toString());
+       
+        console.log("Company Info on Review page: " + companyInfo);
+        for(const data of dataArray){
+            expect.soft(companyInfo).toContain(data);
+        }
+        expect.soft(companyInfo).toContain(this.newRelationshipMananger);
+        for(const deal of this.newDealKeys){
+            CSReporter.debug(deal);
+            expect.soft(dealsInfo).toContain(deal);
+        } // TODO Should we save and record the deal titles and trust accounts for validation in the future?
+        
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('Verified that the new company data was shown in the request review.');
+    }
+
     @CSBDDStepDef("I verify that the Request Details of the new users created are displayed correctly on the Review")
     async verifyNewUsersDetailsInReview(){
         const userCard = await this.requestReviewPage.getReviewSummaryCard(`Add Users`);
