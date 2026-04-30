@@ -146,5 +146,11 @@ export class TCARequestReview extends CSBasePage {
         CSReporter.info(`Request ID: ${requestId}`);
         return requestId;
     }
+    public async getBPMInstanceId(){
+        await this.bpmInstanceIDValue.waitForVisible();
+        const bpmInstanceId = await this.bpmInstanceIDValue.innerText();
+        CSReporter.info(`BPM Instance ID: ${bpmInstanceId}`);
+        return bpmInstanceId;
     }
+}
 

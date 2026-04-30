@@ -349,6 +349,7 @@ export class RequestSteps{
     @CSBDDStepDef("I verify that the Request Details of the new company created are displayed correctly on the Review")
     async verifyNewCompanyDetailsInReview(){
         this.requestId = await this.requestReviewPage.getRequestId();
+        (await this.requestReviewPage.getReviewSummaryCard(`Add Company`)).waitForPageReady();
         const companyCard = await this.requestReviewPage.getReviewSummaryCard(`Add Company`);
         const dealsCard = await this.requestReviewPage.getReviewSummaryCard(`Add Company Deals`);
 
@@ -357,8 +358,10 @@ export class RequestSteps{
         
         CSReporter.info(`Started verifying that the company data lines up...`);
         await this.requestReviewPage.bpmInstanceIDLabel.waitForVisible();
-        console.log("BPM Instance ID on Review page: " + await this.requestReviewPage.bpmInstanceIDValue.innerText());
-        expect.soft(await this.requestReviewPage.bpmInstanceIDValue.innerText()).toContain(this.newBPMId.toString());
+
+        console.log("BPM Instance ID on Review page: " + await this.requestReviewPage.getBPMInstanceId());
+        expect.soft(await this.requestReviewPage.getBPMInstanceId()).toContain(this.newBPMId.toString());
+       
         console.log("Company Info on Review page: " + companyInfo);
         expect.soft(companyInfo).toContain(this.newCompanyName);
         for(const access of this.appAccesses){
