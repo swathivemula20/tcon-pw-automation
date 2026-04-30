@@ -37,9 +37,7 @@ export class TCATasks extends CSBasePage {
         waitForVisible: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true,
-        alternativeLocators: [
-            'css:a[href="/requests"]',
-        ]
+        
     })
     public readonly editButton!: CSWebElement;
 

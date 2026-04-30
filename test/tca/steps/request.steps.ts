@@ -246,10 +246,12 @@ export class RequestSteps{
 
     @CSBDDStepDef("I select the {string} deals and click save")
     async addDealsToCompanyAndSave(deals: string){
-        this.newDealKeys = deals.toString().split(',');
+        this.newDealKeys = deals.split(',');
         CSReporter.debug(`Searching for all the deal keys ${this.newDealKeys}`);
         for(const dirtyDeal of this.newDealKeys){
-            if(await this.addDealsCard.addDealButton.isVisible()){
+            const dealButton = await this.addDealsCard.addDealButton.isVisible()
+            CSReporter.info(`Looking for the deal button: ${dealButton}`);
+            if(dealButton){
                 await this.addDealsCard.clickAddDealButton();
             }
             const deal = dirtyDeal.trim();
@@ -355,7 +357,9 @@ export class RequestSteps{
         
         CSReporter.info(`Started verifying that the company data lines up...`);
         await this.requestReviewPage.bpmInstanceIDLabel.waitForVisible();
+        console.log("BPM Instance ID on Review page: " + await this.requestReviewPage.bpmInstanceIDValue.innerText());
         expect.soft(await this.requestReviewPage.bpmInstanceIDValue.innerText()).toContain(this.newBPMId.toString());
+        console.log("Company Info on Review page: " + companyInfo);
         expect.soft(companyInfo).toContain(this.newCompanyName);
         for(const access of this.appAccesses){
             expect.soft(companyInfo).toContain(access);
@@ -630,17 +634,18 @@ export class RequestSteps{
 
     @CSBDDStepDef("add a deal {string} and click on save")
     async modifyDealKey(dealKey: string){
-       await this.requestTasksPage.expandAddDeals.click();
-        CSReporter.pass(`Expanded the Add Company Deals card successfully.`);
-        this.newDealKeys = dealKey.split(',');
-        CSReporter.debug(`Searching for all the deal keys ${this.newDealKeys}`);
-        for(const dirtyDeal of this.newDealKeys){
+       //await this.requestTasksPage.expandAddDeals.click();
+        //CSReporter.pass(`Expanded the Add Company Deals card successfully.`);
+        //this.newDealKeys = dealKey.split(',');
+         //this.newDealKeys = deals.split(',');
+        CSReporter.debug(`Searching for the deal key ${dealKey}`);
+        const dirtyDeal = dealKey;
             const dealButton = await this.addDealsCard.addDealButton.isVisible()
             CSReporter.info(`Looking for the deal button: ${dealButton}`);
             if(dealButton){
                 await this.addDealsCard.clickAddDealButton();
             }
-            const deal = dirtyDeal.trim();
+            const deal = dirtyDeal.toString();
             CSReporter.info(`Searching for the deal ${deal}`);
             const dropdown = await this.addDealsCard.enterTextIntoDealKeyInput(deal);
             await dropdown.selectOption(deal);
@@ -650,28 +655,11 @@ export class RequestSteps{
             CSReporter.info("Clicked on the Save button to confirm the additions.")
             await this.addDealsCard.clickSaveButton();
             CSReporter.debug(`Saved the Deal ${deal}.`);
-        }
+        
         CSReporter.pass("Successfully added the deals.");
     }
+    }
 
-         //this.addDealsCard = await this.requestTasksPage.clickEditButtonOnDeals();
-       //this.newDealKeys = dealKey.split(',');
-        //CSReporter.debug(`Searching for the deal key ${dealKey}`);
-        //const dealButton = await this.addDealsCard.addDealButton.isVisible()
-           // CSReporter.info(`Looking for the deal button: ${dealButton}`);
-           // if(dealButton){
-           //     await this.addDealsCard.clickAddDealButton();
-           // }
-            //CSReporter.info(`Searching for the deal ${dealKey}`);
-            //await this.addDealsCard.dealKeyInput.waitForVisible();
-            //const dropdown = await this.addDealsCard.enterTextIntoDealKeyInput(dealKey);
-           // await dropdown.selectOption(dealKey);
-          //  await this.addDealsCard.trustAccountCount.waitForVisible();
-           // const trustAccounts = await this.addDealsCard.getTrustAccountListTexts();
-            //expect(trustAccounts.length).toBeGreaterThan(0);
-            //CSReporter.info("Clicked on the Save button to confirm the additions.")
-            //await this.addDealsCard.clickSaveButton();
-           // CSReporter.debug(`Saved the Deal ${dealKey}.`);
-        
     
-}
+
+
