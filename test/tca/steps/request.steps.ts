@@ -55,7 +55,7 @@ export class RequestSteps{
     
     public newCompanyInfo:string[] = []; 
     public newUserName: string = "";
-    public newBPMId: number = 0;
+    public static newBPMId: number = 0;
     public newDealKeys:string[] = []; 
     public appAccesses:string[] = [];
     public newUserComparisonData: string[][] = [];
@@ -135,7 +135,7 @@ export class RequestSteps{
     @CSBDDStepDef("I enter the BPM Instance ID {string} and click Next")
     async enterBPMInstanceIDAndClickNext(bpmInstanceId: string){
         CSReporter.info(`Entering BPM Instance ID: ${bpmInstanceId}`);
-        this.newBPMId = +bpmInstanceId;
+        RequestSteps.newBPMId = +bpmInstanceId;
         await this.requestInformationPage.enterBPMInstanceId(bpmInstanceId);
         expect(await this.requestInformationPage.nextButton.isEnabled()).toBeTruthy();
         this.selectTasksPage = await this.requestInformationPage.clickNextButton();
@@ -359,7 +359,7 @@ export class RequestSteps{
         await this.requestReviewPage.bpmInstanceIDLabel.waitForVisible();
 
         console.log("BPM Instance ID on Review page: " + await this.requestReviewPage.getBPMInstanceId());
-        expect.soft(await this.requestReviewPage.getBPMInstanceId()).toContain(this.newBPMId.toString());
+        expect.soft(await this.requestReviewPage.getBPMInstanceId()).toContain(RequestSteps.newBPMId.toString());
        
         console.log("Company Info on Review page: " + companyInfo);
         for(const info of this.newCompanyInfo){
@@ -386,7 +386,7 @@ export class RequestSteps{
         
         CSReporter.info(`Started verifying that the company data lines up...`);
         await this.requestReviewPage.bpmInstanceIDLabel.waitForVisible();
-        expect.soft(await this.requestReviewPage.bpmInstanceIDValue.innerText()).toContain(this.newBPMId.toString());
+        expect.soft(await this.requestReviewPage.bpmInstanceIDValue.innerText()).toContain(RequestSteps.newBPMId.toString());
 
         for (const newUser of this.newUserComparisonData){
             for(const userData of newUser){
@@ -410,9 +410,9 @@ export class RequestSteps{
         CSReporter.pass(`Clicked on the Submit button to submit the request successfully.`);
         await this.requestPage.waitForPageLoad();
         await this.requestPage.waitForPageReady();
-        CSReporter.debug(`Looking for the request ${this.newBPMId.toString()} on the table...`);
+        CSReporter.debug(`Looking for the request ${RequestSteps.newBPMId.toString()} on the table...`);
         const table = await this.requestPage.getRequestTable();
-        const data = await table.getRowData("BPM Instance ID", this.newBPMId.toString());
+        const data = await table.getRowData("BPM Instance ID", RequestSteps.newBPMId.toString());
         CSReporter.info(this.newCompanyInfo.toString());
         expect.soft(data).toContain(this.newCompanyInfo[0]);
         expect.soft(data).toContain("Needs Review");
@@ -423,7 +423,7 @@ export class RequestSteps{
 
     @CSBDDStepDef("I look for the last request created in the table for review and click on it")
     async findLastRequestOnTable(){
-        await this.findRequestOnTable(this.newBPMId.toString(), "BPM Instance ID");
+        await this.findRequestOnTable(RequestSteps.newBPMId.toString(), "BPM Instance ID");
     }
 
     @CSBDDStepDef("I look for the request {string} on the table under the column {string} for review and click on it")
@@ -452,7 +452,7 @@ export class RequestSteps{
         const dealsInfo = (await dealsCard.getSummaryCardInfo()).sort();
         CSReporter.debug(`Started verifying that the company data lines up...`);
         await this.requestSummaryPage.bpmInstanceIDLabel.waitForVisible();
-        expect.soft(await this.requestSummaryPage.bpmInstanceIDValue.innerText()).toContain(this.newBPMId.toString());
+        expect.soft(await this.requestSummaryPage.bpmInstanceIDValue.innerText()).toContain(RequestSteps.newBPMId.toString());
         
         for(const info of this.newCompanyInfo){
             expect.soft(companyInfo).toContain(info);
@@ -480,7 +480,7 @@ export class RequestSteps{
         const userInfo = (await userCard.getSummaryCardInfo()).sort();
         CSReporter.debug(`Started verifying that the user data lines up...`);
         await this.requestSummaryPage.bpmInstanceIDLabel.waitForVisible();
-        expect.soft(await this.requestSummaryPage.bpmInstanceIDValue.innerText()).toContain(this.newBPMId.toString());
+        expect.soft(await this.requestSummaryPage.bpmInstanceIDValue.innerText()).toContain(RequestSteps.newBPMId.toString());
 
         for (const newUser of this.newUserComparisonData){
             for(const userData of newUser){
@@ -538,7 +538,7 @@ export class RequestSteps{
         CSReporter.pass("Navigated back to the Request page after clicking on the Ok button.");
         
         const table = await this.requestPage.getRequestTable();
-        const data = await table.getRowData("BPM Instance ID", this.newBPMId.toString());
+        const data = await table.getRowData("BPM Instance ID", RequestSteps.newBPMId.toString());
         expect.soft(data).toContain(this.newCompanyInfo[0]);
         expect.soft(data).toContain("Approved");
         CSReporter.info(date.toDateString());
@@ -560,7 +560,7 @@ export class RequestSteps{
         CSReporter.pass("Navigated back to the Request page after clicking on the Ok button.");
         
         const table = await this.requestPage.getRequestTable();
-        const data = await table.getRowData("BPM Instance ID", this.newBPMId.toString());
+        const data = await table.getRowData("BPM Instance ID", RequestSteps.newBPMId.toString());
         expect.soft(data).toContain(this.newCompanyInfo[0]);
         expect.soft(data).toContain("Needs Correction");
         expect.soft(data).toContain(`${(date.getMonth() + 1).toString().padStart(2, "0")}/${date.getDate().toString().padStart(2, "0")}/${date.getFullYear().toString().substring(2)}`);
@@ -581,7 +581,7 @@ export class RequestSteps{
         CSReporter.pass("Navigated back to the Request page after clicking on the Confirm button.");
         
         const table = await this.requestPage.getRequestTable();
-        const data = await table.getRowData("BPM Instance ID", this.newBPMId.toString());
+        const data = await table.getRowData("BPM Instance ID", RequestSteps.newBPMId.toString());
         const column = await table.isColumnNameInHeader("Company Name");
         expect.soft(data[column]).toContain(this.newCompanyInfo[0]);
         expect.soft(data).toContain("Canceled");
@@ -600,7 +600,7 @@ export class RequestSteps{
 
     @CSBDDStepDef("I search for the request created in the previous scenario in the table for edits and click on it")
     async findLastRequestOnTableForEdits(){
-        await this.searchForRequestInTableForEdits(this.newBPMId.toString(), "BPM Instance ID");
+        await this.searchForRequestInTableForEdits(RequestSteps.newBPMId.toString(), "BPM Instance ID");
     }
 
     @CSBDDStepDef("I look for the request {string} on the table under the column {string} for edits and click on it")
@@ -626,9 +626,10 @@ export class RequestSteps{
         await this.requestTasksPage.expandAddCompany.click();
         CSReporter.pass(`Expanded the Add Company card successfully.`);
         await this.requestTasksPage.editButton.waitForVisible();
-         await this.requestTasksPage.editButton.click();
-         CSReporter.pass(`Clicked on Edit button to edit the company details.`);
-         await this.requestTasksPage.clearRelationshipManager();
+        await this.requestTasksPage.editButton.click();
+        CSReporter.pass(`Clicked on Edit button to edit the company details.`);
+        this.newCompanyInfo.push(await this.companyInfoCard.companyNameTextBoxBy.inputValue());
+        await this.requestTasksPage.clearRelationshipManager();
         CSReporter.debug(`Selecting ${relationshipManager} as the Relationship Manager`);
         const dropdown = await this.companyInfoCard.inputRelationshipManagerText(relationshipManager.trim());
         expect(dropdown.dropdownRoot.isVisible).toBeTruthy();

@@ -38,22 +38,22 @@ Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet":
 Scenario: Create a New Company with Deals, Send back for Corrections and Resubmit
     Given I navigate to the TCA
     And I login to TCA with CPU user "<Username>"
-     When I click on Requests Module
-     Then I search for the request created in the previous scenario in the table for edits and click on it
-     And I change the Relationship Manager to "GRACE" and click on save
-     Then I expand the Add Company Deals section
-     And I select the "55317" deals and click save
-     Then I click on Next to navigate to the Review page
-     And I verify that the Request Details of the new company created are displayed correctly on the Review
-     Then I submit the request
-     And I log out of Trust Connect Admin  
-     When I navigate to the TCA
-     And I login to TCA with CPU user "<OpUsername>"
-     Then I click on Requests Module
-     And I look for the last request created in the table and click on it
-     And I verify that the Request Details of the new company created are displayed correctly on the summary
-     Then I click on the Update Status button for the request
-     And I approve the request
-     And I log out of Trust Connect Admin
+    When I click on Requests Module
+    Then I search for the request created in the previous scenario in the table for edits and click on it
+    And I change the Relationship Manager to "GRACE" and click on save
+    Then I expand the Add Company Deals section
+    And I select the "55317" deals and click save
+    Then I click on Next to navigate to the Review page
+    And I verify that the Request Details of the new company created are displayed correctly on the Review
+    Then I submit the request
+    And I log out of Trust Connect Admin  
+    When I navigate to the TCA
+    And I login to TCA with CPU user "<OpUsername>"
+    Then I click on Requests Module
+    And I look for the last request created in the table for review and click on it
+    And I verify that the Request Details of the new company created are displayed correctly on the summary
+    Then I click on the Update Status button for the request
+    And I approve the request
+    And I log out of Trust Connect Admin
 
 Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "Requests", "filter": "Username=cputest14@americas.cshare.net"}
