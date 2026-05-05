@@ -102,13 +102,7 @@ export class TCATasks extends CSBasePage {
         CSReporter.info('Navigated back to Select Tasks page after clicking Back on Tasks page');
     } 
 
-     /***
-     * Clicks the Clear Relationship Manager button and navigates back to the Request Information page
-     */
-    public async clearRelationshipManager(): Promise<void> {
-       await this.page.getByRole('button', { name: 'Clear Relationship Manager' }).click();
-        CSReporter.info('Clicked on Clear Relationship Manager button to clear the selected manager');
-    } 
+    
 
     /*** 
      * Clicks the Next buttonand navigates to the Review page
@@ -151,20 +145,6 @@ export class TCATasks extends CSBasePage {
         return newCard;
     }
 
-     /***    
-     * Edits the request by clicking on the Edit button and navigates to the Review page
-     * @returns an instance of the TCARequestReview page object for interactions with the page after clicking Edit
-     */
-    public async clickEditButton(): Promise<TCARequestReview> {
-        await this.editButton.click();
-        // Wait for potential navigation or page update after clicking Edit
-        const newPage = new TCARequestReview();
-        await newPage.waitForPageLoad();
-        await newPage.waitForPageReady();
-        CSReporter.debug('Navigated to Review page after clicking Edit on Tasks page');
-        return newPage;
-    }
-
     /***    
      * Expands the Add Users section
      * @returns an instance of the AddUsersCard page object for interactions with the card after expanding the section
@@ -178,13 +158,19 @@ export class TCATasks extends CSBasePage {
         return newCard;
 
     }
+
+    /***    
+     * Expands the Edit Deals section
+     * @returns an instance of the AddDealsCard page object for interactions with the card after expanding the section
+     */
+
      public async clickEditButtonOnDeals(): Promise<AddDealsCard> {
         await this.editButton.click();
         // Wait for potential navigation or page update after clicking Edit
         const newPage = new AddDealsCard();
         await newPage.waitForPageLoad();
         await newPage.waitForPageReady();
-        CSReporter.debug('Navigated to Review page after clicking Edit on Tasks page');
+        CSReporter.debug('Navigated to Edit Deals section after clicking Edit on Tasks page');
         return newPage;
     }
 }

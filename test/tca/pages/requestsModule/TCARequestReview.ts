@@ -139,14 +139,17 @@ export class TCARequestReview extends CSBasePage {
         await this.submitButton.click();
         CSReporter.info('Request submitted');
     }
-
-    public async getRequestId(){
+/*** 
+     * get the request ID and BPM instance ID from the Request Information section of the review page. This is used for validation and debugging purposes in the tests, to ensure that the correct request is being reviewed and submitted.
+     * 
+     */
+    public async getRequestId(): Promise<string>{
         await this.tcaRequestIDValue.waitForVisible();
         const requestId = await this.tcaRequestIDValue.innerText();
         CSReporter.info(`Request ID: ${requestId}`);
         return requestId;
     }
-    public async getBPMInstanceId(){
+    public async getBPMInstanceId(): Promise<string>{
         await this.bpmInstanceIDValue.waitForVisible();
         const bpmInstanceId = await this.bpmInstanceIDValue.innerText();
         CSReporter.info(`BPM Instance ID: ${bpmInstanceId}`);

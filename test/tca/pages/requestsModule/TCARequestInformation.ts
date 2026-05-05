@@ -151,6 +151,10 @@ export class TCARequestInformation extends CSBasePage {
         CSReporter.info('Clicked Back button on Request Information page');
     }
 
+    /*** 
+     * Clicks the Next button on an existing request (where BPM Instance ID is already populated) and navigates to the Select Tasks page
+        * This method is used in scenarios where the request information is pre-populated and we want to proceed without re-entering the BPM Instance ID
+     */
     public async clickNextButtonOnExistingRequest(): Promise<void> {
         CSReporter.info("Clicking on the Next Button");
         await this.nextButton.click();

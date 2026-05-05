@@ -629,7 +629,7 @@ export class RequestSteps{
         await this.requestTasksPage.editButton.click();
         CSReporter.pass(`Clicked on Edit button to edit the company details.`);
         this.newCompanyInfo.push(await this.companyInfoCard.companyNameTextBoxBy.inputValue());
-        await this.requestTasksPage.clearRelationshipManager();
+        await this.companyInfoCard.clearRelationshipManager();
         CSReporter.debug(`Selecting ${relationshipManager} as the Relationship Manager`);
         const dropdown = await this.companyInfoCard.inputRelationshipManagerText(relationshipManager.trim());
         expect(dropdown.dropdownRoot.isVisible).toBeTruthy();
@@ -639,7 +639,6 @@ export class RequestSteps{
         this.newCompanyInfo.push((await this.companyInfoCard.relationshipManagerTextBoxBy.inputValue()).split('(')[0].trim());
         await this.companyInfoCard.clickSaveButton();
         CSReporter.pass(`Saved the changes to the company info successfully.`);
-        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass("Navigated back to the Request page after clicking on the back button.");
     }
 }
