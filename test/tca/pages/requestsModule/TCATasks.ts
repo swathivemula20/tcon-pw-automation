@@ -32,6 +32,16 @@ export class TCATasks extends CSBasePage {
     public readonly backButton!: CSWebElement;
 
     @CSGetElement({ 
+        xpath: '//div[text()="Edit"]',
+        description: 'Edit Button',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+        
+    })
+    public readonly editButton!: CSWebElement;
+
+    @CSGetElement({ 
         xpath: '//button[@data-testid="next-button"]',
         description: 'Next Button',
         waitForVisible: true,
@@ -92,6 +102,8 @@ export class TCATasks extends CSBasePage {
         CSReporter.info('Navigated back to Select Tasks page after clicking Back on Tasks page');
     } 
 
+    
+
     /*** 
      * Clicks the Next buttonand navigates to the Review page
      * 
@@ -144,5 +156,21 @@ export class TCATasks extends CSBasePage {
         await newCard.waitForPageLoad(); 
         await newCard.waitForPageReady();  
         return newCard;
+
+    }
+
+    /***    
+     * Expands the Edit Deals section
+     * @returns an instance of the AddDealsCard page object for interactions with the card after expanding the section
+     */
+
+     public async clickEditButtonOnDeals(): Promise<AddDealsCard> {
+        await this.editButton.click();
+        // Wait for potential navigation or page update after clicking Edit
+        const newPage = new AddDealsCard();
+        await newPage.waitForPageLoad();
+        await newPage.waitForPageReady();
+        CSReporter.debug('Navigated to Edit Deals section after clicking Edit on Tasks page');
+        return newPage;
     }
 }

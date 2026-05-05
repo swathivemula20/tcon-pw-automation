@@ -130,6 +130,14 @@ export class CompanyInfoCard extends CSBasePage {
 		CSReporter.info("Entered the Company Name: "+ name);
 	}
 
+      /***
+     * Clicks the Clear Relationship Manager button and navigates back to the Request Information page
+     */
+    public async clearRelationshipManager(): Promise<void> {
+       await this.page.getByRole('button', { name: 'Clear Relationship Manager' }).click();
+        CSReporter.info('Clicked on Clear Relationship Manager button to clear the selected manager');
+    }
+
 	/***
 	 *  Relationship Manager get Text
 	 * @param input the manager to start searching for

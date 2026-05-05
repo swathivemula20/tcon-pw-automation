@@ -100,6 +100,7 @@ export class TCARequestInformation extends CSBasePage {
     }
 
     public async waitForPageReady(){
+        await this.page.waitForLoadState('domcontentloaded', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
         await this.newRequestHeader.waitForVisible();
     }
 
@@ -134,7 +135,7 @@ export class TCARequestInformation extends CSBasePage {
         await this.nextButton.click();
         CSReporter.debug("Clicked the button and waiting for the page to load.");
         await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
-        // Wait for potential navigation or page update after clicking Next
+        //Wait for potential navigation or page update after clicking Next
         const selectTasksPage = new TCASelectTasks();
         await selectTasksPage.waitForPageLoad();
         await selectTasksPage.waitForPageReady();
@@ -149,4 +150,19 @@ export class TCARequestInformation extends CSBasePage {
         await this.backButton.waitForDetached(); // Wait for the Back button to be removed from the DOM, indicating navigation
         CSReporter.info('Clicked Back button on Request Information page');
     }
+
+    /*** 
+     * Clicks the Next button on an existing request (where BPM Instance ID is already populated) and navigates to the Select Tasks page
+        * This method is used in scenarios where the request information is pre-populated and we want to proceed without re-entering the BPM Instance ID
+     */
+    public async clickNextButtonOnExistingRequest(): Promise<void> {
+        CSReporter.info("Clicking on the Next Button");
+        await this.nextButton.click();
+        CSReporter.debug("Clicked the button and waiting for the page to load.");
+        await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
+        
+        CSReporter.pass('Navigated to Select Tasks page after clicking Next on Request Information page');
+       
+    } 
+    
 }

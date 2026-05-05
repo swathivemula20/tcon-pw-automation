@@ -29,8 +29,8 @@ export class AdminSteps{
       @Page("tca-admin-reports")
       reportsPage!: TCAAdminReports;
 
-      paragraph ="Test HelpContent";
-       sentence = "Test Sentence";
+      paragraph: string ="";
+      sentence: string = "";
 
     @CSBDDStepDef("click on Admin Module")
         async clickAdminButton() {
@@ -124,8 +124,10 @@ export class AdminSteps{
     }
 
      @CSBDDStepDef("User enters News Headline and Description in Add News screen")
-        async enterNewsDetails() {
+    async enterNewsDetails() {
         CSReporter.info('Entering News Headline and Description');
+        this.sentence = "Test Sentence" + faker.string.alphanumeric(5);
+        this.paragraph = "Test Paragraph" + faker.string.alphanumeric(5);
         await this.adminnews.newsHeadlineInput.fill(this.sentence);
         await this.adminnews.newsDescription.fill(this.paragraph);
         await this.adminnews.frenchNewsHeadline.fill(this.sentence);
