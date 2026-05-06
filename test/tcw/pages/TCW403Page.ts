@@ -69,25 +69,7 @@ export class TCW403Page extends CSBasePage {
     })
         public readonly errorSupportTimingsPhone!: CSWebElement; 
 
-    // Commented out privacy and terms links as they are not present on 403 page as of now. Will uncomment and validate once they are added to the page.
- /*   @CSGetElement({
-        css: 'a[href*="https://www.computershare.com/us/privacy"]',
-        description: 'Privacy link',
-        waitForClickable: true,
-        selfHeal: true,
-        timeout: Number(process.env.ACTION_TIMEOUT) || 10000
-    })
-        public readonly privacyLink!: CSWebElement;
 
-        @CSGetElement({
-        css: 'a[href*="https://www.trustconnect.computershare.com/terms"]',
-        description: 'Terms and Conditions link',
-        waitForClickable: true,
-        selfHeal: true,
-        timeout: Number(process.env.ACTION_TIMEOUT) || 10000
-    })
-        public readonly termsAndConditionsLink!: CSWebElement;
-*/
     public async waitForPageReady(){
         await this.page.waitForLoadState('domcontentloaded', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
         await this.error403Logo.waitForVisible(this.config.getNumber('EXPECT_TIMEOUT', 10000));
@@ -98,7 +80,7 @@ export class TCW403Page extends CSBasePage {
         // Initialize elements if needed
     }
 
-
+    /** Opens the TCW 403 Error Page in the same tab */
     public async open403Page(){ 
             CSReporter.info('Begin Page.goto to 403 page');
             await this.page.goto('https://tconactions-sit.apps.wata-sit-cct-01.americas.cshare.net/unAuthorized', { 
@@ -109,7 +91,7 @@ export class TCW403Page extends CSBasePage {
 
         const newPage = new TCW403Page();
         await newPage.waitForPageLoad();
-        //await newPage.submitInquiryPagesDisplayed();
+        
         CSReporter.pass('Navigated to 403 Error Page');
         return newPage;
     }

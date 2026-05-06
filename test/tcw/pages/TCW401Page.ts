@@ -97,7 +97,7 @@ export class TCW401Page extends CSBasePage {
         // Initialize elements if needed
     }
 
-
+    /** Opens the TCW 401 Error Page in the same tab */
     public async open401Page(){ 
             CSReporter.info('Begin Page.goto to 401 page');
             await this.page.goto('https://tctdui-sit.apps.wata-sit-cct-01.americas.cshare.net/unAuthorized', { 

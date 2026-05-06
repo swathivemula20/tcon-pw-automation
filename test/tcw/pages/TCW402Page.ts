@@ -97,7 +97,7 @@ export class TCW402Page extends CSBasePage {
         // Initialize elements if needed
     }
 
-
+    /** Opens the TCW 402 Error Page in the same tab */
     public async open402Page(){ 
             CSReporter.info('Begin Page.goto to 402 page');
             await this.page.goto('https://tconactions-sit.apps.wata-sit-cct-01.americas.cshare.net/notAuthorized', { 

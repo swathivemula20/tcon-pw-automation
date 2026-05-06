@@ -101,9 +101,7 @@ export class ErrorSteps{
         expect.soft(await this.tcw403Page.errorSupport.innerText()).toContain("Computershare Technical Support");
         expect.soft(await this.tcw403Page.errorSupportTimings.innerText()).toContain("Available from 8:00am - 5:00pm EST.");
         expect.soft(await this.tcw403Page.errorSupportTimingsPhone.innerText()).toContain("Phone: 1-800-344-5128");
-        // expect.soft(await this.tcw403Page.privacyLink.waitForVisible());
-        // expect.soft(await this.tcw403Page.termsAndConditionsLink.waitForVisible());
-        
+     
 
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('TCW 403 Error Page is displayed with correct elements'); 
