@@ -16,9 +16,4 @@ Feature: TCA Admin Validations Feature
     And click on Reports Tab
     And Validate the table headers on Reports Tab
     
-
- 
-
-   
-
   Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "TrustConnect", "filter": "Role=Superuser"}
