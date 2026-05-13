@@ -524,6 +524,16 @@ export class AddUsersCard extends CSBasePage {
     })
     public readonly saveButton!: CSWebElement;
 
+    @CSGetElement({ 
+        xpath: '//div[text()="Edit User"]',
+        description: 'Edit Button',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+        
+    })
+    public readonly editUserButton!: CSWebElement;
+
     @CSGetElement({
         css: ".ctsjv-expandable--expanded .ctsjv-button:first-of-type",
         description: 'Add User Button',
@@ -573,10 +583,10 @@ export class AddUsersCard extends CSBasePage {
      * Clicks the Add User button to add the user for the company.
      */
     public async clickAddUserButton(): Promise<void> {
-        await this.addUserButton.highlight();
-        await this.addUserButton.click();
-        CSReporter.info('Add Deal button clicked');
-        await this.firstNameLabel.waitForVisible();
+        await this.addUserButton.last().highlight();
+        await this.addUserButton.last().click();
+        CSReporter.info('Add User button clicked');
+        await this.addUserButton.last().waitForVisible();
     }
 
     /***
@@ -588,5 +598,16 @@ export class AddUsersCard extends CSBasePage {
         CSReporter.info('Save button clicked');
         await this.waitForPageLoad();
         await this.addUserButton.waitForVisible();
+    }
+
+
+     /***
+     * Clicks the Save button to save the added deal and waits for the button to be detached from the DOM, indicating that the save action has been processed
+     */
+    public async waitForAddUserButton(): Promise<void> {
+        await this.waitForPageLoad();
+        await this.page.getByRole('button', { name: '+ Add User' }).highlight();
+        
+        //await this.page.getByRole('button', { name: '+ Add User' }).();
     }
 }

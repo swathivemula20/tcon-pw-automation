@@ -3,14 +3,15 @@ Feature: TCA New Company Requests
     As a Superuser I need to be able to create a new Companyand add APPLICATION_ACCESS, assign Deals 
     and then send the request back for corrections so that I can validate that the corrections flow is working as expected.
 
-@TCA @company @deal @create
+@TCA @company @deal @User @create
 Scenario: Create a New Company with Deals and Send back for Corrections
     Given I navigate to the TCA
     And I login to TCA with CPU user "<Username>"
     When I click on Requests Module
     Then I click on New Request Button
     And I enter a BPM Instance ID and click Next
-    Then I click on Add Company and click Next
+    #Then I click on Add Company and click Next
+    Then I click on Add Company and Add Users then click Next
     And I expand the Add Company card
     Then I enter name for the Company
     And I select "<RelationshipManager>" as the Relationship Manager
@@ -18,15 +19,17 @@ Scenario: Create a New Company with Deals and Send back for Corrections
     Then I save my changes to the company
     And I expand the Add Company Deals section
     Then I select the "<DealKey>" deals and click save
+    Then I expand the Add Users section
+    And I add "1" random users with the application access "Account Activity,Account Statements" and click save
     And I click on Next to navigate to the Review page
-    And I verify that the Request Details of the new company created are displayed correctly on the Review
+    And I verify that the Request Details of the new company and users created are displayed correctly on the Review
     Then I submit the request
     And I log out of Trust Connect Admin  
     When I navigate to the TCA
     And I login to TCA with CPU user "<OpUsername>"
     Then I click on Requests Module
     And I look for the last request created in the table for review and click on it
-    And I verify that the Request Details of the new company created are displayed correctly on the summary
+    And I verify that the Request Details of the new company deals and users created are displayed correctly on the summary
     Then I click on the Update Status button for the request
     And I send the request back for corrections
     And I log out of Trust Connect Admin
@@ -34,7 +37,7 @@ Scenario: Create a New Company with Deals and Send back for Corrections
 
 Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "Requests", "filter": "Username=cputest14@americas.cshare.net"}
 
-@TCA @company @deal @create @corrections
+@TCA @company @deal @User @create @corrections
 Scenario: Create a New Company with Deals, Send back for Corrections and Resubmit
     Given I navigate to the TCA
     And I login to TCA with CPU user "<Username>"
@@ -43,15 +46,17 @@ Scenario: Create a New Company with Deals, Send back for Corrections and Resubmi
     And I change the Relationship Manager to "GRACE" and click on save
     Then I expand the Add Company Deals section
     And I select the "55317" deals and click save
+    #Then I expand the Add Users section
+    And Add new trust accounts to the user and click on save
     Then I click on Next to navigate to the Review page
-    And I verify that the Request Details of the new company created are displayed correctly on the Review
+    And  I verify that the Request Details of the new company and users created are displayed correctly on the Review
     Then I submit the request
     And I log out of Trust Connect Admin  
     When I navigate to the TCA
     And I login to TCA with CPU user "<OpUsername>"
     Then I click on Requests Module
     And I look for the last request created in the table for review and click on it
-    And I verify that the Request Details of the new company created are displayed correctly on the summary
+    And  I verify that the Request Details of the new company deals and users created are displayed correctly on the summary
     Then I click on the Update Status button for the request
     And I approve the request
     And I log out of Trust Connect Admin

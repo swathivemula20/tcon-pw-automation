@@ -158,6 +158,19 @@ export class RequestSteps{
         await this.selectTasksPage.clickAddUsersCheckbox();
         expect(await this.selectTasksPage.addUsersCheckbox.isChecked()).toBeTruthy();
     }
+    
+    @CSBDDStepDef("I click on Add Company and Add Users then click Next")
+    async clickAddCompanyAndAddUsersAndClickNext(){
+        CSReporter.info(`Clicking on Add Company, Add Users and clicking Next`);
+        await this.selectTasksPage.clickAddCompanyCheckbox();
+        expect(await this.selectTasksPage.addCompanyCheckbox.isChecked()).toBeTruthy();
+        await this.selectTasksPage.clickAddUsersCheckbox();
+        expect(await this.selectTasksPage.addUsersCheckbox.isChecked()).toBeTruthy();
+        this.requestTasksPage = await this.selectTasksPage.clickNextButton();
+        expect(await this.requestTasksPage.expandAddCompany.isVisible()).toBeTruthy();
+        CSReporter.pass(`Navigated to the Request Tasks page successfully after clicking Add Company and Add Users.`);
+    }
+
 
     @CSBDDStepDef("I search for the company {string} and click Next")
     async searchForCompanyInTasksAndClickNext(name: string){
@@ -334,7 +347,7 @@ export class RequestSteps{
             }
         }
         await this.addUsersCard.saveButton.click();
-        await this.addUsersCard.addUserButton.waitForVisible();
+        await this.addUsersCard.waitForAddUserButton();
         this.newUserComparisonData.push(userData);
     }
 
@@ -343,6 +356,21 @@ export class RequestSteps{
         CSReporter.debug(`Clicking on Next to navigate to the Review page`);
         this.requestReviewPage = await this.requestTasksPage.clickNextButton();
         CSReporter.pass(`Navigated to the Review page successfully after clicking Next.`);
+    }
+
+
+    @CSBDDStepDef("Add new trust accounts to the user and click on save")
+    async addNewTrustAccountsToUserAndClickOnSave(){
+        CSReporter.debug(`Adding new trust accounts to the user and clicking on save`);
+        await this.requestTasksPage.expandAddUsers.click();
+        await this.addUsersCard.editUserButton.waitForVisible();
+        await this.addUsersCard.editUserButton.click();
+        CSReporter.pass(`Clicked on Edit User button to edit the user details.`);
+        await this.addUsersCard.addAllButton.click();
+        await this.addUsersCard.getAccessTable();
+        await this.addUsersCard.saveButton.click();
+        CSReporter.pass(`Added new trust accounts to the user and clicked on save successfully.`);
+      
     }
 
     @CSBDDStepDef("I verify that the Request Details of the new company created are displayed correctly on the Review")
@@ -398,6 +426,44 @@ export class RequestSteps{
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Verified that the new user data was shown in the request review.');
     }
+    
+    @CSBDDStepDef("I verify that the Request Details of the new company and users created are displayed correctly on the Review")
+    async verifyNewCompanyAndUsersDetailsInReview(){
+        this.requestId = await this.requestReviewPage.getRequestId();
+        (await this.requestReviewPage.getReviewSummaryCard(`Add Company`)).waitForPageReady();
+
+        const companyCard = await this.requestReviewPage.getReviewSummaryCard(`Add Company`);
+        const dealsCard = await this.requestReviewPage.getReviewSummaryCard(`Add Company Deals`);
+        const userCard = await this.requestReviewPage.getReviewSummaryCard(`Add Users`);
+        
+
+        const companyInfo = (await companyCard.getSummaryCardInfo()).sort();
+        const dealsInfo = (await dealsCard.getSummaryCardInfo()).sort();
+        const userInfo = (await userCard.getSummaryCardInfo()).sort();
+
+        CSReporter.info(`Started verifying that the company deals and user data lines up...`);
+       await this.requestReviewPage.bpmInstanceIDLabel.waitForVisible();
+        expect.soft(await this.requestReviewPage.getBPMInstanceId()).toContain(RequestSteps.newBPMId.toString());
+
+        for(const info of this.newCompanyInfo){
+            expect.soft(companyInfo).toContain(info);
+        }
+
+        for(const access of this.appAccesses){
+            expect.soft(companyInfo).toContain(access);
+        }
+
+        for (const newUser of this.newUserComparisonData){
+            for(const userData of newUser){
+                CSReporter.debug(userData + " is found in " + userInfo);
+                expect.soft(userInfo).toContain(userData);
+            }      
+        }
+
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('Verified that the new company and user data was shown in the request review.');
+    }
+
 
     @CSBDDStepDef("I submit the request")
     async clickSubmitButton(){
@@ -490,6 +556,36 @@ export class RequestSteps{
         
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Verified that the new user data was shown in the request.');
+    }
+
+    @CSBDDStepDef("I verify that the Request Details of the new company deals and users created are displayed correctly on the summary")
+    async verifyNewCompanyDealsAndUserDetailsInSummary(){
+        CSReporter.info(`Verifying the Request Summary page....`);
+        
+        const companyCard = await this.requestSummaryPage.getReviewSummaryCard(`Add Company`);
+        const dealsCard = await this.requestSummaryPage.getReviewSummaryCard(`Add Company Deals`);
+        const userCard = await this.requestSummaryPage.getReviewSummaryCard(`Add Users`);
+
+        const companyInfo = (await companyCard.getSummaryCardInfo()).sort();
+        const dealsInfo = (await dealsCard.getSummaryCardInfo()).sort();
+        const userInfo = (await userCard.getSummaryCardInfo()).sort();
+
+        for(const access of this.appAccesses){
+            expect.soft(companyInfo).toContain(access);
+        }
+
+        for(const deal of this.newDealKeys){
+            expect.soft(dealsInfo).toContain(deal);
+        }
+
+        for (const newUser of this.newUserComparisonData){
+            for(const userData of newUser){
+                expect.soft(userInfo).toContain(userData);
+            }      
+        }
+
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('Verified that the new company deals and user data was shown in the request.');
     }
 
     @CSBDDStepDef("I verify that the labels of the In Review summary are displayed correctly with a new company request")// TODO split this between the universal labels always found for checking in Review/Needs Review, and the application specific stuff
