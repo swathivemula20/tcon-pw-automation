@@ -27,7 +27,7 @@ Scenario: Create a New User for a company and Send back for Corrections
     And I send the request back for corrections
     And I log out of Trust Connect Admin
 
-Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "Requests", "filter": "Username=cpuctest14@americas.cshare.net"}
+Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "Requests", "filter": "Username=cpuctotest01@americas.cshare.net"}
 
 @TCA @existingCompany @create @User @corrections
 Scenario: Create a New User, Send back for Corrections and Resubmit
@@ -49,4 +49,4 @@ Scenario: Create a New User, Send back for Corrections and Resubmit
     And I approve the request
     And I log out of Trust Connect Admin
 
-Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "Requests", "filter": "Username=cputest14@americas.cshare.net"}
+Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "Requests", "filter": "Username=cpuctotest01@americas.cshare.net"}
