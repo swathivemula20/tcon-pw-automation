@@ -161,6 +161,7 @@ export class TCARequestInformation extends CSBasePage {
         await this.nextButton.click();
         CSReporter.debug("Clicked the button and waiting for the page to load.");
         await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
+        await this.page.waitForTimeout(3000); // TODO remove this Additional wait to ensure any dynamic content has loaded after navigation once we identify a better selector to verify page load
 
         const tasksPage = new TCATasks();
         await tasksPage.waitForPageLoad();

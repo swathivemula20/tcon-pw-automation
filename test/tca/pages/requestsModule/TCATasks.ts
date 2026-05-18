@@ -120,7 +120,7 @@ export class TCATasks extends CSBasePage {
      * @returns an instance of the TCARequestReview page object for further interactions on that page
      */
     public async clickNextButton(): Promise<TCARequestReview> {
-        await this.waitForPageLoad();
+        await this.page.waitForTimeout(1000); // TODO remove this Additional wait to ensure any dynamic content has loaded after navigation once we identify a better selector to verify page load
         await this.nextButton.waitForVisible();
         await this.nextButton.click();
         // Wait for potential navigation or page update after clicking Next
