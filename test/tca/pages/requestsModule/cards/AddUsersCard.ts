@@ -600,7 +600,15 @@ export class AddUsersCard extends CSBasePage {
         await this.addUserButton.waitForVisible();
     }
 
-
+        /***
+     * Clicks the remove button to remove the first trust account and waits for the button to be detached from the DOM, indicating that the remove action has been processed
+     */
+    public async removeFirstTrustAccount(): Promise<void> {
+        await this.removeItemButton.first().highlight();
+        await this.removeItemButton.first().click({ force: true });
+        CSReporter.info('Remove button clicked');
+        await this.waitForPageLoad();
+    }
      /***
      * Clicks the Save button to save the added deal and waits for the button to be detached from the DOM, indicating that the save action has been processed
      */

@@ -11,7 +11,7 @@ Scenario: Create a New User for a company and Send back for Corrections
     Then I click on New Request Button
     And I enter a BPM Instance ID and click Next
     Then I click on Add Users
-    And I search for the company "QA Automation Testing" and click Next
+    And I search for the company "Automation1" and click Next
     Then I expand the Add Users section
     And I add "1" random users with the application access "Account Activity,Account Statements" and click save
     And I click on Next to navigate to the Review page
@@ -35,7 +35,7 @@ Scenario: Create a New User, Send back for Corrections and Resubmit
     And I login to TCA with CPU user "<Username>"
     When I click on Requests Module
     Then I search for the request created in the previous scenario in the table for edits and click on it
-    And Add new trust accounts to the user and click on save
+    And Change user name and click on save
     Then I click on Next to navigate to the Review page
     And  I verify that the Request Details of the new company and users created are displayed correctly on the Review
     Then I submit the request

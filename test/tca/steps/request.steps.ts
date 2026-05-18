@@ -373,6 +373,21 @@ export class RequestSteps{
       
     }
 
+       @CSBDDStepDef("Change user name and click on save")
+    async changeUserNameAndClickOnSave(){
+        CSReporter.debug(`Changing user name and clicking on save`);
+        await this.requestTasksPage.expandAddUsers.click();
+        await this.addUsersCard.editUserButton.waitForVisible();
+        await this.addUsersCard.editUserButton.click();
+        CSReporter.pass(`Clicked on Edit User button to edit the user details.`);
+        await this.addUsersCard.firstNameTextbox.clear();
+        await this.addUsersCard.firstNameTextbox.type("QA user " + faker.string.numeric(5));
+        await this.addUsersCard.saveButton.waitForVisible();
+        await this.addUsersCard.saveButton.click();
+        CSReporter.pass(`Changed user name and clicked on save successfully.`);
+      
+    }
+
     @CSBDDStepDef("I verify that the Request Details of the new company created are displayed correctly on the Review")
     async verifyNewCompanyDetailsInReview(){
         this.requestId = await this.requestReviewPage.getRequestId();
