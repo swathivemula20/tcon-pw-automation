@@ -516,7 +516,7 @@ export class AddUsersCard extends CSBasePage {
 
     // ----------------------------------------- Elements to close out the user-----------------------------------------
     @CSGetElement({
-        xpath: "//button[@data-testid='save-button']",
+        css: "button[data-testid='save-button']",
         description: 'Save User Button',
         waitForVisible: true,
         timeout: Number(process.env.NAVIGATION_TIMEOUT) || 10000,
@@ -597,7 +597,7 @@ export class AddUsersCard extends CSBasePage {
         await this.saveButton.click();
         CSReporter.info('Save button clicked');
         await this.waitForPageLoad();
-        await this.addUserButton.waitForVisible();
+        await this.saveButton.waitForDetached();
     }
 
         /***

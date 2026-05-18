@@ -363,12 +363,15 @@ export class RequestSteps{
     async addNewTrustAccountsToUserAndClickOnSave(){
         CSReporter.debug(`Adding new trust accounts to the user and clicking on save`);
         await this.requestTasksPage.expandAddUsers.click();
+        CSReporter.info('Clicked on Expand Add Users to expand the section');
+        this.addUsersCard = new AddUsersCard();
+        await this.addUsersCard.waitForPageLoad(); 
         await this.addUsersCard.editUserButton.waitForVisible();
         await this.addUsersCard.editUserButton.click();
         CSReporter.pass(`Clicked on Edit User button to edit the user details.`);
         await this.addUsersCard.addAllButton.click();
         await this.addUsersCard.getAccessTable();
-        await this.addUsersCard.saveButton.click();
+        await this.addUsersCard.clickSaveButton();
         CSReporter.pass(`Added new trust accounts to the user and clicked on save successfully.`);
       
     }
@@ -377,13 +380,15 @@ export class RequestSteps{
     async changeUserNameAndClickOnSave(){
         CSReporter.debug(`Changing user name and clicking on save`);
         await this.requestTasksPage.expandAddUsers.click();
+        this.addUsersCard = new AddUsersCard();
+        await this.addUsersCard.waitForPageLoad(); 
         await this.addUsersCard.editUserButton.waitForVisible();
         await this.addUsersCard.editUserButton.click();
         CSReporter.pass(`Clicked on Edit User button to edit the user details.`);
-        await this.addUsersCard.firstNameTextbox.clear();
-        await this.addUsersCard.firstNameTextbox.type("QA user " + faker.string.numeric(5));
         await this.addUsersCard.saveButton.waitForVisible();
-        await this.addUsersCard.saveButton.click();
+        await this.addUsersCard.firstNameTextbox.clear();
+        await this.addUsersCard.firstNameTextbox.fill("QA user " + faker.string.numeric(5));
+        await this.addUsersCard.clickSaveButton();
         CSReporter.pass(`Changed user name and clicked on save successfully.`);
       
     }
@@ -726,7 +731,7 @@ export class RequestSteps{
         this.requestInformationPage = new TCARequestInformation();
         await this.requestInformationPage.nextButton.waitForVisible();
         expect(await this.requestInformationPage.nextButton.isEnabled()).toBeTruthy();
-        await this.requestInformationPage.clickNextButtonOnExistingRequest();
+        this.requestTasksPage = await this.requestInformationPage.clickNextButtonOnExistingRequest();
         CSReporter.pass("Navigated back to the Request page after clicking on the back button.");
     }
 
