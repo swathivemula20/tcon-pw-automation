@@ -3,7 +3,7 @@ Feature: TCA Existing Company Add User Requests
  As a Superuser I need to be able to add a new User to an existing company 
 and then send the request back for corrections so that I can validate that the corrections flow is working as expected.
 
-@TCA @ExistingCompany @create @User
+@TCA @ExistingCompany @create @User @smoke
 Scenario: Create a New User for a company and Send back for Corrections
     Given I navigate to the TCA
     And I login to TCA with CPU user "<Username>"
@@ -29,7 +29,7 @@ Scenario: Create a New User for a company and Send back for Corrections
 
 Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "Requests", "filter": "Username=cpuctotest01@americas.cshare.net"}
 
-@TCA @existingCompany @create @User @corrections
+@TCA @existingCompany @create @User @corrections @smoke
 Scenario: Create a New User, Send back for Corrections and Resubmit
     Given I navigate to the TCA
     And I login to TCA with CPU user "<Username>"

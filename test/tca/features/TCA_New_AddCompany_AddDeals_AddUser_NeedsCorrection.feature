@@ -3,7 +3,7 @@ Feature: TCA New Company, Add Deals, Add User Requests with Corrections
     As a Superuser I need to be able to create a new company, add deals and users to that company 
     then send the request back for corrections and validate that the corrections flow is working as expected.
 
-@TCA @company @deal @User @create
+@TCA @company @deal @User @create @smoke
 Scenario: Create a New Company with Deals and Send back for Corrections
     Given I navigate to the TCA
     And I login to TCA with CPU user "<Username>"
@@ -37,7 +37,7 @@ Scenario: Create a New Company with Deals and Send back for Corrections
 
 Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "Requests", "filter": "Username=cputest14@americas.cshare.net"}
 
-@TCA @company @deal @User @create @corrections
+@TCA @company @deal @User @create @corrections @smoke
 Scenario: Create a New Company with Deals, Send back for Corrections and Resubmit
     Given I navigate to the TCA
     And I login to TCA with CPU user "<Username>"
