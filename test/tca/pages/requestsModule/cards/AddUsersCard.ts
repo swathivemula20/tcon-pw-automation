@@ -614,8 +614,8 @@ export class AddUsersCard extends CSBasePage {
      */
     public async waitForAddUserButton(): Promise<void> {
         await this.waitForPageLoad();
+        await this.page.getByRole('button', { name: '+ Add User' }).waitForVisible();
         await this.page.getByRole('button', { name: '+ Add User' }).highlight();
         
-        //await this.page.getByRole('button', { name: '+ Add User' }).();
     }
 }

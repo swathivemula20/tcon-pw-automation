@@ -47,7 +47,7 @@ Scenario: Create a New User, Send back for Corrections and Resubmit
     And I look for the last request created in the table for review and click on it
     And I verify that the Request Details of the new users created are displayed correctly on the summary
     Then I click on the Update Status button for the request
-    And I approve the request
+    And I approve the request and validate the request table shows the correct status
     And I log out of Trust Connect Admin
 
 Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "Requests", "filter": "Username=cpuctotest01@americas.cshare.net"}

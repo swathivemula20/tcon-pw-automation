@@ -41,16 +41,6 @@ export class TCATasks extends CSBasePage {
     })
     public readonly editButton!: CSWebElement;
 
-     @CSGetElement({ 
-        xpath: '//div[text()="Edit User"]',
-        description: 'Edit Button',
-        waitForVisible: true,
-        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
-        selfHeal: true,
-        
-    })
-    public readonly editUserButton!: CSWebElement;
-
     @CSGetElement({ 
         xpath: '//button[@data-testid="next-button"]',
         description: 'Next Button',

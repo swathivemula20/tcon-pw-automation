@@ -387,8 +387,9 @@ export class RequestSteps{
         await this.addUsersCard.saveButton.waitForVisible();
         await this.addUsersCard.firstNameTextbox.clear();
         await this.addUsersCard.firstNameTextbox.fill("QA user " + faker.string.numeric(5));
+        await this.addUsersCard.removeFirstTrustAccount();
         await this.addUsersCard.clickSaveButton();
-        CSReporter.pass(`Changed user name and clicked on save successfully.`);
+        CSReporter.pass(`Changed user name and removed first trust account, then clicked on save successfully.`);
       
     }
 
@@ -654,7 +655,28 @@ export class RequestSteps{
         
         const table = await this.requestPage.getRequestTable();
         const data = await table.getRowData("BPM Instance ID", RequestSteps.newBPMId.toString());
-        expect.soft(data).toContain(this.newCompanyInfo[0]);
+       expect.soft(data).toContain(this.newCompanyInfo[0]);
+        expect.soft(data).toContain("Approved");
+        CSReporter.info(date.toDateString());
+        expect.soft(data).toContain(`${(date.getMonth() + 1).toString().padStart(2, "0")}/${date.getDate().toString().padStart(2, "0")}/${date.getFullYear().toString().substring(2)}`);
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('Verified that the new company data was shown in the request table.');
+    }
+
+     @CSBDDStepDef("I approve the request and validate the request table shows the correct status")
+    async approveTheRequestAndValidateStatus(){
+        const date = new Date();
+        await this.requestSummaryPage.requestApprovedRadioButton.click();
+        await this.requestSummaryPage.saveButton.click();
+        CSReporter.info("Clicked onthe Save Button for approving the request.");
+        await this.requestSummaryPage.confirmOkButton.click();
+        await this.requestSummaryPage.confirmOkButton.waitForDetached();
+        await this.requestPage.waitForPageLoad();
+        await this.requestPage.waitForPageReady();
+        CSReporter.pass("Navigated back to the Request page after clicking on the Ok button.");
+        
+        const table = await this.requestPage.getRequestTable();
+        const data = await table.getRowData("BPM Instance ID", RequestSteps.newBPMId.toString());
         expect.soft(data).toContain("Approved");
         CSReporter.info(date.toDateString());
         expect.soft(data).toContain(`${(date.getMonth() + 1).toString().padStart(2, "0")}/${date.getDate().toString().padStart(2, "0")}/${date.getFullYear().toString().substring(2)}`);
