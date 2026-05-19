@@ -2,6 +2,7 @@ import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwrig
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 import { TCASelectTasks } from './TCASelectTasks';
+import { TCATasks } from './TCATasks';
 
 @CSPage('tca-requests')
 export class TCARequestInformation extends CSBasePage {
@@ -155,13 +156,19 @@ export class TCARequestInformation extends CSBasePage {
      * Clicks the Next button on an existing request (where BPM Instance ID is already populated) and navigates to the Select Tasks page
         * This method is used in scenarios where the request information is pre-populated and we want to proceed without re-entering the BPM Instance ID
      */
-    public async clickNextButtonOnExistingRequest(): Promise<void> {
+    public async clickNextButtonOnExistingRequest(): Promise<TCATasks> {
         CSReporter.info("Clicking on the Next Button");
         await this.nextButton.click();
         CSReporter.debug("Clicked the button and waiting for the page to load.");
         await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
+        await this.page.waitForTimeout(3000); // TODO remove this Additional wait to ensure any dynamic content has loaded after navigation once we identify a better selector to verify page load
+
+        const tasksPage = new TCATasks();
+        await tasksPage.waitForPageLoad();
+        await tasksPage.waitForPageReady();
         
         CSReporter.pass('Navigated to Select Tasks page after clicking Next on Request Information page');
+        return tasksPage;
        
     } 
     

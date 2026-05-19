@@ -111,7 +111,7 @@ export class CompanyInfoCard extends CSBasePage {
 
     public async waitForPageReady(): Promise<void> {
         await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
-        await this.companyNameLabelBy.waitForVisible();
+        await this.companyNameLabelBy.first().waitForVisible();
         CSReporter.debug('The Company Info Card is ready for interaction');
     }
 
