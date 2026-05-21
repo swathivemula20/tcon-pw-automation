@@ -3,12 +3,16 @@ import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/repo
 import { TCAModuleNavigation } from "../pages/TCA_ModuleNavigation";
 import { TCAUsersPage } from "../pages/usersModule/TCAUsers";
 import { expect } from "playwright/test";
+import { UserDetails } from "../pages/usersModule/UserDetails";
 
 
 @StepDefinitions
 export class UserSteps{ 
     @Page("tca-users")
     private usersPage!: TCAUsersPage;
+
+    @Page('tca-user-details')
+    private userDetailsPage!: UserDetails;
     
     @Page('tca-module-navigation')
     private readonly moduleNav!: TCAModuleNavigation;
@@ -51,5 +55,20 @@ export class UserSteps{
         expect.soft(await table.isColumnNameInHeader("Status"), "Status column is present").toEqual(6);
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Users Table has the correct headers');
+    }
+
+    @CSBDDStepDef("I look for {string} under the column {string} in the Users Table and click on the link")
+    async clickOnLinkInUsersTable(value: string, columnName: string) {
+        CSReporter.info(`Looking for ${value} under the column ${columnName} in the Users Table and clicking on the link`);
+        const table = await this.usersPage.getUsersTable();
+        table.waitForPageReady();
+        const data = await table.getRowData(columnName, value);
+        await table.clickOnCellContents(columnName, value);
+        this.userDetailsPage = new UserDetails();
+        await this.userDetailsPage.waitForPageLoad();
+        await this.userDetailsPage.waitForPageReady();
+        const userDetailsHeader = await this.userDetailsPage.usersPageHeader.innerText();
+        expect(userDetailsHeader).toContain(data[0]);
+        CSReporter.pass(`Clicked on ${value} link under ${columnName} column and navigated to the correct User Details page`);
     }
 }

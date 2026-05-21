@@ -258,6 +258,60 @@ export class UserDetails extends CSBasePage {
     public readonly activityLogHeader!: CSWebElement;
 
     @CSGetElement({ 
+        css: '.activity-logs > .activity-row:first-of-type .activity-label',
+        description: 'Created Label',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly createdLabel!: CSWebElement;
+
+    @CSGetElement({ 
+        css: '.activity-logs > .activity-row:first-of-type .activity-value',
+        description: 'Created Value',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly createdValue!: CSWebElement;
+
+    @CSGetElement({ 
+        css: '.activity-logs > .activity-row:nth-of-type(2) .activity-label',
+        description: 'Last Updated Label',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly lastUpdatedLabel!: CSWebElement;
+
+    @CSGetElement({ 
+        css: '.activity-logs > .activity-row:nth-of-type(2) .activity-value',
+        description: 'Last Updated Value',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly lastUpdatedValue!: CSWebElement;
+
+    @CSGetElement({ 
+        css: '.activity-logs > .activity-row:last-of-type .activity-label',
+        description: 'Approved Label',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly approvedLabel!: CSWebElement;
+
+    @CSGetElement({ 
+        css: '.activity-logs > .activity-row:last-of-type .activity-value',
+        description: 'Approved Value',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly approvedValue!: CSWebElement;
+
+    @CSGetElement({ 
         css: '.ctsjv-row:last-of-type > .content-text[data-testid="trust-connect-services"]',
         description: 'Application Access Header',
         waitForVisible: true,
@@ -270,6 +324,10 @@ export class UserDetails extends CSBasePage {
 
     protected initializeElements(): void {
         CSReporter.debug('Trust Connect Users Module User Details Page elements initialized');
+    }
+
+    async waitForPageReady() {
+        await this.userInformationHeader.waitForVisible();
     }
 
     // TODO - add methods to validate user details information, activity log and application access tables
