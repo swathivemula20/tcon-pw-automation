@@ -516,13 +516,23 @@ export class AddUsersCard extends CSBasePage {
 
     // ----------------------------------------- Elements to close out the user-----------------------------------------
     @CSGetElement({
-        xpath: "//button[@data-testid='save-button']",
+        css: "button[data-testid='save-button']",
         description: 'Save User Button',
         waitForVisible: true,
         timeout: Number(process.env.NAVIGATION_TIMEOUT) || 10000,
         selfHeal: true
     })
     public readonly saveButton!: CSWebElement;
+
+    @CSGetElement({ 
+        xpath: '//div[text()="Edit User"]',
+        description: 'Edit Button',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+        
+    })
+    public readonly editUserButton!: CSWebElement;
 
     @CSGetElement({
         css: ".ctsjv-expandable--expanded .ctsjv-button:first-of-type",
@@ -573,10 +583,10 @@ export class AddUsersCard extends CSBasePage {
      * Clicks the Add User button to add the user for the company.
      */
     public async clickAddUserButton(): Promise<void> {
-        await this.addUserButton.highlight();
-        await this.addUserButton.click();
-        CSReporter.info('Add Deal button clicked');
-        await this.firstNameLabel.waitForVisible();
+        await this.addUserButton.last().highlight();
+        await this.addUserButton.last().click();
+        CSReporter.info('Add User button clicked');
+        await this.addUserButton.last().waitForVisible();
     }
 
     /***
@@ -587,6 +597,25 @@ export class AddUsersCard extends CSBasePage {
         await this.saveButton.click();
         CSReporter.info('Save button clicked');
         await this.waitForPageLoad();
-        await this.addUserButton.waitForVisible();
+        await this.saveButton.waitForDetached();
+    }
+
+        /***
+     * Clicks the remove button to remove the first trust account and waits for the button to be detached from the DOM, indicating that the remove action has been processed
+     */
+    public async removeFirstTrustAccount(): Promise<void> {
+        await this.removeItemButton.first().highlight();
+        await this.removeItemButton.first().click({ force: true });
+        CSReporter.info('Remove button clicked');
+        await this.waitForPageLoad();
+    }
+     /***
+     * Clicks the Save button to save the added deal and waits for the button to be detached from the DOM, indicating that the save action has been processed
+     */
+    public async waitForAddUserButton(): Promise<void> {
+        await this.waitForPageLoad();
+        await this.page.getByRole('button', { name: '+ Add User' }).waitForVisible();
+        await this.page.getByRole('button', { name: '+ Add User' }).highlight();
+        
     }
 }
