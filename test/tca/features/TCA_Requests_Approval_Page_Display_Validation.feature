@@ -10,8 +10,9 @@ And I login to TCA with CPU user "<Username>"
 And I click on Requests Module
 Then I validate the Request Page is displayed with correct elements
 And I verify that the Requests Table has the correct headers
-And I search for a request with the status of Needs Review
-And I navigate to the TCA Requests Approval page
+And I select "<Needs Review>" as the Request Status
+And I navigate to the Approval page
 Then I validate the request information displayed on the approval page is correct
 
 Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "TrustConnect", "filter": "Role=Superuser"}
+ 

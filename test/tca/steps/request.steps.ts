@@ -14,6 +14,7 @@ import { TCARequestSummary } from "../pages/requestsModule/TCARequestSummary";
 import { AddUsersCard } from "../pages/requestsModule/cards/AddUsersCard";
 import { CTSDropDownUtility } from "../pages/utilities/CTS_DropDownUtility";
 import { time } from "console";
+import { TCARequestsApprovalPage } from "../pages/requestsModule/TCARequestsApproval";
 
 @StepDefinitions
 export class RequestSteps{ 
@@ -48,6 +49,10 @@ export class RequestSteps{
 
     @Page('tca-add-users-card')
     private addUsersCard!: AddUsersCard;
+
+    @Page('tca-request-approval')
+    private requestApprovalPage!: TCARequestsApprovalPage;
+
 
     public readonly randomCompanyName: string = "QA Automation Company" + faker.string.numeric(8);
     public readonly randomUserName: string = "QA Automationg User" + faker.string.numeric(8);
@@ -493,7 +498,7 @@ export class RequestSteps{
     }
 
     @CSBDDStepDef("I verify that the labels of the In Review summary are displayed correctly with a new company request")// TODO split this between the universal labels always found for checking in Review/Needs Review, and the application specific stuff
-    async verifyNewCompanyLabelValidation(){
+    async verifySummaryValidation(){
         CSReporter.debug(`Started verifying that the company data lines up...`);
         const companyCard = await this.requestSummaryPage.getReviewSummaryCard(`Add Company`);
         const dealsCard = await this.requestSummaryPage.getReviewSummaryCard(`Add Company Deals`);
@@ -641,4 +646,41 @@ export class RequestSteps{
         CSReporter.pass(`Saved the changes to the company info successfully.`);
         CSReporter.pass("Navigated back to the Request page after clicking on the back button.");
     }
+
+    @CSBDDStepDef("I select {string} as the Request Status")
+    async selectSearchStatus(statusName: string){
+        CSReporter.debug(`Entering ${statusName} as the Request Status`);
+        expect.soft(await this.requestPage.searchStatusDropdown.isVisible()).toBeTruthy();
+        await this.requestPage.searchStatusDropdown.click();
+        const search = new CTSDropDownUtility();
+        await search.waitForPageLoad();
+        await search.waitForPageReady();
+        await search.selectOption(statusName);
+        CSReporter.info(`Selected status${statusName} in the search dropdown`);
+    }
+
+   @CSBDDStepDef("I navigate to the Approval page")
+    async navigatetoRequestApprovalPage(){
+        // Checks the table for rows containing "Needs Review" status and clicks on the first one found to navigate to the approval page
+        CSReporter.info('Verifying rows containing Needs Review are displayed in the table');
+        const table = await this.requestPage.getRequestTable();
+        expect.soft(await table.getRowData('Request Status', 'Needs Review')).toBeTruthy();
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        // Gets the request info from the first row
+        const rowdata = await table.getRowData('Request Status', 'Needs Review');
+        const requestId = rowdata[0];
+        CSReporter.pass('Requests with Needs Review status are displayed on the table');        
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('Needs Review is displayed on the table');
+
+        // clicks on the request ID link to navigate to the approval page
+        CSReporter.pass(`Request ID ${requestId} with Needs Review status is displayed on the table`);
+        table.waitForPageReady();
+        await table.clickOnCellContents("TCA ID", requestId);
+        CSReporter.info(`Clicked on Request ID ${requestId} to navigate to the approval page`);
+        this.requestApprovalPage = new TCARequestsApprovalPage();
+        await this.requestApprovalPage.waitForPageLoad();
+        await this.requestApprovalPage.waitForPageReady();
+    }    
+
 }
