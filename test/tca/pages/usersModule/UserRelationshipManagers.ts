@@ -21,7 +21,7 @@ export class UserRelationshipManagers extends CSBasePage {
         timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
         selfHeal: true
     })
-    public readonly searchDealsLabel!: CSWebElement;
+    public readonly searchRelationshipManagerLabel!: CSWebElement;
 
     @CSGetElement({ 
         css: '#searchStringInput',
@@ -30,7 +30,7 @@ export class UserRelationshipManagers extends CSBasePage {
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true
     })
-    public readonly searchDealsField!: CSWebElement;
+    public readonly searchRelationshipManagerField!: CSWebElement;
 
     @CSGetElement({ 
         css: '.ctsjv-field-footer__hint',
@@ -67,5 +67,14 @@ export class UserRelationshipManagers extends CSBasePage {
 
     async waitForPageReady() {
         await this.usersPageHeader.waitForVisible();
+    }
+
+    /**
+     * Checks that the table e is ready for interaction and returns the table utility object to interact with it
+     * @returns A CTSTableUtility object to interact with
+     */
+    public async getRelationshipManagersTable(): Promise<CTSTableUtility> {
+        await this.tableUtility.waitForPageReady();
+        return this.tableUtility;
     }
 }

@@ -39,7 +39,7 @@ export class UserRequests extends CSBasePage {
         timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
         selfHeal: true
     })
-    public readonly searchDealsLabel!: CSWebElement;
+    public readonly searchRequestsLabel!: CSWebElement;
 
     @CSGetElement({ 
         css: '#searchStringInput',
@@ -48,7 +48,7 @@ export class UserRequests extends CSBasePage {
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true
     })
-    public readonly searchDealsField!: CSWebElement;
+    public readonly searchRequestsField!: CSWebElement;
 
     @CSGetElement({ 
         css: '.ctsjv-field-footer__hint',
@@ -85,5 +85,14 @@ export class UserRequests extends CSBasePage {
 
     async waitForPageReady() {
         await this.usersPageHeader.waitForVisible();
+    }
+
+    /**
+     * Checks that the table e is ready for interaction and returns the table utility object to interact with it
+     * @returns A CTSTableUtility object to interact with
+     */
+    public async getRequestsTable(): Promise<CTSTableUtility> {
+        await this.tableUtility.waitForPageReady();
+        return this.tableUtility;
     }
 }
