@@ -81,7 +81,8 @@ export class TCARequestsApprovalPage extends CSBasePage {
     public readonly approvalBpmInstanceIDValue!: CSWebElement;
 
     @CSGetElement({
-        css: ".request-info-div .ctsjv-row:last-of-type .rev-label",
+        //css: ".request-info-div .ctsjv-row:last-of-type .rev-label",
+        css: ".request-info-div .ctsjv-row:nth-of-type(4) .rev-label",
         description: 'Approval Business Key Label',
         waitForVisible: true,
         timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
@@ -90,7 +91,8 @@ export class TCARequestsApprovalPage extends CSBasePage {
     public readonly approvalBusinessKeyLabel!: CSWebElement;
 
     @CSGetElement({
-        css: ".request-info-div .ctsjv-row:last-of-type .rev-value",
+        //css: ".request-info-div .ctsjv-row:last-of-type .rev-value",
+        css: ".request-info-div .ctsjv-row:nth-of-type(4) .rev-value",
         description: 'Approval Business Key Value',
         waitForVisible: true,
         timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
@@ -133,12 +135,12 @@ export class TCARequestsApprovalPage extends CSBasePage {
 
     public async waitForPageReady(){
         await this.page.waitForLoadState('domcontentloaded', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
-        await this.tableUtility.waitForPageReady();
+        //await this.tableUtility.waitForPageReady();
         return await this.approvalUpdateStatusButton.waitForVisible(this.config.getNumber('NAVIGATION_TIMEOUT', 10000));   
     }
 
 
-    private readonly tableUtility: CTSTableUtility = new CTSTableUtility();      
+    //private readonly tableUtility: CTSTableUtility = new CTSTableUtility();      
 
     protected initializeElements(): void {
         CSReporter.debug('Trust Connect Requests Approval Page elements initialized');  
