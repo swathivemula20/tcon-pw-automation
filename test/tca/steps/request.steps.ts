@@ -821,4 +821,139 @@ export class RequestSteps{
         await this.requestApprovalPage.waitForPageReady();
     }    
 
+    
+   @CSBDDStepDef("I validate the request information displayed on the approval page is correct")
+    async verifyApprovalValidation(){
+        CSReporter.debug(`Started verifying that the company data lines up...`);
+           
+        expect.soft(await this.requestApprovalPage.approvalRequestIDTitle.innerText()).toContain("Request");
+        expect.soft(await this.requestApprovalPage.approvalRequestCompanyName.isVisible()).toBeTruthy();
+        expect.soft(await this.requestApprovalPage.approvalRequestInformationLabel.innerText()).toContain("Request Information");
+        expect.soft(await this.requestApprovalPage.approvalRequestIDLabel.innerText()).toContain("TCA Request ID");
+        expect.soft(await this.requestApprovalPage.approvalTcaRequestIDValue.isVisible()).toBeTruthy();
+        expect.soft(await this.requestApprovalPage.approvalBpmInstanceIDLabel.innerText()).toContain("BPM Instance ID");
+        expect.soft(await this.requestApprovalPage.approvalBpmInstanceIDValue.isVisible()).toBeTruthy();
+        expect.soft(await this.requestApprovalPage.approvalBusinessKeyLabel.innerText()).toContain("Business Key");
+        expect.soft(await this.requestApprovalPage.approvalBusinessKeyValue.isVisible()).toBeTruthy();
+        expect.soft(await this.requestApprovalPage.approvalActivityLogLabel.innerText()).toContain("Activity Log");
+        expect.soft(this.requestApprovalPage.approvalBackButton.isVisible()).toBeTruthy();
+        expect.soft(this.requestApprovalPage.approvalUpdateStatusButton.isVisible()).toBeTruthy();  
+
+        await this.verifyRequestType('Add Users');
+        await this.verifyRequestType('Add Company');
+        await this.verifyRequestType('Add Company Deals');
+        //await this.verifyRequestType('Modify Users');
+        //await this.verifyRequestType('Manage Company Approvals');
+        //await this.verifyRequestType('Disable Users');
+
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+    }
+
+   
+    async verifyRequestType(requestType: string){
+        CSReporter.debug(`Started verifying that the request type data exists...`);
+        
+        const userCardCheck = await this.requestSummaryPage.checkForCardTitle(requestType);
+        if (userCardCheck === "NO") {
+            CSReporter.warn(`No Review Summary Card found for request type: ${requestType}`);
+            return;
+        }
+
+        if (requestType === "Add Users"){
+
+        const userCard = await this.requestSummaryPage.getReviewSummaryCard(requestType);
+        CSReporter.info("Checking userCard: " + userCard);
+        const userInfo = (await userCard.getSummaryCardInfo()).sort();
+
+        // Testing: if request is add users it should have at least this info.
+        CSReporter.info("Checking First Name");
+        expect.soft(userInfo).toContain("First Name");
+        CSReporter.info("Checking Last Name");
+        expect.soft(userInfo).toContain("Last Name");
+        CSReporter.info("Checking Email");
+        expect.soft(userInfo).toContain("Email");
+        CSReporter.info("Checking Primary Phone");
+        expect.soft(userInfo).toContain("Primary Phone");
+        }
+
+        if (requestType === "Add Company"){
+
+        const companyCard = await this.requestSummaryPage.getReviewSummaryCard(requestType);
+        CSReporter.info("Checking companyCard: " + companyCard);
+        const companyInfo = (await companyCard.getSummaryCardInfo()).sort();
+
+        // Testing: if request is add company it should have at least this info.
+	    CSReporter.info("Checking Company Name");
+        expect.soft(companyInfo).toContain("Company Name");
+        CSReporter.info("Checking Relationship Manager");
+        expect.soft(companyInfo).toContain("Relationship Manager");
+        CSReporter.info("Checking Application Access");
+        expect.soft(companyInfo).toContain("Application Access");
+        }
+
+        if (requestType === "Add Company Deals"){
+
+        const dealsCard = await this.requestSummaryPage.getReviewSummaryCard(requestType);
+        CSReporter.info("Checking Add Company DealsCard: " + dealsCard);
+        const dealsInfo = (await dealsCard.getSummaryCardInfo()).sort();
+
+        // Testing: if request is add company deals it should have at least this info.
+	    CSReporter.info("Checking Trust Accounts");
+        expect.soft(dealsInfo).toContain("Trust Accounts");
+        }
+
+
+        if (requestType === "Modify Users"){
+
+        const userCard = await this.requestSummaryPage.getReviewSummaryCard(requestType);
+        CSReporter.info("Checking userCard: " + userCard);
+        const userInfo = (await userCard.getSummaryCardInfo()).sort();
+
+        // Testing: if request is modify user it should have at least this info.
+	    //CSReporter.info("Checking Company Name");
+        //expect.soft(userInfo).toContain("Company Name");
+        //CSReporter.info("Checking Relationship Manager");
+        //expect.soft(userInfo).toContain("Relationship Manager");
+        //CSReporter.info("Checking Application Access");
+        //expect.soft(userInfo).toContain("Application Access");
+        }
+  
+       
+        if (requestType === "Manage Company Approvals"){
+
+        const mcaCard = await this.requestSummaryPage.getReviewSummaryCard(requestType);
+        CSReporter.info("Checking mcaCard: " + mcaCard);
+        const mcaInfo = (await mcaCard.getSummaryCardInfo()).sort();
+
+        // Testing: if request is modify user it should have at least this info.
+	    //CSReporter.info("Checking Company Name");
+        //expect.soft(mcaInfo).toContain("Company Name");
+        //CSReporter.info("Checking Relationship Manager");
+        //expect.soft(mcaInfo).toContain("Relationship Manager");
+        //CSReporter.info("Checking Application Access");
+        //expect.soft(mcaInfo).toContain("Application Access");
+        }
+
+
+        if (requestType === "Disable Users"){
+
+        const userCard = await this.requestSummaryPage.getReviewSummaryCard(requestType);
+        CSReporter.info("Checking userCard: " + userCard);
+        const userInfo = (await userCard.getSummaryCardInfo()).sort();
+
+        // Testing: if request is modify user it should have at least this info.
+	    //CSReporter.info("Checking Company Name");
+        //expect.soft(userInfo).toContain("Company Name");
+        //CSReporter.info("Checking Relationship Manager");
+        //expect.soft(userInfo).toContain("Relationship Manager");
+        //CSReporter.info("Checking Application Access");
+        //expect.soft(userInfo).toContain("Application Access");
+        }        
+
+    }
+
+
+
+
+
 }

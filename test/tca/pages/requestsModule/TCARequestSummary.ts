@@ -305,4 +305,25 @@ export class TCARequestSummary extends CSBasePage {
         await this.saveButton.click();
         await this.confirmOkButton.waitForVisible();
     }
+
+    /***
+     * Return a YES or NO If the card contains the the passed request title
+     * @param title The name of the card to verify
+     * @returns a string "YES" or "NO" indicating if the card was found.
+     */
+    public async checkForCardTitle(title:string): Promise<string>{
+        CSReporter.info(`Looking for Review Summary Card with title: ${title}`);
+        let checkvar = "NO";
+        for(const card of await this.page.locator(this.requestAccordianRoot).all()){
+            const cardTitle = await card.locator(this.requestDetailTitle).innerText();
+            CSReporter.debug(`Check that ${cardTitle} matches with ${title}...`)
+            if(cardTitle === title){
+                CSReporter.pass(`Located Review Summary Card with title: ${title}`);
+                checkvar = "YES";
+                break;
+            }
+        }
+        return checkvar;
+    }
+
 }
