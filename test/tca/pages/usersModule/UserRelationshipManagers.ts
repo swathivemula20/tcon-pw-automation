@@ -6,7 +6,7 @@ import { CTSTableUtility } from '../utilities/CTSTableUtility';
 @CSPage('tca-user-relationship-managers')
 export class UserRelationshipManagers extends CSBasePage {
     @CSGetElement({ 
-        css: '.name-text.context-text',
+        css: '.name-text',
         description: 'User Relationship Managers Page Header',
         waitForVisible: true,
         timeout: Number(process.env.NAVIGATION_TIMEOUT) || 10000,

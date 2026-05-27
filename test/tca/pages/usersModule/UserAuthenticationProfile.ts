@@ -5,7 +5,7 @@ import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/repo
 @CSPage('tca-user-authentication-profile')
 export class UserAuthenticationProfile extends CSBasePage {
     @CSGetElement({ 
-        css: '.name-text.context-text',
+        css: '.name-text',
         description: 'User Authentication Profile Page Header',
         waitForVisible: true,
         timeout: Number(process.env.NAVIGATION_TIMEOUT) || 10000,

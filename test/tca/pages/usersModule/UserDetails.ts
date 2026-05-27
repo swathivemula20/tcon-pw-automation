@@ -6,7 +6,7 @@ import { CTSTableUtility } from '../utilities/CTSTableUtility';
 @CSPage('tca-user-details')
 export class UserDetails extends CSBasePage {
     @CSGetElement({ 
-        css: '.name-text.context-text',
+        css: '.name-text',
         description: 'User Detail Page Header',
         waitForVisible: true,
         timeout: Number(process.env.NAVIGATION_TIMEOUT) || 10000,
