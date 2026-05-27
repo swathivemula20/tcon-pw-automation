@@ -74,6 +74,7 @@ export class CTSTableUtility extends CSBasePage {
     private readonly clickObject: string = "a"; // TODO: Look into how to do split selectors in playwright when referencing child nodes
     private readonly tablePaginationDisplayOptions: string = "//ul[@class='ctsjv-paginator__items-list']//li";
     private readonly tableRoot: string = ".ctsjv-table";
+    private readonly tableEmptyWarning: string = ".ctsjv-table__empty-data-message-content";
 
     private baseWebElementRoot: any; // This will be set to the root of the table if provided in the constructor, otherwise it will default to the page root
 
@@ -100,7 +101,16 @@ export class CTSTableUtility extends CSBasePage {
      */
     public async waitForPageReady(){
         CSReporter.debug("Waiting for the table to be ready for interactions. Checking for rows under the root: " + this.baseWebElementRoot);
+        const emptyElement = this.baseWebElementRoot.locator(this.tableEmptyWarning);
         const element = this.baseWebElementRoot.locator(this.tableRow);
+        try {
+            if (await emptyElement.isVisible()) {
+                CSReporter.info("The table is empty but the empty table warning is visible, considering the table ready for interactions");
+                return;
+            }
+        } catch (error) {
+            CSReporter.debug("Error occurred while waiting for the table to be ready for interactions. This could be because the empty table warning was not found, which means the table might not be empty. Error details: " + error);
+        }
         CSReporter.debug("Waiting for the table rows to be visible for: " + element);
         await element.first().waitFor({ state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 }); 
     }
@@ -146,6 +156,11 @@ export class CTSTableUtility extends CSBasePage {
         }
     }
 
+    public async getTableLength(): Promise<number> {
+        const rows = await this.baseWebElementRoot.locator(this.tableRow).all();
+        return rows.length; 
+    }
+
     /**
      * Finds the contents of a cell based on the column header and the cell value, then clicks on it (link, button, etc)
      * @param headerName the header name of the column the cell is in
@@ -170,6 +185,22 @@ export class CTSTableUtility extends CSBasePage {
             }
         }
         throw new Error(`Could not find the cell with the value: ${cellValue} in the column with header name: ${headerName}`);
+    }
+
+    /***
+     * Finds the contents of a cell based on the column header and the cell value, then returns the text of all cells in that row as an array
+     * @param row the row number to get the data from, starting at 0 for the first row
+     */
+    public async getSpecificRowData(row: number): Promise<string[]> {        
+        const rows = await this.baseWebElementRoot.locator(this.tableRow).all();
+        const cells = await rows[row].locator(this.tableRowCell).all();
+        const rowData = [];
+        for (const cell of cells) {
+            const text = await cell.innerText();
+            rowData.push(text.trim());
+        }
+        CSReporter.pass("Returning the row: " + rowData);
+        return rowData;
     }
 
     /***

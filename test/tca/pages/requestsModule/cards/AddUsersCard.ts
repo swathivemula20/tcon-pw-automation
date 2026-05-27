@@ -609,13 +609,4 @@ export class AddUsersCard extends CSBasePage {
         CSReporter.info('Remove button clicked');
         await this.waitForPageLoad();
     }
-     /***
-     * Clicks the Save button to save the added deal and waits for the button to be detached from the DOM, indicating that the save action has been processed
-     */
-    public async waitForAddUserButton(): Promise<void> {
-        await this.waitForPageLoad();
-        await this.page.getByRole('button', { name: '+ Add User' }).waitForVisible();
-        await this.page.getByRole('button', { name: '+ Add User' }).highlight();
-        
-    }
 }

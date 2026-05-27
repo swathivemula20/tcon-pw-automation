@@ -68,7 +68,7 @@ export class UserAuthenticationProfile extends CSBasePage {
     public readonly RegisteredText!: CSWebElement;
 
     @CSGetElement({ 
-        css: '.ctsjv-row:nth-of-type(3) div:last-of-type .data-text',
+        css: '.ctsjv-row:nth-of-type(3) div:nth-of-type(2) .data-text',
         description: 'Registration Date Label',
         waitForVisible: true,
         timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
@@ -104,7 +104,7 @@ export class UserAuthenticationProfile extends CSBasePage {
     public readonly IdPStatusText!: CSWebElement;
 
     @CSGetElement({ 
-        css: '.ctsjv-row:nth-of-type(4) div:last-of-type .data-text',
+        css: '.ctsjv-row:nth-of-type(4) div:nth-of-type(2) .data-text',
         description: 'last Status Label',
         waitForVisible: true,
         timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
@@ -140,7 +140,7 @@ export class UserAuthenticationProfile extends CSBasePage {
     public readonly userIdText!: CSWebElement;
 
     @CSGetElement({ 
-        css: '.ctsjv-row:nth-of-type(5) div:last-of-type .data-text',
+        css: '.ctsjv-row:nth-of-type(5) div:nth-of-type(2) .data-text',
         description: 'Password Changed Label',
         waitForVisible: true,
         timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,

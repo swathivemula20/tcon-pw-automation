@@ -346,7 +346,9 @@ export class RequestSteps{
             }
         }
         await this.addUsersCard.saveButton.click();
-        await this.addUsersCard.waitForAddUserButton();
+        await this.addUsersCard.waitForPageLoad();
+        await this.addUsersCard.addUserButton.waitForVisible();
+        await this.addUsersCard.addUserButton.highlight();
         this.newUserComparisonData.push(userData);
     }
 

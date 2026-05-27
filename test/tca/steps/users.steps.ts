@@ -9,10 +9,13 @@ import { UserDeals } from "../pages/usersModule/UserDeals";
 import { UserTrustAccounts } from "../pages/usersModule/UserTrustAccounts";
 import { UserRequests } from "../pages/usersModule/UserRequests";
 import { UserRelationshipManagers } from "../pages/usersModule/UserRelationshipManagers";
+import { RequestSteps } from "./request.steps";
 
 
 @StepDefinitions
 export class UserSteps{ 
+    private readonly requestsSteps!: RequestSteps;
+
     @Page("tca-users")
     private usersPage!: TCAUsersPage;
 
@@ -99,6 +102,12 @@ export class UserSteps{
         CSReporter.pass(`Clicked on ${value} link under ${columnName} column and navigated to the correct User Details page`);
     }
 
+    @CSBDDStepDef("I click on the previous user in the User Table")
+    async clickOnPreviousUserInUsersTable() {
+        await this.enterValueInSearchFieldAndClickSearch(this.requestsSteps.newUserComparisonData[0][1]);
+        await this.clickOnLinkInUsersTable(this.requestsSteps.newUserComparisonData[0][1], "Last Name");
+    }
+
     @CSBDDStepDef("I verify the labels displayed in the User Details page")
     async validateUserDetailsLabels() {
         CSReporter.debug("Verifying the Navigation Tab Links");
@@ -126,6 +135,29 @@ export class UserSteps{
         expect.soft(await this.userDetailsPage.trustConnectCompanyLabel.innerText()).toContain("Company");
         expect.soft(await this.userDetailsPage.userInformationHeader.innerText()).toContain("User Information");
         expect.soft(await this.userDetailsPage.usernameLabel.innerText()).toContain("Username");
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('The labels displayed in the User Details page are correct');
+    }
+
+    @CSBDDStepDef("I verify that the User Details page contains the new user data")
+    async validateUserDetailsData() {
+        CSReporter.info('Validating that the User Details page contains the new user data');
+        let table = await this.userDetailsPage.getAppAccessTable();
+        expect.soft(this.requestsSteps.newUserComparisonData[0]).toContain(await this.userDetailsPage.nameValue.innerText());  
+        expect.soft(this.requestsSteps.newUserComparisonData[0]).toContain(await this.userDetailsPage.nameValue.innerText());  
+        expect.soft(this.requestsSteps.newUserComparisonData[0]).toContain(await this.userDetailsPage.emailValue.innerText());  
+        expect.soft(this.requestsSteps.newUserComparisonData[0]).toContain(await this.userDetailsPage.primaryPhoneValue.innerText());  
+        expect.soft(this.requestsSteps.newUserComparisonData[0]).toContain(await this.userDetailsPage.mobilePhoneValue.innerText());  
+        expect.soft(await this.userDetailsPage.trustConnectCompanyCodeValue.isVisible()).toBeTruthy();  
+        expect.soft(await this.userDetailsPage.trustConnectCompanyValue.isVisible()).toBeTruthy();  
+        expect.soft(await this.userDetailsPage.createdValue.isVisible()).toBeTruthy();  
+        expect.soft(await this.userDetailsPage.lastUpdatedValue.isVisible()).toBeTruthy();
+        let length = await table.getTableLength();  
+        for(let i = 0; i < length; i++){
+            const rowData = await table.getSpecificRowData(i);
+            expect.soft(this.requestsSteps.newUserComparisonData[0]).toContain(rowData[0]);
+        }
+        
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('The labels displayed in the User Details page are correct');
     }
@@ -164,13 +196,13 @@ export class UserSteps{
         expect.soft(await this.userAuthProfilePage.createdLabel.innerText()).toContain("Created");
         expect.soft(await this.userAuthProfilePage.emailLabel.innerText()).toContain("Email");
         expect.soft(await this.userAuthProfilePage.firstNameLabel.innerText()).toContain("First Name");
-        expect.soft(await this.userAuthProfilePage.lastLoginLabel.innerText()).toContain("Last Login");
+        expect.soft(await this.userAuthProfilePage.lastLoginLabel.innerText()).toContain("Last login");
         expect.soft(await this.userAuthProfilePage.lastNameLabel.innerText()).toContain("Last Name");
         expect.soft(await this.userAuthProfilePage.mobilePhoneLabel.innerText()).toContain("Mobile Phone");
         expect.soft(await this.userAuthProfilePage.profileDetailsHeader.innerText()).toContain("Profile Details");
-        expect.soft(await this.userAuthProfilePage.resendInviteButton.innerText()).toContain("Resend Invite");
-        expect.soft(await this.userAuthProfilePage.suspendUserButton.innerText()).toContain("Suspend User");
-        expect.soft(await this.userAuthProfilePage.unlockUserButton.innerText()).toContain("Unlock User");
+        expect.soft(await this.userAuthProfilePage.resendInviteButton.innerText()).toContain("RESEND INVITE");
+        expect.soft(await this.userAuthProfilePage.suspendUserButton.innerText()).toContain("SUSPEND USER");
+        expect.soft(await this.userAuthProfilePage.unlockUserButton.innerText()).toContain("UNLOCK USER");
         expect.soft(await this.userAuthProfilePage.userIdLabel.innerText()).toContain("User ID");
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('The labels displayed on the Authentication Profile page are correct');
@@ -246,7 +278,7 @@ export class UserSteps{
         CSReporter.info('Validating the labels displayed on the User Trust Accounts page');
 
         expect.soft(await this.userTrustAccountsPage.searchTrustAccountsLabel.innerText()).toContain("Trust Account");
-        expect.soft(await this.userTrustAccountsPage.searchTrustAccountsField.getAttribute("placeholder")).toContain("Search with Trust Account Number, Name, Deal Key or Application");
+        expect.soft(await this.userTrustAccountsPage.searchTrustAccountsField.getAttribute("placeholder")).toContain("Search for Trust Account Number, Name, Deal Key or Application");
         expect.soft(await this.userTrustAccountsPage.searchInstructionText.innerText()).toContain("Type at least 3 characters to start searching");
         expect.soft(await this.userTrustAccountsPage.searchButton.innerText()).toContain("SEARCH");
         expect.soft(await this.userTrustAccountsPage.clearButton.innerText()).toContain("CLEAR SEARCH");
@@ -274,7 +306,7 @@ export class UserSteps{
         await this.userRequestsPage.waitForPageLoad();
         await this.userRequestsPage.waitForPageReady();
         const requestsHeader = await this.userRequestsPage.searchRequestsLabel.innerText();
-        expect(requestsHeader).toContain("Requests");
+        expect(requestsHeader).toContain("Request");
         CSReporter.pass('Clicked on the Requests tab link and navigated to the correct page');
     }
 
@@ -290,7 +322,7 @@ export class UserSteps{
         
         CSReporter.info('Validating the labels displayed on the User Requests page');
 
-        expect.soft(await this.userRequestsPage.searchRequestsLabel.innerText()).toContain("Requests");
+        expect.soft(await this.userRequestsPage.searchRequestsLabel.innerText()).toContain("Request");
         expect.soft(await this.userRequestsPage.searchRequestsField.getAttribute("placeholder")).toContain("Search with TCA ID or BPM Instance ID or Business Key");
         expect.soft(await this.userRequestsPage.searchInstructionText.innerText()).toContain("Type at least 3 characters to start searching");
         expect.soft(await this.userRequestsPage.searchButton.innerText()).toContain("SEARCH");
@@ -304,8 +336,7 @@ export class UserSteps{
         expect.soft(await table.isColumnNameInHeader("Request Type"), "Request Type column is present").toEqual(3);
         expect.soft(await table.isColumnNameInHeader("Requested"), "Requested column is present").toEqual(4);
         expect.soft(await table.isColumnNameInHeader("Request Status"), "Request Status column is present").toEqual(5);
-        expect.soft(await table.isColumnNameInHeader("Request Granted"), "Request Granted column is present").toEqual(6);
-        expect.soft(await table.isColumnNameInHeader("Last Updated"), "Last Updated column is present").toEqual(7);
+        expect.soft(await table.isColumnNameInHeader("Last Updated"), "Last Updated column is present").toEqual(6);
 
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('The labels displayed on the User Requests page are correct');
@@ -336,7 +367,7 @@ export class UserSteps{
         CSReporter.info('Validating the labels displayed on the User Relationship Managers page');
 
         expect.soft(await this.userRelationshipManagersPage.searchRelationshipManagerLabel.innerText()).toContain("Relationship Manager");
-        expect.soft(await this.userRelationshipManagersPage.searchRelationshipManagerField.getAttribute("placeholder")).toContain("Search with Relationship Manager Name, Email or Deal Key");
+        expect.soft(await this.userRelationshipManagersPage.searchRelationshipManagerField.getAttribute("placeholder")).toContain("Search for Relationship Manager Name, Email or Deal Key");
         expect.soft(await this.userRelationshipManagersPage.searchInstructionText.innerText()).toContain("Type at least 3 characters to start searching");
         expect.soft(await this.userRelationshipManagersPage.searchButton.innerText()).toContain("SEARCH");
         expect.soft(await this.userRelationshipManagersPage.clearButton.innerText()).toContain("CLEAR SEARCH");

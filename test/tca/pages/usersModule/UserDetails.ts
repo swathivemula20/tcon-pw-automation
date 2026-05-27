@@ -331,6 +331,15 @@ export class UserDetails extends CSBasePage {
     }
 
     // TODO - add methods to validate user details information, activity log and application access tables
+
+    /**
+     * Checks that the table is ready for interaction and returns the table utility object to interact with it
+     * @returns A CTSTableUtility object to interact with
+     */
+    public async getAppAccessTable(): Promise<CTSTableUtility> {
+        await this.tableUtility.waitForPageReady();
+        return this.tableUtility;
+    }
     // TODO - add method to validate change company functionality
     // TODO - add method to navigate to the User Details Page from the tab button
     // TODO - add method to navigate to the Authentication Profile, Deals, Trust Accounts, Requests, and Relationship Managers tabs
