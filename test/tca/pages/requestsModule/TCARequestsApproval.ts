@@ -35,6 +35,7 @@ export class TCARequestsApprovalPage extends CSBasePage {
     })
     public readonly approvalRequestInformationLabel!: CSWebElement;
 
+
    @CSGetElement({
         css: "companyFullName-header rev-row",
         description: 'Request Information Accordion',
@@ -110,6 +111,23 @@ export class TCARequestsApprovalPage extends CSBasePage {
     })
     public readonly approvalActivityLogLabel!: CSWebElement;
 
+    @CSGetElement({
+        css: ".activity-log-div .ctsjv-row:nth-of-type(2) .rev-label",
+        description: 'TCA Activity Log Created Label',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly approvalCreatedLabel!: CSWebElement;
+
+    @CSGetElement({
+        css: ".activity-log-div .ctsjv-row:nth-of-type(3) .rev-label",
+        description: 'TCA Activity Log Submitted Label',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly approvalSubmittedLabel!: CSWebElement;
 
 
 
@@ -124,6 +142,7 @@ export class TCARequestsApprovalPage extends CSBasePage {
   
     @CSGetElement({
         xpath: '//span[contains(text(), "UPDATE STATUS")]',
+        //css: ".request-button-div .ctsjv-button__label",
         description: 'Approval Update Status Button',
         waitForVisible: true,
         timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
@@ -135,8 +154,6 @@ export class TCARequestsApprovalPage extends CSBasePage {
 
     public async waitForPageReady(){
         await this.page.waitForLoadState('domcontentloaded', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
-        //await this.tableUtility.waitForPageReady();
-        return await this.approvalUpdateStatusButton.waitForVisible(this.config.getNumber('NAVIGATION_TIMEOUT', 10000));   
     }
 
 

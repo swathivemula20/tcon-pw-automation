@@ -10,6 +10,7 @@ export class ReviewSummaryCard extends CSBasePage {
 	private readonly viewDetailsButtonBy: string = "div[data-testid='view-details-button']";
 
     private readonly cardLabelsAndValuesBy: string = "div[class*='-card'] .rev-label, div[class*='-card'] .rev-value, div[class*='-card'] .ctsjv-table__cell";
+    private readonly cardHeadersBy: string = "div[class*='-card'] .ctsjv-table__header";
 
 	private readonly sectionRoot: any;
     
@@ -50,6 +51,13 @@ export class ReviewSummaryCard extends CSBasePage {
                 texts.push(text);
             }
         }
+
+        for(const element of await this.sectionRoot.locator(this.cardHeadersBy).all()){
+            const text = await element.innerText();
+            texts.push(text);
+        }
+
+
         for(const element of await this.sectionRoot.locator(this.cardLabelsAndValuesBy).all()){
             const text = await element.innerText();
             texts.push(text);
@@ -57,6 +65,8 @@ export class ReviewSummaryCard extends CSBasePage {
         CSReporter.debug(`Pulled the labels and Text on Review Summary Card: ${texts}`);
         return texts;
     }
+
+
 
     /***
      * Gets the Request Status 
