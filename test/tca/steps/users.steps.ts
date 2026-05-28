@@ -104,8 +104,9 @@ export class UserSteps{
 
     @CSBDDStepDef("I click on the previous user in the User Table")
     async clickOnPreviousUserInUsersTable() {
-        await this.enterValueInSearchFieldAndClickSearch(this.requestsSteps.newUserComparisonData[0][1]);
-        await this.clickOnLinkInUsersTable(this.requestsSteps.newUserComparisonData[0][1], "Last Name");
+        let username = RequestSteps.newUserComparisonData[0][5].split("|")[1].trim();
+        await this.enterValueInSearchFieldAndClickSearch(username);
+        await this.clickOnLinkInUsersTable(username, "Username");
     }
 
     @CSBDDStepDef("I verify the labels displayed in the User Details page")
@@ -142,21 +143,23 @@ export class UserSteps{
     @CSBDDStepDef("I verify that the User Details page contains the new user data")
     async validateUserDetailsData() {
         CSReporter.info('Validating that the User Details page contains the new user data');
-        let table = await this.userDetailsPage.getAppAccessTable();
-        expect.soft(this.requestsSteps.newUserComparisonData[0]).toContain(await this.userDetailsPage.nameValue.innerText());  
-        expect.soft(this.requestsSteps.newUserComparisonData[0]).toContain(await this.userDetailsPage.nameValue.innerText());  
-        expect.soft(this.requestsSteps.newUserComparisonData[0]).toContain(await this.userDetailsPage.emailValue.innerText());  
-        expect.soft(this.requestsSteps.newUserComparisonData[0]).toContain(await this.userDetailsPage.primaryPhoneValue.innerText());  
-        expect.soft(this.requestsSteps.newUserComparisonData[0]).toContain(await this.userDetailsPage.mobilePhoneValue.innerText());  
+        await this.userDetailsPage.createdValue.waitForVisible();
+        let table = await this.userDetailsPage.getAppAccessTable(); 
         expect.soft(await this.userDetailsPage.trustConnectCompanyCodeValue.isVisible()).toBeTruthy();  
         expect.soft(await this.userDetailsPage.trustConnectCompanyValue.isVisible()).toBeTruthy();  
-        expect.soft(await this.userDetailsPage.createdValue.isVisible()).toBeTruthy();  
+        expect.soft(await this.userDetailsPage.createdValue.isVisible()).toBeTruthy();
         expect.soft(await this.userDetailsPage.lastUpdatedValue.isVisible()).toBeTruthy();
         let length = await table.getTableLength();  
         for(let i = 0; i < length; i++){
             const rowData = await table.getSpecificRowData(i);
-            expect.soft(this.requestsSteps.newUserComparisonData[0]).toContain(rowData[0]);
+            expect.soft(RequestSteps.newUserComparisonData[0]).toContain(rowData[0]);
         }
+        const nameValue: string[] = (RequestSteps.newUserComparisonData[0][5].split("|"));
+        expect.soft(RequestSteps.newUserComparisonData[0]).toContain((await this.userDetailsPage.emailValue.innerText()).trim());  
+        expect.soft(RequestSteps.newUserComparisonData[0]).toContain((await this.userDetailsPage.primaryPhoneValue.innerText()).trim());  
+        expect.soft(RequestSteps.newUserComparisonData[0]).toContain((await this.userDetailsPage.mobilePhoneValue.innerText()).trim()); 
+        expect.soft(nameValue[0]).toContain((await this.userDetailsPage.nameValue.innerText()).trim()); 
+        expect.soft(nameValue[1]).toContain((await this.userDetailsPage.usernameValue.innerText()).trim()); 
         
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('The labels displayed in the User Details page are correct');

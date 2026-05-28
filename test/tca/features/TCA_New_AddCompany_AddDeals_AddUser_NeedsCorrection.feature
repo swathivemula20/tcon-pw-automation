@@ -59,6 +59,9 @@ Scenario: Create a New Company with Deals, Send back for Corrections and Resubmi
     And  I verify that the Request Details of the new company deals and users created are displayed correctly on the summary
     Then I click on the Update Status button for the request
     And I approve the request
+    Then I click on Users Module
+    And I click on the previous user in the User Table
+    Then I verify that the User Details page contains the new user data
     And I log out of Trust Connect Admin
 
 Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "Requests", "filter": "Username=cputest14@americas.cshare.net"}

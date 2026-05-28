@@ -104,12 +104,10 @@ export class CTSTableUtility extends CSBasePage {
         const emptyElement = this.baseWebElementRoot.locator(this.tableEmptyWarning);
         const element = this.baseWebElementRoot.locator(this.tableRow);
         try {
-            if (await emptyElement.isVisible()) {
-                CSReporter.info("The table is empty but the empty table warning is visible, considering the table ready for interactions");
-                return;
-            }
+            emptyElement.waitfor({ state: 'visible', timeout: Number(process.env.EXPECT_TIMEOUT) || 10000 });
+            return;
         } catch (error) {
-            CSReporter.debug("Error occurred while waiting for the table to be ready for interactions. This could be because the empty table warning was not found, which means the table might not be empty. Error details: " + error);
+            CSReporter.info("Error occurred while waiting for the table to be ready for interactions. This could be because the empty table warning was not found, which means the table might not be empty. Error details: " + error);
         }
         CSReporter.debug("Waiting for the table rows to be visible for: " + element);
         await element.first().waitFor({ state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 }); 
@@ -177,7 +175,7 @@ export class CTSTableUtility extends CSBasePage {
             const cells = await row.locator(this.tableRowCell).all();
             if (cells.length > headerIndex) {
                 const cellText = await cells[headerIndex].innerText();
-                if (cellText.trim().includes(cellValue)) {
+                if (cellText.trim().includes(cellValue.trim())) {
                     await row.locator(this.clickObject).first().click();
                     CSReporter.pass("Clicked on the link tied to the value: " + cellValue);
                     return;
