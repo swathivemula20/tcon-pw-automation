@@ -42,6 +42,16 @@ export class CompanyInfoCard extends CSBasePage {
     })
     public readonly accessAccountActivityToggleBy!: CSWebElement;
 
+    
+    @CSGetElement({
+        xpath: "//span[contains(text(),'OK')]/parent::button",
+        description: 'Confirmation OK Button',
+        waitForVisible: true,   
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly okButtonOnModal!: CSWebElement;
+
     @CSGetElement({
         xpath: "(//div[contains(text(),'Mortgage Document Custody emBTRUST')]/preceding-sibling::div/div/button)[1]",
         description: 'Access Mortgage Document Custody emBTRUST Toggle',
@@ -157,6 +167,27 @@ export class CompanyInfoCard extends CSBasePage {
         await dropDown.waitForPageReady();
         return dropDown;
 	}
+
+    /***
+	 *  Relationship Manager get Text
+	 * @param input the manager to start searching for
+	 * @return a CTS_SearchDropdown to get the manager with
+	 */
+	public async selectRelationshipManagerFromDropDown() {
+    await this.page.locator('.ctsjv-autocomplete__list-item').first().click({delay: 2000});
+    CSReporter.info("Selected the first option from the Relationship Manager dropdown");
+    await this.relationshipManagerTextBoxBy.press("ArrowDown");
+    await this.page.keyboard.press("Enter");
+        }
+
+    /***    
+     * Click on okay button on the confirmation dialog after clicking removing the app access
+     */
+
+     public async clickOKButtonOnModal(): Promise<void> {
+        await this.okButtonOnModal.click();
+        CSReporter.info('Clicked on OK button on the confirmation dialog');
+    }
 
     /***
      * Toggles the Account Activity access
