@@ -1,9 +1,9 @@
-Feature: TCA Modify Company Requests
+Feature: TCA Modifying the company details in Modify Company request
 
     As a Superuser I need to be able to Modify an existing Company request with changes to the company details and then send for approval
     and also validate that the changes are reflected in the request details and summary page.
 @TCA @ModifyCompany @create
-Scenario: Create a New Company with Deals and Send back for Corrections
+Scenario: Create a Modify Company request and modify the company details then approve the request
     Given I navigate to the TCA
     And I login to TCA with CPU user "<Username>"
     When I click on Requests Module
@@ -29,7 +29,7 @@ Scenario: Create a New Company with Deals and Send back for Corrections
 Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "Requests", "filter": "Username=cputest14@americas.cshare.net"}
 
 @TCA @ModifyCompany @create @cancel
-Scenario: Create a New Company with Deals and Send back for Corrections
+Scenario: Create a Modify Company request and modify the company details then cancel the request
     Given I navigate to the TCA
     And I login to TCA with CPU user "<Username>"
     When I click on Requests Module
