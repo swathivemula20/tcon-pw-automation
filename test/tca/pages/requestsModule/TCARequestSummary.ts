@@ -328,19 +328,19 @@ export class TCARequestSummary extends CSBasePage {
     }
 
     /***
-     * Return a YES or NO If the card contains the the passed request title
+     * Return true or false if the card contains the passed request title
      * @param title The name of the card to verify
-     * @returns a string "YES" or "NO" indicating if the card was found.
+     * @returns a boolean indicating if the card was found.
      */
-    public async checkForCardTitle(title:string): Promise<string>{
+    public async checkForCardTitle(title:string): Promise<boolean>{
         CSReporter.info(`Looking for Review Summary Card with title: ${title}`);
-        let checkvar = "NO";
+        let checkvar = false;
         for(const card of await this.page.locator(this.requestAccordianRoot).all()){
             const cardTitle = await card.locator(this.requestDetailTitle).innerText();
             CSReporter.debug(`Check that ${cardTitle} matches with ${title}...`)
             if(cardTitle === title){
                 CSReporter.pass(`Located Review Summary Card with title: ${title}`);
-                checkvar = "YES";
+                checkvar = true;
                 break;
             }
         }

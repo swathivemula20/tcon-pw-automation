@@ -797,8 +797,9 @@ export class RequestSteps{
         CSReporter.info(`Selected status${statusName} in the search dropdown`);
     }
 
-   @CSBDDStepDef("I navigate to the Approval page")
-    async navigatetoRequestApprovalPage(){
+   @CSBDDStepDef("I navigate to the Summary page")
+    async navigatetoRequestSummaryPage(){
+    //async navigatetoRequestApprovalPage()
         // Checks the table for rows containing "Needs Review" status and clicks on the first one found to navigate to the approval page
         CSReporter.info('Verifying rows containing Needs Review are displayed in the table');
         await this.requestPage.waitForPageLoad();
@@ -871,16 +872,21 @@ export class RequestSteps{
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
     }
 
-   // This method checks for the existence of the review summary card for the specified request type, and if found it validates that the expected labels are present based on the type of request. This is used to validate that the correct information is being displayed for each type of request in the summary page.
+   /** 
+    * This method checks for the existence of the review summary card for the specified request type, and if found it validates that the expected labels are present based on the type of request. This is used to validate that the correct information is being displayed for each type of request in the approval page.
+    * @param {string} requestType - The type of request to verify (Add Users, Add Company, etc.).
+    * 
+    */
     async verifyRequestType(requestType: string){
         CSReporter.debug(`Started verifying that the request type data exists...`);
         
         const cardCheck = await this.requestSummaryPage.checkForCardTitle(requestType);
-        if (cardCheck === "NO") {
+        if (cardCheck === false) {
             CSReporter.warn(`No Review Summary Card found for request type: ${requestType}`);
             return;
         }
 
+        // TODO: Make Cases independent methods in a later user story */
         switch (requestType) {
 
             case "Add Users":
@@ -924,8 +930,7 @@ export class RequestSteps{
 
                 // Testing: if request is add company deals it should have at least this info.
                 CSReporter.info("Checking for text Trust Accounts");
-                expect.soft(dealsInfo.includes("Trust Accounts"));
-                //expect.soft(dealsInfo.indexOf("Trust Accounts") > -1);
+                expect.soft(dealsInfo.indexOf("Trust Accounts") > -1).toBeTruthy;
                 expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
                 break;
 
