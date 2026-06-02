@@ -13,7 +13,7 @@
     "test:tca:sit": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tca/features",
     "test:tca:uat": "cross-env PROJECT=tcpw ENVIRONMENT=uat npx cs-playwright-test --feature=test/tca/features",
     "test:tca:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tca/features/TCA_ExistingCompany_AddUser_needscorrection.feature",
-    "debug:tca:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit PWDEBUG=1 npx cs-playwright-test --feature=test/tca/features/TCA_ExistingCompany_AddUser_needscorrection.feature --inspect"
+    "debug:tca:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit PWDEBUG=1 npx cs-playwright-test --feature=test/tca/features/TCA_NewUserRequests.feature --inspect"
     
   },
   "keywords": [

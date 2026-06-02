@@ -11,8 +11,6 @@ import { text } from "stream/consumers";
 
 @StepDefinitions
 export class AdminSteps{
-
-  
    
     @Page("tca-adminnews")
     private readonly adminnews!: TCAAdminNews;

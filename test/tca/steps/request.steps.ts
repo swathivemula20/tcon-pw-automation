@@ -57,7 +57,7 @@ export class RequestSteps{
     public static newBPMId: number = 0;
     public newDealKeys:string[] = []; 
     public appAccesses:string[] = [];
-    public newUserComparisonData: string[][] = [];
+    public static newUserComparisonData: string[][] = [];
 
     @CSBDDStepDef("I click on Requests Module")
     async clickInRequestsModule() {
@@ -346,8 +346,10 @@ export class RequestSteps{
             }
         }
         await this.addUsersCard.saveButton.click();
-        await this.addUsersCard.waitForAddUserButton();
-        this.newUserComparisonData.push(userData);
+        await this.addUsersCard.waitForPageLoad();
+        await this.addUsersCard.addUserButton.waitForVisible();
+        await this.addUsersCard.addUserButton.highlight();
+        RequestSteps.newUserComparisonData.push(userData);
     }
 
     @CSBDDStepDef("I click on Next to navigate to the Review page")
@@ -436,7 +438,7 @@ export class RequestSteps{
         await this.requestReviewPage.bpmInstanceIDLabel.waitForVisible();
         expect.soft(await this.requestReviewPage.bpmInstanceIDValue.innerText()).toContain(RequestSteps.newBPMId.toString());
 
-        for (const newUser of this.newUserComparisonData){
+        for (const newUser of RequestSteps.newUserComparisonData){
             for(const userData of newUser){
                 CSReporter.debug(userData + " is found in " + userInfo);
                 expect.soft(userInfo).toContain(userData);
@@ -473,7 +475,7 @@ export class RequestSteps{
             expect.soft(companyInfo).toContain(access);
         }
 
-        for (const newUser of this.newUserComparisonData){
+        for (const newUser of RequestSteps.newUserComparisonData){
             for(const userData of newUser){
                 CSReporter.debug(userData + " is found in " + userInfo);
                 expect.soft(userInfo).toContain(userData);
@@ -568,7 +570,7 @@ export class RequestSteps{
         await this.requestSummaryPage.bpmInstanceIDLabel.waitForVisible();
         expect.soft(await this.requestSummaryPage.bpmInstanceIDValue.innerText()).toContain(RequestSteps.newBPMId.toString());
 
-        for (const newUser of this.newUserComparisonData){
+        for (const newUser of RequestSteps.newUserComparisonData){
             for(const userData of newUser){
                 expect.soft(userInfo).toContain(userData);
             }      
@@ -598,7 +600,7 @@ export class RequestSteps{
             expect.soft(dealsInfo).toContain(deal);
         }
 
-        for (const newUser of this.newUserComparisonData){
+        for (const newUser of RequestSteps.newUserComparisonData){
             for(const userData of newUser){
                 expect.soft(userInfo).toContain(userData);
             }      
