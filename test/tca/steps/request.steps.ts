@@ -13,7 +13,7 @@ import { AddDealsCard } from "../pages/requestsModule/cards/AddDealsCard";
 import { TCARequestSummary } from "../pages/requestsModule/TCARequestSummary";
 import { AddUsersCard } from "../pages/requestsModule/cards/AddUsersCard";
 import { CTSDropDownUtility } from "../pages/utilities/CTS_DropDownUtility";
-//import { TCARequestsApprovalPage } from "../pages/requestsModule/TCARequestsApproval";
+
 
 @StepDefinitions
 export class RequestSteps{ 
@@ -48,9 +48,6 @@ export class RequestSteps{
 
     @Page('tca-add-users-card')
     private addUsersCard!: AddUsersCard;
-
-    //@Page('tca-request-approval')
-    //private requestApprovalPage!: TCARequestsApprovalPage;
 
 
     public readonly randomCompanyName: string = "QA Automation Company" + faker.string.numeric(8);
