@@ -62,6 +62,16 @@ export class TCATasks extends CSBasePage {
     })
     public readonly expandAddCompany!: CSWebElement;
 
+    
+    @CSGetElement({
+        xpath: "//*[@aria-label='Expand Modify Company']",
+        description: 'Modify Company Toggle',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly expandModifyCompany!: CSWebElement;
+
     @CSGetElement({
         xpath: "//*[@aria-label='Expand Add Company Deals']",
         description: 'Add Company Deals Toggle',
@@ -134,6 +144,20 @@ export class TCATasks extends CSBasePage {
         return companyInfoCard;
     }
 
+    
+    /***    
+     * Expands the Modify Company section
+     * @returns an instance of the CompanyInfoCard page object for interactions with the card after expanding the section
+     */
+    public async clickExpandModifyCompany(): Promise<CompanyInfoCard>{
+        await this.expandModifyCompany.click();
+        CSReporter.info('Clicked on Expand Modify Company to expand the section');
+        const companyInfoCard = new CompanyInfoCard();
+        await companyInfoCard.waitForPageLoad();   
+        await companyInfoCard.waitForPageReady();
+        return companyInfoCard;
+    }
+
     /***    
      * Expands the Add Deals section
      * @returns an instance of the AddDealsCard page object for interactions with the card after expanding the section
@@ -175,4 +199,7 @@ export class TCATasks extends CSBasePage {
         CSReporter.debug('Navigated to Edit Deals section after clicking Edit on Tasks page');
         return newPage;
     }
+
+    
+   
 }

@@ -157,6 +157,13 @@ export class RequestSteps{
         await this.selectTasksPage.clickAddUsersCheckbox();
         expect(await this.selectTasksPage.addUsersCheckbox.isChecked()).toBeTruthy();
     }
+
+     @CSBDDStepDef("I click on Modify Company")
+    async clickModifyCompany(){
+        CSReporter.info(`Clicking on Modify Company`);
+        await this.selectTasksPage.clickModifyCompanyCheckbox();
+        expect(await this.selectTasksPage.modifyCompanyCheckbox.isChecked()).toBeTruthy();
+    }
     
     @CSBDDStepDef("I click on Add Company and Add Users then click Next")
     async clickAddCompanyAndAddUsersAndClickNext(){
@@ -179,13 +186,19 @@ export class RequestSteps{
         await search.waitForPageReady();
         this.newCompanyInfo.push((await search.selectOption(name)).split('(')[0].trim());
         await search.dropdownRoot.waitForDetached();
-
         this.requestTasksPage = await this.selectTasksPage.clickNextButton();
         expect(await this.requestTasksPage.activeStepIcon.isVisible()).toBeTruthy();
         CSReporter.pass(`Navigated to the Request Tasks page successfully.`);
     }
 
-    @CSBDDStepDef("I expand the Add Company card")
+    @CSBDDStepDef("I expand the Modify Company card")
+    async clickExpandModifyCompanyCard(){
+        CSReporter.info(`Expanding the Modify Company card`);
+        this.companyInfoCard = await this.requestTasksPage.clickExpandModifyCompany();
+        CSReporter.pass(`Expanded the Modify Company card successfully.`);
+    }
+
+      @CSBDDStepDef("I expand the Add Company card")
     async expandAddCompanyCard(){
         CSReporter.info(`Expanding the Add Company card`);
         this.companyInfoCard = await this.requestTasksPage.clickExpandAddCompany();
@@ -428,6 +441,25 @@ export class RequestSteps{
         CSReporter.pass('Verified that the new company data was shown in the request review.');
     }
 
+    @CSBDDStepDef("I verify that the Request Details of the Modify company created are displayed correctly on the Review")
+    async verifyModifiedCompanyDetailsInReview(){
+        this.requestId = await this.requestReviewPage.getRequestId();
+        (await this.requestReviewPage.getReviewSummaryCard(`Modify Company`)).waitForPageReady();
+        const companyCard = await this.requestReviewPage.getReviewSummaryCard(`Modify Company`);
+        const companyInfo = (await companyCard.getSummaryCardInfo()).sort(); 
+        CSReporter.info(`Started verifying that the company data lines up...`);
+        await this.requestReviewPage.bpmInstanceIDLabel.waitForVisible();
+
+        console.log("BPM Instance ID on Review page: " + await this.requestReviewPage.getBPMInstanceId());
+        expect.soft(await this.requestReviewPage.getBPMInstanceId()).toContain(RequestSteps.newBPMId.toString());
+      for(const access of this.appAccesses){
+            expect.soft(companyInfo).toContain(access);
+        }
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('Verified that the new company data was shown in the request review.');
+    }
+
+
     @CSBDDStepDef("I verify that the Request Details of the new users created are displayed correctly on the Review")
     async verifyNewUsersDetailsInReview(){
         const userCard = await this.requestReviewPage.getReviewSummaryCard(`Add Users`);
@@ -502,7 +534,6 @@ export class RequestSteps{
         const table = await this.requestPage.getRequestTable();
         const data = await table.getRowData("BPM Instance ID", RequestSteps.newBPMId.toString());
         CSReporter.info(this.newCompanyInfo.toString());
-        //expect.soft(data).toContain(this.newCompanyInfo[0]); TODO restore this once we find a better way to save the company name that is being added or edited
         expect.soft(data).toContain("Needs Review");
         expect.soft(data).toContain(`${(date.getMonth() + 1).toString().padStart(2, "0")}/${date.getDate().toString().padStart(2, "0")}/${date.getFullYear().toString().substring(2)}`);
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
@@ -556,6 +587,21 @@ export class RequestSteps{
         } // TODO Should we save and record the deal titles and trust accounts for validation in the future?
         
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('Verified that the new company data was shown in the request.');
+    }
+
+    @CSBDDStepDef("I verify that the Request Details of the Modify company created are displayed correctly on the summary")
+    async verifyModifyCompanyDetailsInSummary(){
+        CSReporter.info(`Verifying the Request Summary page....`);
+        const companyCard = await this.requestSummaryPage.getReviewSummaryCard(`Modify Company`);
+        const companyInfo = (await companyCard.getSummaryCardInfo()).sort();
+        CSReporter.debug(`Started verifying that the company data lines up...`);
+        await this.requestSummaryPage.bpmInstanceIDLabel.waitForVisible();
+        expect.soft(await this.requestSummaryPage.bpmInstanceIDValue.innerText()).toContain(RequestSteps.newBPMId.toString());
+        for(const access of this.appAccesses){
+            expect.soft(companyInfo).toContain(access);
+        }
+         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Verified that the new company data was shown in the request.');
     }
 
@@ -654,7 +700,6 @@ export class RequestSteps{
         await this.requestPage.waitForPageLoad();
         await this.requestPage.waitForPageReady();
         CSReporter.pass("Navigated back to the Request page after clicking on the Ok button.");
-        
         const table = await this.requestPage.getRequestTable();
         const data = await table.getRowData("BPM Instance ID", RequestSteps.newBPMId.toString());
        expect.soft(data).toContain(this.newCompanyInfo[0]);
@@ -781,4 +826,42 @@ export class RequestSteps{
         CSReporter.pass(`Saved the changes to the company info successfully.`);
         CSReporter.pass("Navigated back to the Request page after clicking on the back button.");
     }
+
+      @CSBDDStepDef("I change the details for the company and click on save")
+    async modifyCompanyDetailsAndSave(){
+        await this.requestTasksPage.expandModifyCompany.waitForVisible();
+        await this.requestTasksPage.expandModifyCompany.click();
+        CSReporter.pass(`Expanded the Modify Company card successfully.`);
+        await this.companyInfoCard.inputCompanyName(faker.company.name());
+        this.newCompanyInfo.push(await this.companyInfoCard.companyNameTextBoxBy.inputValue());
+        await this.companyInfoCard.clearRelationshipManager();
+            await this.companyInfoCard.relationshipManagerTextBoxBy.type(faker.string.alpha(1));
+        await this.companyInfoCard.selectRelationshipManagerFromDropDown();
+        await this.companyInfoCard.accessMortgageDocumentCustodyemBTRUSTBy.click();
+        await this.companyInfoCard.clickSaveButton();
+        CSReporter.pass(`Saved the changes to the company info successfully.`);
+        CSReporter.pass("Navigated back to the Request page after clicking on the back button.");
+    }
+
+        @CSBDDStepDef("I modify the details for the Modify company and click on save")
+    async modifyDetailsForModifyCompanyAndSave(){
+        await this.requestTasksPage.expandModifyCompany.waitForVisible();
+        await this.requestTasksPage.expandModifyCompany.click();
+        CSReporter.pass(`Expanded the Modify Company card successfully.`);
+        await this.requestTasksPage.editButton.waitForVisible();
+        await this.requestTasksPage.editButton.click();
+        CSReporter.pass(`Clicked on Edit button to edit the company details.`);
+        await this.companyInfoCard.inputCompanyName(faker.company.name());
+        this.newCompanyInfo.push(await this.companyInfoCard.companyNameTextBoxBy.inputValue());
+        await this.companyInfoCard.clearRelationshipManager();
+            await this.companyInfoCard.relationshipManagerTextBoxBy.type(faker.string.alpha(1));
+        await this.companyInfoCard.selectRelationshipManagerFromDropDown();
+        await this.companyInfoCard.accessMortgageDocumentCustodyemBTRUSTBy.click();
+        await this.companyInfoCard.companySaveButtonBy.click();
+        await this.companyInfoCard.clickOKButtonOnModal();
+        CSReporter.pass(`Saved the changes to the company info successfully.`);
+        CSReporter.pass("Navigated back to the Request page after clicking on the back button.");
+    }
+
+
 }
