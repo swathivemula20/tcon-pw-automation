@@ -24,6 +24,27 @@ export class TCARequestSummary extends CSBasePage {
     })
     public readonly requestInformationLabel!: CSWebElement;
 
+
+    @CSGetElement({ 
+        css: 'div[class="companyFullName-header pb-2rem"]>>nth=0',
+        description: 'Request Company Name',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly requestCompanyName!: CSWebElement;
+
+
+    @CSGetElement({ 
+        css: 'div[class="companyFullName-header rev-row"]>>nth=0',
+        description: 'Approval Request Information Label',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly approvalRequestInformationLabel!: CSWebElement;
+
+
     @CSGetElement({
         css: ".request-info-div .ctsjv-row:nth-of-type(2) .rev-label",
         description: 'TCA Request ID Label',
