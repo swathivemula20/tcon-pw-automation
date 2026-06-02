@@ -24,6 +24,27 @@ export class TCARequestSummary extends CSBasePage {
     })
     public readonly requestInformationLabel!: CSWebElement;
 
+
+    @CSGetElement({ 
+        css: 'div[class="companyFullName-header pb-2rem"]>>nth=0',
+        description: 'Request Company Name',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly requestCompanyName!: CSWebElement;
+
+
+    @CSGetElement({ 
+        css: 'div[class="companyFullName-header rev-row"]>>nth=0',
+        description: 'Approval Request Information Label',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly approvalRequestInformationLabel!: CSWebElement;
+
+
     @CSGetElement({
         css: ".request-info-div .ctsjv-row:nth-of-type(2) .rev-label",
         description: 'TCA Request ID Label',
@@ -305,4 +326,25 @@ export class TCARequestSummary extends CSBasePage {
         await this.saveButton.click();
         await this.confirmOkButton.waitForVisible();
     }
+
+    /***
+     * Return true or false if the card contains the passed request title
+     * @param title The name of the card to verify
+     * @returns a boolean indicating if the card was found.
+     */
+    public async checkForCardTitle(title:string): Promise<boolean>{
+        CSReporter.info(`Looking for Review Summary Card with title: ${title}`);
+        let checkvar = false;
+        for(const card of await this.page.locator(this.requestAccordianRoot).all()){
+            const cardTitle = await card.locator(this.requestDetailTitle).innerText();
+            CSReporter.debug(`Check that ${cardTitle} matches with ${title}...`)
+            if(cardTitle === title){
+                CSReporter.pass(`Located Review Summary Card with title: ${title}`);
+                checkvar = true;
+                break;
+            }
+        }
+        return checkvar;
+    }
+
 }
