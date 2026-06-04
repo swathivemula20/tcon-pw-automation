@@ -61,6 +61,24 @@ export class RequestSteps{
     public appAccesses:string[] = [];
     public static newUserComparisonData: string[][] = [];
 
+    private async overwriteNewUserComparisonData(oldData: string, newData: string){
+        for(const newUserData of RequestSteps.newUserComparisonData){
+            const index = newUserData.indexOf(oldData);
+            if(index !== -1){
+                newUserData[index] = newData;
+            }
+        }
+
+        /**
+        for(let iteration = 0; iteration < RequestSteps.newUserComparisonData.length; iteration++){
+            if(RequestSteps.newUserComparisonData[iteration].includes(oldData)){
+                const index = RequestSteps.newUserComparisonData[iteration].indexOf(oldData);
+                RequestSteps.newUserComparisonData[iteration][index] = newData;
+            }
+        }
+         */
+    }
+
     @CSBDDStepDef("I click on Requests Module")
     async clickInRequestsModule() {
         CSReporter.info('clicking on Requests Module');
@@ -158,6 +176,7 @@ export class RequestSteps{
         CSReporter.info(`Clicking on Add Users`);
         await this.selectTasksPage.clickAddUsersCheckbox();
         expect(await this.selectTasksPage.addUsersCheckbox.isChecked()).toBeTruthy();
+        RequestSteps.newUserComparisonData.length = 0; // empties the array to ensure no old data is present when validating in the review page, since we use this array to store the user data for validation and we want to make sure it's only storing the current test data
     }
 
      @CSBDDStepDef("I click on Modify Company")
@@ -174,6 +193,7 @@ export class RequestSteps{
         expect(await this.selectTasksPage.addCompanyCheckbox.isChecked()).toBeTruthy();
         await this.selectTasksPage.clickAddUsersCheckbox();
         expect(await this.selectTasksPage.addUsersCheckbox.isChecked()).toBeTruthy();
+        RequestSteps.newUserComparisonData.length = 0; // empties the array to ensure no old data is present when validating in the review page, since we use this array to store the user data for validation and we want to make sure it's only storing the current test data
         this.requestTasksPage = await this.selectTasksPage.clickNextButton();
         expect(await this.requestTasksPage.expandAddCompany.isVisible()).toBeTruthy();
         CSReporter.pass(`Navigated to the Request Tasks page successfully after clicking Add Company and Add Users.`);
@@ -360,10 +380,7 @@ export class RequestSteps{
                     throw new Error(`Access type ${appAccess} not available.`);
             }
         }
-        await this.addUsersCard.saveButton.click();
-        await this.addUsersCard.waitForPageLoad();
-        await this.addUsersCard.addUserButton.waitForVisible();
-        await this.addUsersCard.addUserButton.highlight();
+        await this.addUsersCard.clickSaveButton();
         RequestSteps.newUserComparisonData.push(userData);
     }
 
@@ -402,10 +419,18 @@ export class RequestSteps{
         await this.addUsersCard.editUserButton.click();
         CSReporter.pass(`Clicked on Edit User button to edit the user details.`);
         await this.addUsersCard.saveButton.waitForVisible();
+        const oldFirstName = await this.addUsersCard.firstNameTextbox.getAttribute("value") || ""; 
+        const oldLastName = await this.addUsersCard.lastNameTextbox.getAttribute("value") || ""; 
+        const oldUsername = await this.addUsersCard.usernameTextbox.getAttribute("value") || ""; 
         await this.addUsersCard.firstNameTextbox.clear();
-        await this.addUsersCard.firstNameTextbox.fill("QA user " + faker.string.numeric(5));
+        await this.addUsersCard.firstNameTextbox.fill("QA user " + faker.string.numeric(5));      
+        const newFirstName = await this.addUsersCard.firstNameTextbox.getAttribute("value") || ""; 
         await this.addUsersCard.removeFirstTrustAccount();
         await this.addUsersCard.clickSaveButton();
+
+        // Update the user comparison data for validation in the review page
+        await this.overwriteNewUserComparisonData(oldFirstName, newFirstName);
+        await this.overwriteNewUserComparisonData(`${oldFirstName} ${oldLastName} | ${oldUsername}`, `${newFirstName} ${oldLastName} | ${oldUsername}`);
         CSReporter.pass(`Changed user name and removed first trust account, then clicked on save successfully.`);
       
     }
