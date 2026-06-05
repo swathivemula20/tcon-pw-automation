@@ -22,7 +22,7 @@ Scenario: Create a New User for a company and Send back for Corrections
     And I login to TCA with CPU user "<OpUsername>"
     Then I click on Requests Module
     And I look for the last request created in the table for review and click on it
-    And  I verify that the Request Details of the new company deals and users created are displayed correctly on the summary
+    And  I verify that the Request Details of the new users after needs correction are displayed correctly on the summary
     Then I click on the Update Status button for the request
     And I send the request back for corrections
     And I log out of Trust Connect Admin
@@ -45,7 +45,7 @@ Scenario: Create a New User, Send back for Corrections and Resubmit
     And I login to TCA with CPU user "<OpUsername>"
     Then I click on Requests Module
     And I look for the last request created in the table for review and click on it
-    And  I verify that the Request Details of the new company deals and users created are displayed correctly on the summary
+    And  I verify that the Request Details of the new users after needs correction are displayed correctly on the summary
     Then I click on the Update Status button for the request
     And I approve the request and validate the request table shows the correct status
     Then I click on Users Module
