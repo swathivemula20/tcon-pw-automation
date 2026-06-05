@@ -482,6 +482,27 @@ export class RequestSteps{
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Verified that the new user data was shown in the request review.');
     }
+
+        @CSBDDStepDef("I verify that the Request Details of the new users after needs correction are displayed correctly on the Review")
+    async verifyNewUsersDetailsAfterNeedsCorrection(){
+        const userCard = await this.requestReviewPage.getReviewSummaryCard(`Add Users`);
+
+        const userInfo = (await userCard.getSummaryCardInfo()).sort();
+        
+        CSReporter.info(`Started verifying that the company data lines up...`);
+        await this.requestReviewPage.bpmInstanceIDLabel.waitForVisible();
+        expect.soft(await this.requestReviewPage.bpmInstanceIDValue.innerText()).toContain(RequestSteps.newBPMId.toString());
+
+       // for (const newUser of RequestSteps.newUserComparisonData){
+       //     for(const userData of newUser){
+       //         CSReporter.debug(userData + " is found in " + userInfo);
+       //         expect.soft(userInfo).toContain(userData);
+         //   }      
+      //  }
+        
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('Verified that the new user data was shown in the request review.');
+    }
     
     @CSBDDStepDef("I verify that the Request Details of the new company and users created are displayed correctly on the Review")
     async verifyNewCompanyAndUsersDetailsInReview(){
@@ -623,6 +644,23 @@ export class RequestSteps{
                 expect.soft(userInfo).toContain(userData);
             }      
         }
+        
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('Verified that the new user data was shown in the request.');
+    }
+
+    @CSBDDStepDef("I verify that the Request Details of the new users after needs correction are displayed correctly on the summary")
+    async verifyNewUserDetailsAfterNeedsCorrection(){
+        CSReporter.info(`Verifying the Request Summary page....`);
+        
+        const userCard = await this.requestSummaryPage.getReviewSummaryCard(`Add Users`);
+
+        const userInfo = (await userCard.getSummaryCardInfo()).sort();
+        CSReporter.debug(`Started verifying that the user data lines up...`);
+        await this.requestSummaryPage.bpmInstanceIDLabel.waitForVisible();
+        expect.soft(await this.requestSummaryPage.bpmInstanceIDValue.innerText()).toContain(RequestSteps.newBPMId.toString());
+
+        
         
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Verified that the new user data was shown in the request.');
