@@ -55,14 +55,48 @@ export class TCALoginPage extends CSBasePage {
      */
     public async navigate(){
         const baseUrl = this.config.get('BASE_TCA_URL');
-        CSReporter.info(`Navigating to TCA landing page: ${baseUrl}`);
+        const navigationTimeout = this.config.getNumber('NAVIGATION_TIMEOUT', 10000);
+        const usernameLocator = this.page.locator('input[name="login"], .form-control[autocomplete="username"]').first();
+        const passwordLocator = this.page.locator('input[name="passwd"], .form-control[type="password"]').first();
+        const loginButtonLocator = this.page.locator('#nsg-x1-logon-button').first();
+        let lastError: unknown;
 
-        await this.page.goto(baseUrl, {
-            timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000),
-            waitUntil: 'domcontentloaded'
-        });
+        for (let attempt = 1; attempt <= 3; attempt++) {
+            CSReporter.info(`Navigating to TCA landing page: ${baseUrl} (attempt ${attempt}/3)`);
 
-        await this.waitForPageLoad();        
+            try {
+                await this.page.goto(baseUrl, {
+                    timeout: navigationTimeout,
+                    waitUntil: 'domcontentloaded'
+                });
+
+                await this.waitForPageLoad();
+                await usernameLocator.waitFor({ state: 'visible', timeout: navigationTimeout });
+                await passwordLocator.waitFor({ state: 'visible', timeout: navigationTimeout });
+                await loginButtonLocator.waitFor({ state: 'visible', timeout: navigationTimeout });
+                return;
+            } catch (error) {
+                lastError = error;
+                const loadingScreenVisible = await this.page
+                    .locator('text=NetScaler AAA')
+                    .first()
+                    .isVisible()
+                    .catch(() => false);
+
+                CSReporter.warn(
+                    `TCA landing page did not finish loading on attempt ${attempt}/3${loadingScreenVisible ? ' and remained on the NetScaler loading screen' : ''}.`
+                );
+
+                if (attempt < 3) {
+                    await this.page.goto('about:blank', {
+                        timeout: navigationTimeout,
+                        waitUntil: 'domcontentloaded'
+                    }).catch(() => undefined);
+                }
+            }
+        }
+
+        throw lastError;
     }
 
     protected initializeElements(): void {

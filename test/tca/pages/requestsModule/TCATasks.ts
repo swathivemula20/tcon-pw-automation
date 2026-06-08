@@ -90,6 +90,19 @@ export class TCATasks extends CSBasePage {
     })
     public readonly expandAddUsers!: CSWebElement;
 
+    @CSGetElement({
+        xpath: "//*[@aria-label='Expand Modify Users']",
+        description: 'Modify Users Toggle',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+        alternativeLocators: [
+            "xpath://div[normalize-space()='Modify Users']/preceding-sibling::*[1]",
+            "xpath://div[normalize-space()='Modify Users']/ancestor::*[self::button or self::div][1]"
+        ]
+    })
+    public readonly expandModifyUsers!: CSWebElement;
+
 	private readonly expandSectionRootBy: string = ".ctsjv-section:focus-within";
 
     protected initializeElements(): void {
@@ -183,6 +196,14 @@ export class TCATasks extends CSBasePage {
         await newCard.waitForPageReady();  
         return newCard;
 
+    }
+
+    public async clickExpandModifyUsers(): Promise<AddUsersCard>{
+        await this.expandModifyUsers.click();
+        CSReporter.info('Clicked on Expand Modify Users to expand the section');
+        const newCard = new AddUsersCard();
+        await newCard.waitForPageLoad();
+        return newCard;
     }
 
     /***    

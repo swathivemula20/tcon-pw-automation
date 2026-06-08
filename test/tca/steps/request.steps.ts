@@ -179,6 +179,13 @@ export class RequestSteps{
         RequestSteps.newUserComparisonData.length = 0; // empties the array to ensure no old data is present when validating in the review page, since we use this array to store the user data for validation and we want to make sure it's only storing the current test data
     }
 
+    @CSBDDStepDef("I click on Modify Users")
+    async clickModifyUsersTasks(){
+        CSReporter.info(`Clicking on Modify Users`);
+        await this.selectTasksPage.clickModifyUsersCheckbox();
+        expect(await this.selectTasksPage.modifyUsersCheckbox.isChecked()).toBeTruthy();
+    }
+
      @CSBDDStepDef("I click on Modify Company")
     async clickModifyCompany(){
         CSReporter.info(`Clicking on Modify Company`);
@@ -319,6 +326,13 @@ export class RequestSteps{
         CSReporter.debug("Expanding the Add Users via the toggle");
         this.addUsersCard = await this.requestTasksPage.clickExpandAddUsers();
         CSReporter.pass(`Expanded the Add Users card successfully.`);
+    }
+
+    @CSBDDStepDef("I expand the Modify Users section")
+    async expandModifyUsers(){
+        CSReporter.debug("Expanding the Modify Users via the toggle");
+        this.addUsersCard = await this.requestTasksPage.clickExpandModifyUsers();
+        CSReporter.pass(`Expanded the Modify Users card successfully.`);
     }
     
     @CSBDDStepDef("I add {string} random users with the application access {string} and click save")
