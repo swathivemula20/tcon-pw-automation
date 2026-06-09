@@ -101,15 +101,15 @@ export class ModifyUserSteps {
         CSReporter.pass(`Modified the user name from ${currentUser.firstName} to ${updatedUser.firstName} and saved the request.`);
     }
 
-    @CSBDDStepDef('I update one existing user in the Modify Users card by adding all trust accounts and removing one trust account')
+    @CSBDDStepDef('I update one existing user in the Modify Users card by adding trust account 55216 with one checkbox selection and removing one trust account')
     async updateOneExistingUserAccessAndSave(): Promise<void> {
         const modifyUserCard = await this.openModifyUserEditor();
 
-        await modifyUserCard.addAllButton.click();
-        await modifyUserCard.removeFirstTrustAccount();
+        await modifyUserCard.addSpecificTrustAccount('55216');
+        await modifyUserCard.removeFirstTrustAccountExcept('55216');
         await modifyUserCard.clickSaveButton();
 
-        CSReporter.pass('Updated one existing user by adding all trust accounts, removing one trust account, and saving the request.');
+        CSReporter.pass('Updated one existing user by adding trust account 55216 from search, removing one trust account, and saving the request.');
     }
 
     @CSBDDStepDef('I inspect the Modify Users review details')
@@ -119,15 +119,9 @@ export class ModifyUserSteps {
         await requestReviewPage.waitForPageReady();
 
         const modifyUsersCard = await requestReviewPage.getReviewSummaryCard('Modify Users');
-        try {
-            await modifyUsersCard.clickViewDetails();
-            CSReporter.pass('Opened the Modify Users review details on the Review page.');
-        } catch {
-            const reviewInfo = await modifyUsersCard.getSummaryCardInfo();
-            expect.soft(reviewInfo.length).toBeGreaterThan(0);
-            expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
-            CSReporter.pass('Inspected the Modify Users review card details directly because View Details was not available.');
-        }
+        await modifyUsersCard.clickViewDetails();
+        await modifyUsersCard.closeViewDetailsModal();
+        CSReporter.pass('Opened the Modify Users review details on the Review page.');
     }
 
     @CSBDDStepDef('I verify that the Request Details of the modified user are displayed correctly on the Review')

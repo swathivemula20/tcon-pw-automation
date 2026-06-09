@@ -600,7 +600,70 @@ export class AddUsersCard extends CSBasePage {
         await this.saveButton.waitForDetached();
     }
 
-        /***
+    private getAssignedTrustAccountRemoveButtons() {
+        return this.page.locator(".text-dark .ctsjv-expandable--expanded .remove-btn");
+    }
+
+    private async getAssignedTrustAccountRowText(removeButton: any): Promise<string> {
+        return removeButton
+            .locator("xpath=ancestor::*[contains(@class,'ctsjv-table__row')][1]")
+            .innerText()
+            .catch(() => '');
+    }
+
+    private async hasAssignedTrustAccount(searchValue: string): Promise<boolean> {
+        const assignedRemoveButtons = this.getAssignedTrustAccountRemoveButtons();
+        const assignedCount = await assignedRemoveButtons.count();
+
+        for (let index = 0; index < assignedCount; index++) {
+            const assignedRowText = await this.getAssignedTrustAccountRowText(assignedRemoveButtons.nth(index));
+            if (assignedRowText.includes(searchValue)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public async addSpecificTrustAccount(searchValue: string): Promise<void> {
+        if (await this.hasAssignedTrustAccount(searchValue)) {
+            CSReporter.info(`Trust account ${searchValue} is already assigned to the selected user.`);
+            return;
+        }
+
+        await this.searchInputTextbox.waitForVisible();
+        await this.searchInputTextbox.clear();
+        await this.searchInputTextbox.fill(searchValue);
+        CSReporter.info(`Searching for trust account ${searchValue}.`);
+
+        const matchingResultText = this.page.getByText(searchValue, { exact: false }).filter({ hasNotText: 'Trust Account Access' }).first();
+        await matchingResultText.waitFor({ state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 });
+
+        const rowCheckbox = matchingResultText.locator("xpath=ancestor::*[self::li or self::div or self::tr][1]//input[@type='checkbox'] | ancestor::*[self::li or self::div or self::tr][1]//*[@role='checkbox'] | ancestor::*[self::li or self::div or self::tr][1]//*[contains(@class,'checkbox')]").first();
+        await rowCheckbox.waitFor({ state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 });
+        await rowCheckbox.click({ force: true });
+        CSReporter.info(`Selected one trust account row for ${searchValue}.`);
+
+        const enabledAddSelectedButton = this.page.locator('button:not([disabled])').filter({ hasText: /^ADD SELECTED ACCOUNTS$/ }).first();
+        await enabledAddSelectedButton.waitFor({ state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 }).catch(async () => {
+            if (await this.hasAssignedTrustAccount(searchValue)) {
+                CSReporter.info(`Trust account ${searchValue} is already assigned after search selection.`);
+                return;
+            }
+
+            throw new Error(`Add Selected Accounts did not become enabled for trust account ${searchValue}.`);
+        });
+
+        if (!(await enabledAddSelectedButton.isVisible().catch(() => false))) {
+            return;
+        }
+
+        await enabledAddSelectedButton.click();
+        CSReporter.info(`Clicked Add Selected Accounts for ${searchValue}.`);
+        await this.waitForPageLoad();
+    }
+
+    /***
      * Clicks the remove button to remove the first trust account and waits for the button to be detached from the DOM, indicating that the remove action has been processed
      */
     public async removeFirstTrustAccount(): Promise<void> {
@@ -608,5 +671,25 @@ export class AddUsersCard extends CSBasePage {
         await this.removeItemButton.first().click({ force: true });
         CSReporter.info('Remove button clicked');
         await this.waitForPageLoad();
+    }
+
+    public async removeFirstTrustAccountExcept(excludedText: string): Promise<void> {
+        const removeButtons = this.getAssignedTrustAccountRemoveButtons();
+        const count = await removeButtons.count();
+
+        for (let index = 0; index < count; index++) {
+            const removeButton = removeButtons.nth(index);
+            const rowText = await this.getAssignedTrustAccountRowText(removeButton);
+
+            if (!rowText.includes(excludedText)) {
+                await removeButton.highlight();
+                await removeButton.click({ force: true });
+                CSReporter.info(`Remove button clicked for an existing trust account that does not contain ${excludedText}.`);
+                await this.waitForPageLoad();
+                return;
+            }
+        }
+
+        await this.removeFirstTrustAccount();
     }
 }
