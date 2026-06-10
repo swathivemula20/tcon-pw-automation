@@ -55,10 +55,7 @@ export class TCALoginPage extends CSBasePage {
      */
     public async navigate(){
         const baseUrl = this.config.get('BASE_TCA_URL');
-        const navigationTimeout = this.config.getNumber('NAVIGATION_TIMEOUT', 10000);
-        const usernameLocator = this.page.locator('input[name="login"], .form-control[autocomplete="username"]').first();
-        const passwordLocator = this.page.locator('input[name="passwd"], .form-control[type="password"]').first();
-        const loginButtonLocator = this.page.locator('#nsg-x1-logon-button').first();
+        const expectTimeout = this.config.getNumber('EXPECT_TIMEOUT', 10000);
         let lastError: unknown;
 
         for (let attempt = 1; attempt <= 3; attempt++) {
@@ -66,30 +63,25 @@ export class TCALoginPage extends CSBasePage {
 
             try {
                 await this.page.goto(baseUrl, {
-                    timeout: navigationTimeout,
+                    timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000),
                     waitUntil: 'domcontentloaded'
                 });
 
                 await this.waitForPageLoad();
-                await usernameLocator.waitFor({ state: 'visible', timeout: navigationTimeout });
-                await passwordLocator.waitFor({ state: 'visible', timeout: navigationTimeout });
-                await loginButtonLocator.waitFor({ state: 'visible', timeout: navigationTimeout });
+                await this.usernameInput.waitForVisible(expectTimeout);
+                await this.passwordInput.waitForVisible(expectTimeout);
+                await this.loginButton.waitForVisible(expectTimeout);
                 return;
             } catch (error) {
                 lastError = error;
-                const loadingScreenVisible = await this.page
-                    .locator('text=NetScaler AAA')
-                    .first()
-                    .isVisible()
-                    .catch(() => false);
 
                 CSReporter.warn(
-                    `TCA landing page did not finish loading on attempt ${attempt}/3${loadingScreenVisible ? ' and remained on the NetScaler loading screen' : ''}.`
+                    `TCA landing page did not finish loading on attempt ${attempt}/3.`
                 );
 
                 if (attempt < 3) {
                     await this.page.goto('about:blank', {
-                        timeout: navigationTimeout,
+                        timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000),
                         waitUntil: 'domcontentloaded'
                     }).catch(() => undefined);
                 }

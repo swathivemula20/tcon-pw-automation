@@ -34,10 +34,30 @@ Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet":
 
 @TCA @ModifyUser @needsCorrection @approve
 Scenario: Resubmit a Modify User request after corrections and approve the request
-    Given I reset the TCA login page
+    Given I navigate to the TCA
     And I login to TCA with CPU user "<Username>"
     When I click on Requests Module
-    Then I search for the request created in the previous scenario in the table for edits and click on it
+    Then I click on New Request Button
+    And I enter a BPM Instance ID and click Next
+    Then I click on Modify Users
+    And I search for the company "QA Automation Testing 1028782" and click Next
+    Then I expand the Modify Users section
+    And I update one existing user in the Modify Users card by adding one available trust account with one checkbox selection and removing one trust account
+    Then I click on Next to navigate to the Review page
+    And I inspect the Modify Users review details
+    Then I submit the request
+    And I log out of Trust Connect Admin
+    When I reset the TCA login page
+    And I login to TCA with CPU user "<OpUsername>"
+    Then I click on Requests Module
+    And I look for the last request created in the table for review and click on it
+    Then I click on the Update Status button for the request
+    And I send the request back for corrections
+    And I log out of Trust Connect Admin
+    When I reset the TCA login page
+    And I login to TCA with CPU user "<Username>"
+    Then I click on Requests Module
+    And I search for the last request created in the table for edits and click on it
     Then I update one existing user in the Modify Users card by adding one available trust account with one checkbox selection and removing one trust account
     Then I click on Next to navigate to the Review page
     And I inspect the Modify Users review details

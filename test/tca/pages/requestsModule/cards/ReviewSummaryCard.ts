@@ -33,23 +33,60 @@ export class ReviewSummaryCard extends CSBasePage {
         await this.sectionRoot.locator(this.cardLabelsAndValuesBy).first().waitFor({ state: 'visible', timeout: Number(process.env.NAVIGATION_TIMEOUT) || 10000 });
     }
 
+    private async getViewDetailsButton(detailContext?: string): Promise<any> {
+        const viewDetailsButtons = this.sectionRoot.locator(this.viewDetailsButtonBy);
+
+        if (!detailContext) {
+            return viewDetailsButtons.first();
+        }
+
+        const normalizedDetailContext = detailContext.trim().toLowerCase();
+        const buttonCount = await viewDetailsButtons.count();
+
+        for (let index = 0; index < buttonCount; index++) {
+            const button = viewDetailsButtons.nth(index);
+            const candidateTexts = await Promise.all([
+                button.innerText().catch(() => ''),
+                button.locator("xpath=ancestor::*[contains(@class,'ctsjv-table__row')][1]").innerText().catch(() => ''),
+                button.locator("xpath=ancestor::*[contains(@class,'ctsjv-row')][1]").innerText().catch(() => ''),
+                button.locator("xpath=ancestor::*[contains(@class,'card')][1]").innerText().catch(() => ''),
+                button.locator('xpath=ancestor::li[1]').innerText().catch(() => ''),
+                button.locator('xpath=ancestor::tr[1]').innerText().catch(() => '')
+            ]);
+
+            if (candidateTexts.some(text => text.toLowerCase().includes(normalizedDetailContext))) {
+                return button;
+            }
+        }
+
+        throw new Error(`View Details button with context "${detailContext}" not found in Review Summary Card.`);
+    }
+
     /***
-     * Clicks the View Details button on the card to open a popup with more details about the summary information.
+     * Clicks a View Details button on the card to open a popup with more details about the summary information.
+     * @param detailContext Optional text used to identify the specific View Details link to open within the card.
      */
-    public async clickViewDetails(): Promise<void> { // TODO return a popup object for the summary details card and update to allow to find specific view details links
-        const viewDetailsButton = this.sectionRoot.locator(this.viewDetailsButtonBy).first();
+    public async clickViewDetails(detailContext?: string): Promise<void> { // TODO return a popup object for the summary details card and update to allow to find specific view details links
+        const viewDetailsButton = await this.getViewDetailsButton(detailContext);
         await viewDetailsButton.waitFor({ state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 });
         await viewDetailsButton.click();
+
+        const detailsModal = this.page.locator(this.detailsModalBy).first();
+        await detailsModal.waitFor({ state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 });
+        if (detailContext) {
+            CSReporter.info(`Clicked View Details button on Review Summary Card for context: ${detailContext}`);
+            return;
+        }
+
         CSReporter.info('Clicked View Details button on Review Summary Card');
     }
 
     public async closeViewDetailsModal(): Promise<void> {
-        const detailsModal = this.page.locator(this.detailsModalBy).first();
-        await detailsModal.waitFor({ state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 });
-
         const closeButton = this.page.locator(this.detailsModalCloseButtonBy).first();
         await closeButton.waitFor({ state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 });
         await closeButton.click();
+
+        const detailsModal = this.page.locator(this.detailsModalBy).first();
         await detailsModal.waitFor({ state: 'hidden', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 });
         CSReporter.info('Closed the Review Summary details modal.');
     }

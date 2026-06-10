@@ -6,6 +6,7 @@ import { TCARequestReview } from './TCARequestReview';
 import { CompanyInfoCard } from './cards/CompanyInfoCard';
 import { AddDealsCard } from './cards/AddDealsCard';
 import { AddUsersCard } from './cards/AddUsersCard';
+import { ModifyUserAddUser } from './cards/ModifyUserAddUser';
 
 @CSPage('tca-request-tasks')
 export class TCATasks extends CSBasePage {
@@ -198,10 +199,14 @@ export class TCATasks extends CSBasePage {
 
     }
 
-    public async clickExpandModifyUsers(): Promise<AddUsersCard>{
+    /***
+     * Expands the Modify Users section.
+     * @returns an instance of the ModifyUserAddUser page object for interactions with the card after expanding the section
+     */
+    public async clickExpandModifyUsers(): Promise<ModifyUserAddUser>{
         await this.expandModifyUsers.click();
         CSReporter.info('Clicked on Expand Modify Users to expand the section');
-        const newCard = new AddUsersCard();
+        const newCard = new ModifyUserAddUser();
         await newCard.waitForPageLoad();
         return newCard;
     }

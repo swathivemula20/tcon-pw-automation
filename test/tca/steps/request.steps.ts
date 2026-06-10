@@ -828,6 +828,11 @@ export class RequestSteps{
         await this.searchForRequestInTableForEdits(RequestSteps.newBPMId.toString(), "BPM Instance ID");
     }
 
+    @CSBDDStepDef("I search for the last request created in the table for edits and click on it")
+    async findLatestRequestOnTableForEdits(){
+        await this.searchForRequestInTableForEdits(RequestSteps.newBPMId.toString(), "BPM Instance ID");
+    }
+
     @CSBDDStepDef("I look for the request {string} on the table under the column {string} for edits and click on it")
     async searchForRequestInTableForEdits(requestInfo: string, columnHeader: string){
         await this.requestPage.searchRequestsField.fill(requestInfo);

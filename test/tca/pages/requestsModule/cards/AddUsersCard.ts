@@ -604,6 +604,13 @@ export class AddUsersCard extends CSBasePage {
         return this.page.locator(".text-dark .ctsjv-expandable--expanded .remove-btn");
     }
 
+    /**
+     * Reads the full row text for an already-assigned trust-account entry associated with a remove button.
+     * This is used to determine which assigned trust account a given remove action would affect.
+     *
+     * @param removeButton The remove-button locator for an assigned trust-account row.
+     * @returns The row text for the assigned trust-account entry, or an empty string if the row cannot be read.
+     */
     private async getAssignedTrustAccountRowText(removeButton: any): Promise<string> {
         return removeButton
             .locator("xpath=ancestor::*[contains(@class,'ctsjv-table__row')][1]")
@@ -625,6 +632,12 @@ export class AddUsersCard extends CSBasePage {
         return this.page.locator(".text-dark .ctsjv-expandable--expanded .ctsjv-table .ctsjv-table__row");
     }
 
+    /**
+     * Checks whether the currently selected user already has a trust account assigned that matches the provided text.
+     *
+     * @param searchValue The trust-account identifier or text fragment to look for in the assigned rows.
+     * @returns `true` when a matching assigned trust account is found; otherwise `false`.
+     */
     private async hasAssignedTrustAccount(searchValue: string): Promise<boolean> {
         const assignedRemoveButtons = this.getAssignedTrustAccountRemoveButtons();
         const assignedCount = await assignedRemoveButtons.count();
@@ -639,40 +652,51 @@ export class AddUsersCard extends CSBasePage {
         return false;
     }
 
+    /**
+     * Adds a specific trust account to the selected user by searching for the provided identifier,
+     * selecting the matching result row, and confirming the add action.
+     *
+     * @param searchValue The trust-account identifier or search text to add.
+     */
     public async addSpecificTrustAccount(searchValue: string): Promise<void> {
         if (await this.hasAssignedTrustAccount(searchValue)) {
             CSReporter.info(`Trust account ${searchValue} is already assigned to the selected user.`);
             return;
         }
 
+        const dropdown = new CTSDropDownUtility();
+
         await this.searchInputTextbox.waitForVisible();
         await this.searchInputTextbox.clear();
         await this.searchInputTextbox.fill(searchValue);
         CSReporter.info(`Searching for trust account ${searchValue}.`);
 
-        const matchingResultText = this.page.getByText(searchValue, { exact: false }).filter({ hasNotText: 'Trust Account Access' }).first();
-        await matchingResultText.waitFor({ state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 });
-
-        const rowCheckbox = matchingResultText.locator("xpath=ancestor::*[self::li or self::div or self::tr][1]//input[@type='checkbox'] | ancestor::*[self::li or self::div or self::tr][1]//*[@role='checkbox'] | ancestor::*[self::li or self::div or self::tr][1]//*[contains(@class,'checkbox')]").first();
-        await rowCheckbox.waitFor({ state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 });
-        await rowCheckbox.click({ force: true });
+        await dropdown.selectMultiSelectOption(searchValue, this.getTrustAccountSearchRows(), 'Trust Account Access');
         CSReporter.info(`Selected one trust account row for ${searchValue}.`);
 
-        const enabledAddSelectedButton = this.page.locator('button:not([disabled])').filter({ hasText: /^ADD SELECTED ACCOUNTS$/ }).first();
-        await enabledAddSelectedButton.waitFor({ state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 }).catch(async () => {
+        await this.addSelectedButton.waitForVisible().catch(async () => {
+            if (await this.hasAssignedTrustAccount(searchValue)) {
+                CSReporter.info(`Trust account ${searchValue} is already assigned after search selection.`);
+                return;
+            }
+
+            throw new Error(`Add Selected Accounts did not become visible for trust account ${searchValue}.`);
+        });
+
+        if (!(await this.addSelectedButton.isVisible().catch(() => false))) {
+            return;
+        }
+
+        if (!(await this.addSelectedButton.isEnabled().catch(() => false))) {
             if (await this.hasAssignedTrustAccount(searchValue)) {
                 CSReporter.info(`Trust account ${searchValue} is already assigned after search selection.`);
                 return;
             }
 
             throw new Error(`Add Selected Accounts did not become enabled for trust account ${searchValue}.`);
-        });
-
-        if (!(await enabledAddSelectedButton.isVisible().catch(() => false))) {
-            return;
         }
 
-        await enabledAddSelectedButton.click();
+        await this.addSelectedButton.click();
         CSReporter.info(`Clicked Add Selected Accounts for ${searchValue}.`);
         await this.waitForPageLoad();
     }
@@ -680,6 +704,7 @@ export class AddUsersCard extends CSBasePage {
     public async addAvailableTrustAccount(): Promise<string> {
         const searchQueries = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
         let alreadyAssignedTrustAccount: string | undefined;
+        const dropdown = new CTSDropDownUtility();
 
         await this.searchInputTextbox.waitForVisible();
 
@@ -688,24 +713,12 @@ export class AddUsersCard extends CSBasePage {
             await this.searchInputTextbox.fill(searchQuery);
             CSReporter.info(`Searching for an available trust account using query ${searchQuery}.`);
 
-            const resultRows = this.getTrustAccountSearchRows();
-            await resultRows.first().waitFor({ state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 }).catch(() => undefined);
-            const rowCount = await resultRows.count();
+            const resultRows = await dropdown.getMultiSelectOptions(this.getTrustAccountSearchRows(), 'Trust Account Access');
 
-            for (let index = 0; index < rowCount; index++) {
-                const row = resultRows.nth(index);
+            for (const row of resultRows) {
                 const rowText = this.normalizeTrustAccountText(await row.innerText().catch(() => ''));
 
-                if (!rowText || rowText.includes('Trust Account Access')) {
-                    continue;
-                }
-
                 const trustAccountIdentifier = this.getTrustAccountIdentifier(rowText);
-                const rowCheckbox = row.locator("input[type='checkbox'], [role='checkbox'], [class*='checkbox']").first();
-
-                if (!(await rowCheckbox.isVisible().catch(() => false))) {
-                    continue;
-                }
 
                 if (await this.hasAssignedTrustAccount(trustAccountIdentifier)) {
                     alreadyAssignedTrustAccount ??= trustAccountIdentifier;
@@ -713,25 +726,32 @@ export class AddUsersCard extends CSBasePage {
                     continue;
                 }
 
-                await rowCheckbox.waitFor({ state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 });
-                await rowCheckbox.click({ force: true });
+                await dropdown.selectMultiSelectOptionRow(row);
                 CSReporter.info(`Selected one available trust account row for ${trustAccountIdentifier}.`);
 
-                const enabledAddSelectedButton = this.page.locator('button:not([disabled])').filter({ hasText: /^ADD SELECTED ACCOUNTS$/ }).first();
-                await enabledAddSelectedButton.waitFor({ state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 }).catch(async () => {
+                await this.addSelectedButton.waitForVisible().catch(async () => {
                     if (await this.hasAssignedTrustAccount(trustAccountIdentifier)) {
                         CSReporter.info(`Trust account ${trustAccountIdentifier} is already assigned after search selection.`);
                         return;
                     }
 
-                    throw new Error(`Add Selected Accounts did not become enabled for an available trust account after query ${searchQuery}.`);
+                    throw new Error(`Add Selected Accounts did not become visible for an available trust account after query ${searchQuery}.`);
                 });
 
-                if (!(await enabledAddSelectedButton.isVisible().catch(() => false))) {
+                if (!(await this.addSelectedButton.isVisible().catch(() => false))) {
                     return trustAccountIdentifier;
                 }
 
-                await enabledAddSelectedButton.click();
+                if (!(await this.addSelectedButton.isEnabled().catch(() => false))) {
+                    if (await this.hasAssignedTrustAccount(trustAccountIdentifier)) {
+                        CSReporter.info(`Trust account ${trustAccountIdentifier} is already assigned after search selection.`);
+                        return trustAccountIdentifier;
+                    }
+
+                    throw new Error(`Add Selected Accounts did not become enabled for an available trust account after query ${searchQuery}.`);
+                }
+
+                await this.addSelectedButton.click();
                 CSReporter.info(`Clicked Add Selected Accounts for ${trustAccountIdentifier}.`);
                 await this.waitForPageLoad();
                 return trustAccountIdentifier;
@@ -756,6 +776,13 @@ export class AddUsersCard extends CSBasePage {
         await this.waitForPageLoad();
     }
 
+    /**
+     * Removes the first assigned trust account whose row text does not contain the provided identifier.
+     * This allows the flow to preserve a newly added or intentionally retained trust account while still
+     * forcing a meaningful change to the assigned trust-account list.
+     *
+     * @param excludedText Text identifying the trust account that should not be removed.
+     */
     public async removeFirstTrustAccountExcept(excludedText: string): Promise<void> {
         const removeButtons = this.getAssignedTrustAccountRemoveButtons();
         const count = await removeButtons.count();

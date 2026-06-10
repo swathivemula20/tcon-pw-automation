@@ -1,6 +1,7 @@
 import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwright-test-framework/core';
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
+import type { Locator } from '@playwright/test';
 
 @CSPage('tca-table-utility')
 export class CTSTableUtility extends CSBasePage {
@@ -103,10 +104,7 @@ export class CTSTableUtility extends CSBasePage {
         CSReporter.debug("Waiting for the table to be ready for interactions. Checking for rows under the root: " + this.baseWebElementRoot);
         const emptyElement = this.baseWebElementRoot.locator(this.tableEmptyWarning);
         const element = this.baseWebElementRoot.locator(this.tableRow);
-        const timeout = Math.max(
-            Number(process.env.EXPECT_TIMEOUT) || 10000,
-            Number(process.env.ACTION_TIMEOUT) || 10000
-        );
+        const timeout = Number(process.env.ACTION_TIMEOUT) || 10000;
 
         await Promise.any([
             emptyElement.waitFor({ state: 'visible', timeout }),
@@ -114,7 +112,13 @@ export class CTSTableUtility extends CSBasePage {
         ]);
     }
 
-    private async findMatchingRow(headerName: string, cellValue: string) {
+    /**
+     * Finds the first table row whose cell under the given header contains the requested value.
+     * @param headerName The header name used to identify which column to inspect.
+     * @param cellValue The text fragment to match within the target column.
+     * @returns The matching row locator so callers can perform row-scoped actions or read row-scoped data.
+     */
+    private async findMatchingRow(headerName: string, cellValue: string): Promise<Locator> {
         const headerIndex = await this.isColumnNameInHeader(headerName);
         if (headerIndex === -1) {
             throw new Error("Could not find the header with the name: " + headerName);
@@ -131,7 +135,7 @@ export class CTSTableUtility extends CSBasePage {
                 if (cells.length > headerIndex) {
                     const cellText = await cells[headerIndex].innerText();
                     if (cellText.trim().includes(cellValue.trim())) {
-                        return { row, cells, headerIndex };
+                        return row;
                     }
                 }
             }
@@ -197,7 +201,7 @@ export class CTSTableUtility extends CSBasePage {
      * @param cellValue The value of the cell to search for
      */
     public async clickOnCellContents(headerName: string, cellValue: string) {
-        const { row } = await this.findMatchingRow(headerName, cellValue);
+        const row = await this.findMatchingRow(headerName, cellValue);
         await row.locator(this.clickObject).first().click();
         CSReporter.pass("Clicked on the link tied to the value: " + cellValue);
     }
@@ -224,7 +228,8 @@ export class CTSTableUtility extends CSBasePage {
      * @param cellValue The value of the cell to search for
      */
     public  async getRowData(headerName: string, cellValue: string): Promise<string[]> {
-        const { cells } = await this.findMatchingRow(headerName, cellValue);
+        const row = await this.findMatchingRow(headerName, cellValue);
+        const cells = await row.locator(this.tableRowCell).all();
         const rowData = [];
         for (const cell of cells) {
             const text = await cell.innerText();

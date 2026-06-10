@@ -2,14 +2,8 @@ import { CSGetElement, CSPage } from '@computershare.cct/cs-playwright-test-fram
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 import { AddUsersCard } from './AddUsersCard';
+import { UserSnapshot } from './UserSnapshot';
 import { CTSDropDownUtility } from '../../utilities/CTS_DropDownUtility';
-
-export interface ModifyUserSnapshot {
-    firstName: string;
-    lastName: string;
-    username: string;
-    summaryName: string;
-}
 
 @CSPage('tca-modify-user-card')
 export class ModifyUserAddUser extends AddUsersCard {
@@ -36,42 +30,40 @@ export class ModifyUserAddUser extends AddUsersCard {
     public readonly selectUserDropdown!: CSWebElement;
 
     @CSGetElement({
-        xpath: "//button[normalize-space()='MODIFY' or .//*[normalize-space()='MODIFY']]",
+        xpath: "//label[normalize-space()='User(s)']/following::button[(normalize-space()='Modify' or .//*[normalize-space()='Modify'] or @aria-label='Modify') and not(@disabled) and (not(@aria-disabled) or @aria-disabled='false')][1]",
         description: 'Modify User Button',
         waitForVisible: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true,
         alternativeLocators: [
-            "xpath://*[normalize-space()='MODIFY']/ancestor::button[1]",
-            "xpath://label[normalize-space()='User(s)']/following::button[1]"
+            "xpath://button[(normalize-space()='Modify' or .//*[normalize-space()='Modify'] or @aria-label='Modify') and not(@disabled) and (not(@aria-disabled) or @aria-disabled='false')][1]",
+            "xpath://*[normalize-space()='Modify']/ancestor::button[not(@disabled) and (not(@aria-disabled) or @aria-disabled='false')][1]"
         ]
     })
     public readonly modifyUserButton!: CSWebElement;
 
+    /**
+     * Selects a user from the Modify Users dropdown using the preferred label when provided, or the first available user otherwise.
+     * @param preferredUser Optional visible user label to match in the dropdown.
+     * @returns The visible label of the user selected for modification.
+     */
     public async selectUserForModification(preferredUser?: string): Promise<string> {
         await this.selectUserDropdown.waitForVisible();
         await this.selectUserDropdown.click();
 
         const dropdown = new CTSDropDownUtility();
         await dropdown.waitForPageReady();
-        const options = await dropdown.getListOfOptions();
+        const selectedUser = await dropdown.selectOption(preferredUser, ['SELECT ALL USERS']);
 
-        const optionToSelect = preferredUser && options.some(option => option.toUpperCase().includes(preferredUser.toUpperCase()))
-            ? preferredUser
-            : options.find(option => option.trim().length > 0 && option.trim().toUpperCase() !== 'SELECT ALL USERS');
-
-        if (!optionToSelect) {
-            throw new Error('No available users were found in the Modify Users dropdown.');
-        }
-
-        CSReporter.info(`Selecting user for modification: ${optionToSelect}`);
-
-        const userCheckbox = this.page.getByRole('checkbox', { name: optionToSelect, exact: true });
-        await userCheckbox.waitFor({ state: 'visible' });
-        await userCheckbox.click();
-        return optionToSelect;
+        CSReporter.info(`Selecting user for modification: ${selectedUser}`);
+        return selectedUser;
     }
 
+    /**
+     * Opens the Modify Users editor for the requested user, or the first available user when no preference is supplied.
+     * @param preferredUser Optional visible user label to match in the dropdown before opening edit mode.
+     * @returns The selected user label when opened from the dropdown, or the provided preferred user when the editor is already open.
+     */
     public async openUserEditor(preferredUser?: string): Promise<string> {
         try {
             await this.firstNameTextbox.waitForVisible();
@@ -80,45 +72,46 @@ export class ModifyUserAddUser extends AddUsersCard {
             // The user editor is not open yet.
         }
 
-        try {
-            const selectedUser = await this.selectUserForModification(preferredUser);
-            const modifyButton = this.page.getByRole('button', { name: 'Modify', exact: true });
-            const enabledModifyButton = this.page.locator('button:not([disabled])').filter({ hasText: /^Modify$/ }).first();
-            await modifyButton.waitFor({ state: 'visible' });
-            await enabledModifyButton.waitFor({ state: 'visible' });
-            await modifyButton.click();
-
-            const editUserLink = this.page.getByText('Edit User', { exact: true });
-            await editUserLink.waitFor({ state: 'visible' });
-            await editUserLink.click();
-            await this.firstNameTextbox.waitForVisible();
-            await this.saveButton.waitForVisible();
-            CSReporter.info(`Opened ${selectedUser} in edit mode from the Modify Users dropdown.`);
-            return selectedUser;
-        } catch {
-            await this.editUserButton.waitForVisible();
-            await this.editUserButton.click();
-            await this.firstNameTextbox.waitForVisible();
-            await this.saveButton.waitForVisible();
-            CSReporter.info('Opened the existing user in edit mode.');
-            return preferredUser || '';
+        const selectedUser = await this.selectUserForModification(preferredUser);
+        const modifyUserButtonVisible = await this.modifyUserButton.isVisible().catch(() => false);
+        if (modifyUserButtonVisible) {
+            await this.modifyUserButton.click();
         }
+
+        const editorAlreadyOpen = await this.firstNameTextbox.isVisible().catch(() => false);
+        if (!editorAlreadyOpen) {
+            const editUserButtonVisible = await this.editUserButton.isVisible().catch(() => false);
+            if (editUserButtonVisible) {
+                await this.editUserButton.click();
+            }
+        }
+
+        await this.firstNameTextbox.waitForVisible();
+        await this.saveButton.waitForVisible();
+        CSReporter.info(`Opened ${selectedUser} in edit mode from the Modify Users dropdown.`);
+        return selectedUser;
     }
 
-    public async getCurrentUserSnapshot(selectedUserOption?: string): Promise<ModifyUserSnapshot> {
+    /**
+     * Captures the current user values from the open Modify Users editor.
+     * @param selectedUserOption Optional dropdown label used to derive the username when it is not exposed separately in the form.
+     * @returns A typed snapshot of the currently loaded user details and review summary label.
+     */
+    public async getCurrentUserSnapshot(selectedUserOption?: string): Promise<UserSnapshot> {
         const firstName = await this.firstNameTextbox.getAttribute('value') || '';
         const lastName = await this.lastNameTextbox.getAttribute('value') || '';
         const username = this.getUsernameFromSelectedOption(selectedUserOption);
 
-        return {
-            firstName,
-            lastName,
-            username,
-            summaryName: username ? `${firstName} ${lastName} | ${username}` : `${firstName} ${lastName}`
-        };
+        return new UserSnapshot(firstName, lastName, username);
     }
 
-    public async updateFirstName(firstName: string, selectedUserOption?: string): Promise<ModifyUserSnapshot> {
+    /**
+     * Updates the first name for the currently opened user and returns the refreshed user snapshot.
+     * @param firstName The new first name to enter in the editor.
+     * @param selectedUserOption Optional dropdown label used to derive the username for the returned snapshot.
+     * @returns A typed snapshot containing the updated editor values.
+     */
+    public async updateFirstName(firstName: string, selectedUserOption?: string): Promise<UserSnapshot> {
         await this.firstNameTextbox.clear();
         await this.firstNameTextbox.fill(firstName);
         CSReporter.info(`Updated the first name to ${firstName}.`);

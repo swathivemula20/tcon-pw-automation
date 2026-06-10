@@ -5,12 +5,13 @@ import { expect } from 'playwright/test';
 import { TCARequestReview } from '../pages/requestsModule/TCARequestReview';
 import { TCARequestSummary } from '../pages/requestsModule/TCARequestSummary';
 import { TCATasks } from '../pages/requestsModule/TCATasks';
-import { ModifyUserAddUser, ModifyUserSnapshot } from '../pages/requestsModule/cards/ModifyUserAddUser';
+import { ModifyUserAddUser } from '../pages/requestsModule/cards/ModifyUserAddUser';
+import { UserSnapshot } from '../pages/requestsModule/cards/UserSnapshot';
 import { RequestSteps } from './request.steps';
 
 @StepDefinitions
 export class ModifyUserSteps {
-    private static currentUserSnapshot?: ModifyUserSnapshot;
+    private static currentUserSnapshot?: UserSnapshot;
     private static selectedUserOption?: string;
 
     private updateModifiedUserComparisonData(oldData: string, newData: string): void {
@@ -150,6 +151,18 @@ export class ModifyUserSteps {
         await modifyUsersCard.clickViewDetails();
         await modifyUsersCard.closeViewDetailsModal();
         CSReporter.pass('Opened the Modify Users review details on the Review page.');
+    }
+
+    @CSBDDStepDef('I inspect the Modify Users review details for {string}')
+    async inspectModifyUsersReviewDetailsFor(detailContext: string): Promise<void> {
+        const requestReviewPage = new TCARequestReview();
+        await requestReviewPage.waitForPageLoad();
+        await requestReviewPage.waitForPageReady();
+
+        const modifyUsersCard = await requestReviewPage.getReviewSummaryCard('Modify Users');
+        await modifyUsersCard.clickViewDetails(detailContext);
+        await modifyUsersCard.closeViewDetailsModal();
+        CSReporter.pass(`Opened the Modify Users review details on the Review page for ${detailContext}.`);
     }
 
     @CSBDDStepDef('I verify that the Request Details of the modified user are displayed correctly on the Review')
