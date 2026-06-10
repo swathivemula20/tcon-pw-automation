@@ -1,6 +1,6 @@
 Feature: TCA - Modify User Request update trust accounts and route the request
 
-    As a Superuser I need to be able to modify an existing user request by adding trust account 55216,
+    As a Superuser I need to be able to modify an existing user request by adding one available trust account,
     selecting one checkbox, removing one trust account, and then sending the request for needs correction.
 
     As a Superuser I need to be able to resubmit the modified user request after corrections,
@@ -16,7 +16,7 @@ Scenario: Create a Modify User request and update one user then send back for co
     Then I click on Modify Users
     And I search for the company "QA Automation Testing 1028782" and click Next
     Then I expand the Modify Users section
-    And I update one existing user in the Modify Users card by adding trust account 55216 with one checkbox selection and removing one trust account
+    And I update one existing user in the Modify Users card by adding one available trust account with one checkbox selection and removing one trust account
     Then I click on Next to navigate to the Review page
     And I inspect the Modify Users review details
     Then I submit the request
@@ -38,7 +38,7 @@ Scenario: Resubmit a Modify User request after corrections and approve the reque
     And I login to TCA with CPU user "<Username>"
     When I click on Requests Module
     Then I search for the request created in the previous scenario in the table for edits and click on it
-    Then I update one existing user in the Modify Users card by adding trust account 55216 with one checkbox selection and removing one trust account
+    Then I update one existing user in the Modify Users card by adding one available trust account with one checkbox selection and removing one trust account
     Then I click on Next to navigate to the Review page
     And I inspect the Modify Users review details
     Then I submit the request
@@ -64,7 +64,7 @@ Scenario: Create a Modify User request and update one user then cancel the reque
     Then I click on Modify Users
     And I search for the company "QA Automation Testing 1028782" and click Next
     Then I expand the Modify Users section
-    And I update one existing user in the Modify Users card by adding trust account 55216 with one checkbox selection and removing one trust account
+    And I update one existing user in the Modify Users card by adding one available trust account with one checkbox selection and removing one trust account
     Then I click on Next to navigate to the Review page
     And I inspect the Modify Users review details
     Then I submit the request

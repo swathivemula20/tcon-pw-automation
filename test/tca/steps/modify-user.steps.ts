@@ -2,7 +2,6 @@ import { CSBDDStepDef, StepDefinitions } from '@computershare.cct/cs-playwright-
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 import { faker } from '@faker-js/faker';
 import { expect } from 'playwright/test';
-import { TCALoginPage } from '../pages/TCALoginPage';
 import { TCARequestReview } from '../pages/requestsModule/TCARequestReview';
 import { TCARequestSummary } from '../pages/requestsModule/TCARequestSummary';
 import { TCATasks } from '../pages/requestsModule/TCATasks';
@@ -23,7 +22,7 @@ export class ModifyUserSteps {
         }
     }
 
-    private async openModifyUserEditor(): Promise<ModifyUserAddUser> {
+    public async openModifyUserEditor(preferredUser?: string): Promise<ModifyUserAddUser> {
         const modifyUserCard = new ModifyUserAddUser();
 
         try {
@@ -34,16 +33,23 @@ export class ModifyUserSteps {
         }
 
         try {
-            ModifyUserSteps.selectedUserOption = await modifyUserCard.openUserEditor(ModifyUserSteps.selectedUserOption);
+            ModifyUserSteps.selectedUserOption = await modifyUserCard.openUserEditor(preferredUser || ModifyUserSteps.selectedUserOption);
             return modifyUserCard;
         } catch {
             const requestTasksPage = new TCATasks();
             await requestTasksPage.expandModifyUsers.waitForVisible();
             await requestTasksPage.expandModifyUsers.click();
             await modifyUserCard.waitForPageLoad();
-            ModifyUserSteps.selectedUserOption = await modifyUserCard.openUserEditor(ModifyUserSteps.selectedUserOption);
+            ModifyUserSteps.selectedUserOption = await modifyUserCard.openUserEditor(preferredUser || ModifyUserSteps.selectedUserOption);
             return modifyUserCard;
         }
+    }
+
+    private async getOpenModifyUserEditor(): Promise<ModifyUserAddUser> {
+        const modifyUserCard = new ModifyUserAddUser();
+        await modifyUserCard.firstNameTextbox.waitForVisible();
+        await modifyUserCard.saveButton.waitForVisible();
+        return modifyUserCard;
     }
 
     private async getReviewUserCard(page: TCARequestReview | TCARequestSummary) {
@@ -54,16 +60,15 @@ export class ModifyUserSteps {
         }
     }
 
-    @CSBDDStepDef('I reset the TCA login page')
-    async resetTcaLoginPage(): Promise<void> {
-        const loginPage = new TCALoginPage();
-        await loginPage.navigate();
-        CSReporter.pass('Reset the TCA login page.');
+    @CSBDDStepDef('I open an existing user in the Modify Users card for editing')
+    async openExistingUserInModifyUsersCard(): Promise<void> {
+        await this.openModifyUserEditor();
+        CSReporter.pass('Opened an existing user in the Modify Users card for editing.');
     }
 
     @CSBDDStepDef('I verify the existing user data loads correctly in the Modify Users card')
     async verifyExistingUserDataLoadsInModifyUsersCard(): Promise<void> {
-        const modifyUserCard = await this.openModifyUserEditor();
+        const modifyUserCard = await this.getOpenModifyUserEditor();
         const currentUser = await modifyUserCard.getCurrentUserSnapshot(ModifyUserSteps.selectedUserOption);
 
         expect.soft(currentUser.firstName.length).toBeGreaterThan(0);
@@ -84,10 +89,15 @@ export class ModifyUserSteps {
         CSReporter.pass('Verified that the existing user data loads correctly in the Modify Users card.');
     }
 
+    @CSBDDStepDef('I open the user {string} in the Modify Users card for editing')
+    async openSpecificUserInModifyUsersCard(preferredUser: string): Promise<void> {
+        await this.openModifyUserEditor(preferredUser);
+        CSReporter.pass(`Opened ${preferredUser} in the Modify Users card for editing.`);
+    }
+
     @CSBDDStepDef('I modify the user name in the Modify Users card and click on save')
     async modifyUserNameAndSave(): Promise<void> {
-        CSReporter.debug('Opening the returned user request for editing.');
-        const modifyUserCard = await this.openModifyUserEditor();
+        const modifyUserCard = await this.getOpenModifyUserEditor();
 
         const currentUser = await modifyUserCard.getCurrentUserSnapshot(ModifyUserSteps.selectedUserOption);
         const newFirstName = `QA user ${faker.string.numeric(5)}`;
@@ -101,15 +111,33 @@ export class ModifyUserSteps {
         CSReporter.pass(`Modified the user name from ${currentUser.firstName} to ${updatedUser.firstName} and saved the request.`);
     }
 
-    @CSBDDStepDef('I update one existing user in the Modify Users card by adding trust account 55216 with one checkbox selection and removing one trust account')
-    async updateOneExistingUserAccessAndSave(): Promise<void> {
+    private async updateOneExistingUserAccessAndSaveByTrustAccount(trustAccountIdentifier?: string): Promise<void> {
         const modifyUserCard = await this.openModifyUserEditor();
+        const selectedTrustAccountIdentifier = trustAccountIdentifier
+            ? await (async () => {
+                await modifyUserCard.addSpecificTrustAccount(trustAccountIdentifier);
+                return trustAccountIdentifier;
+            })()
+            : await modifyUserCard.addAvailableTrustAccount();
 
-        await modifyUserCard.addSpecificTrustAccount('55216');
-        await modifyUserCard.removeFirstTrustAccountExcept('55216');
+        await modifyUserCard.removeFirstTrustAccountExcept(selectedTrustAccountIdentifier);
         await modifyUserCard.clickSaveButton();
 
-        CSReporter.pass('Updated one existing user by adding trust account 55216 from search, removing one trust account, and saving the request.');
+        const selectionDescription = trustAccountIdentifier
+            ? `trust account ${selectedTrustAccountIdentifier}`
+            : `available trust account ${selectedTrustAccountIdentifier}`;
+
+        CSReporter.pass(`Updated one existing user by adding ${selectionDescription}, removing one different trust account, and saving the request.`);
+    }
+
+    @CSBDDStepDef('I update one existing user in the Modify Users card by adding trust account {string} with one checkbox selection and removing one trust account')
+    async updateOneExistingUserAccessAndSaveWithSpecificTrustAccount(trustAccountIdentifier: string): Promise<void> {
+        await this.updateOneExistingUserAccessAndSaveByTrustAccount(trustAccountIdentifier);
+    }
+
+    @CSBDDStepDef('I update one existing user in the Modify Users card by adding one available trust account with one checkbox selection and removing one trust account')
+    async updateOneExistingUserAccessAndSave(): Promise<void> {
+        await this.updateOneExistingUserAccessAndSaveByTrustAccount();
     }
 
     @CSBDDStepDef('I inspect the Modify Users review details')
