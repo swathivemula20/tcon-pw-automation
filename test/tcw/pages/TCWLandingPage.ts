@@ -16,13 +16,13 @@ export class TCWLandingPage extends CSBasePage {
     public readonly helpButton!: CSWebElement;
 
     @CSGetElement({
-        css: 'form[name="login-form"] .login-btn',
+        css: 'main form[name="login-form"] button[type="submit"]',
         description: 'Trust Connect Login Button',
         waitForClickable: true,
         selfHeal: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         alternativeLocators: [
-            'css:form[name="login-form"] button.primary:nth-of-type(1)'
+            'css:form[name="login-form"] button:nth-of-type(1)'
         ]
     })
     public readonly loginButton!: CSWebElement;
