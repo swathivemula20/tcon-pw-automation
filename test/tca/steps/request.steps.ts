@@ -16,6 +16,7 @@ import { CTSDropDownUtility } from "../pages/utilities/CTS_DropDownUtility";
 import { RemoveDealsCard } from "../pages/requestsModule/cards/RemoveDealsCard";
 
 
+
 @StepDefinitions
 export class RequestSteps{ 
     @Page("tca-request")
@@ -55,6 +56,7 @@ export class RequestSteps{
 
 
     public readonly randomCompanyName: string = "QA Automation Company" + faker.string.numeric(8);
+    public static companyName: string = "";
     public readonly randomUserName: string = "QA Automationg User" + faker.string.numeric(8);
     public readonly randomBPMId: string = faker.string.numeric(5);
     
@@ -258,6 +260,23 @@ export class RequestSteps{
         CSReporter.pass(`Entered ${companyName} as the Company Name successfully.`);
     }
 
+    
+    @CSBDDStepDef("I search created company name and click next")
+    async searchCreatedCompanyName(){
+        await this.selectTasksPage.searchCompanyTextbox.pressSequentially(RequestSteps.companyName);
+        console.log("Company name used for search: " + RequestSteps.companyName);
+        const search = new CTSDropDownUtility();
+        await search.waitForPageLoad();
+        await search.waitForPageReady();
+        this.newCompanyInfo.push((await search.selectOption(RequestSteps.companyName)).split('(')[0].trim());
+        await search.dropdownRoot.waitForDetached();
+        this.requestTasksPage = await this.selectTasksPage.clickNextButton();
+        expect(await this.requestTasksPage.activeStepIcon.isVisible()).toBeTruthy();
+        CSReporter.pass(`Navigated to the Request Tasks page successfully.`);
+    }
+
+    
+
     @CSBDDStepDef("I select {string} as the Relationship Manager")
     async selectRelationshipManager(relationshipManager: string){
         CSReporter.debug(`Selecting ${relationshipManager} as the Relationship Manager`);
@@ -337,7 +356,19 @@ export class RequestSteps{
         await this.requestTasksPage.expandRemoveCompanyDeals.waitForVisible();
         this.removeDealsCard = await this.requestTasksPage.clickExpandRemoveDeals();
         CSReporter.pass(`Expanded the Remove Company Deals card successfully.`);
-        await this.removeDealsCard.clickRemoveDealCheckbox();
+        await this.removeDealsCard.clickRemoveDealCheckbox(1); // clicks the first deal to remove
+        CSReporter.info(`Clicked on the Remove Deal checkbox to remove the deal from the company.`);
+        await this.removeDealsCard.clickSaveButton();
+        CSReporter.debug(`Saved the removed deal successfully.`);
+    }
+
+    
+      @CSBDDStepDef("I remove a existing deal {string} in the Deals section and click save")
+    async removeExistingDealAndSave(deal: string){
+        await this.requestTasksPage.expandRemoveCompanyDeals.waitForVisible();
+        this.removeDealsCard = await this.requestTasksPage.clickExpandRemoveDeals();
+        CSReporter.pass(`Expanded the Remove Company Deals card successfully.`);
+        await this.removeDealsCard.clickExistingDealCheckbox(deal); // clicks the specified deal to remove
         CSReporter.info(`Clicked on the Remove Deal checkbox to remove the deal from the company.`);
         await this.removeDealsCard.clickSaveButton();
         CSReporter.debug(`Saved the removed deal successfully.`);
@@ -348,8 +379,8 @@ export class RequestSteps{
         await this.requestTasksPage.expandRemoveCompanyDeals.waitForVisible();
         await this.requestTasksPage.expandRemoveCompanyDeals.click();
         CSReporter.pass(`Expanded the Remove Company Deals card successfully.`);
-        await this.removeDealsCard.clickRemoveDealCheckbox();
-        await this.removeDealsCard.clickRemoveSecondDealCheckbox(); // clicks a different deal to remove since the checkbox is the same for all deals
+        await this.removeDealsCard.clickRemoveDealCheckbox(1); // clicks the first deal to remove
+        await this.removeDealsCard.clickRemoveDealCheckbox(2); // clicks the second deal to remove
         CSReporter.info(`Clicked on the Remove Deal checkbox to remove the deal from the company.`);
         await this.removeDealsCard.clickSaveButton();
         CSReporter.debug(`Saved the removed deal successfully.`);
@@ -668,6 +699,8 @@ export class RequestSteps{
         CSReporter.debug(`Started verifying that the company data lines up...`);
         await this.requestSummaryPage.bpmInstanceIDLabel.waitForVisible();
         expect.soft(await this.requestSummaryPage.bpmInstanceIDValue.innerText()).toContain(RequestSteps.newBPMId.toString());
+        RequestSteps.companyName = await this.requestSummaryPage.getCompanyName();
+        console.log("Company Name on Summary page: " + RequestSteps.companyName);   
         
         for(const info of this.newCompanyInfo){
             expect.soft(companyInfo).toContain(info);
@@ -741,7 +774,6 @@ export class RequestSteps{
 
      @CSBDDStepDef("I verify that the Request Details of the remove deals needs correction are displayed correctly on the summary")
     async verifyRemoveDealsAfterNeedsCorrection(){
-       //this.requestId = await this.requestReviewPage.getRequestId();
         (await this.requestReviewPage.getReviewSummaryCard(`Remove Company Deals`)).waitForPageReady();
         const dealsCard = await this.requestReviewPage.getReviewSummaryCard(`Remove Company Deals`);
         const dealsInfo = (await dealsCard.getSummaryCardInfo()).sort();
