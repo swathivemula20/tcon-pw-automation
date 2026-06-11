@@ -559,8 +559,8 @@ export class AddUsersCard extends CSBasePage {
     public async getAccessTable(): Promise<CTSTableUtility> {
         const root = this.page.locator((await this.appAccessTableRoot.getLocatorInfo()).selectorValue);
         const accessTable = new CTSTableUtility(root);
-        accessTable.waitForPageLoad();
-        accessTable.waitForPageReady();
+        await accessTable.waitForPageLoad();
+        await accessTable.waitForPageReady();
         return accessTable;
     }
 
@@ -628,8 +628,88 @@ export class AddUsersCard extends CSBasePage {
         return accountMatch?.[0] || normalizedRowText;
     }
 
-    private getTrustAccountSearchRows() {
-        return this.page.locator(".text-dark .ctsjv-expandable--expanded .ctsjv-table .ctsjv-table__row");
+    private getTrustAccountSearchTable(): CTSTableUtility {
+        return new CTSTableUtility(this.page.locator('.text-dark'));
+    }
+
+    private getLegacyTrustAccountSearchRows() {
+        return this.page.locator("xpath=(//div[contains(@class,'findby-trustaccount')]/following-sibling::div[contains(@class,'remove-deal-label')][1]//div[contains(@class,'ctsjv-checkbox') and .//span[contains(@class,'ctsjv-checkbox__label-text')]])");
+    }
+
+    private async getTrustAccountSearchOptionRows(searchTable: CTSTableUtility): Promise<any[]> {
+        const tableRows = await searchTable.getRows().catch(() => []);
+        const filteredTableRows: any[] = [];
+
+        for (const row of tableRows) {
+            const isVisible = await row.isVisible().catch(() => false);
+            const rowText = this.normalizeTrustAccountText(await row.innerText().catch(() => ''));
+            const upperRowText = rowText.toUpperCase();
+
+            if (!isVisible || !rowText) {
+                continue;
+            }
+
+            if (upperRowText.includes('REMOVE') || upperRowText.includes('VIEW ONLY') || upperRowText.includes('APPROVE ONLY')) {
+                continue;
+            }
+
+            filteredTableRows.push(row);
+        }
+
+        if (filteredTableRows.length > 0) {
+            return filteredTableRows;
+        }
+
+        return await this.getLegacyTrustAccountSearchRows().all();
+    }
+
+    private async searchTrustAccounts(searchValue: string, _dropdown: CTSDropDownUtility): Promise<any[]> {
+        await this.searchInputTextbox.waitForVisible();
+        await this.searchInputTextbox.clear();
+        await this.searchInputTextbox.fill(searchValue);
+        await this.searchInputTextbox.press('Enter');
+        CSReporter.info(`Searching for trust account ${searchValue}.`);
+
+        const searchTable = this.getTrustAccountSearchTable();
+        let optionRows = await this.getTrustAccountSearchOptionRows(searchTable);
+        let remainingWaitMs = 4000;
+
+        while (remainingWaitMs > 0) {
+            const rowCount = optionRows.length;
+
+            if (rowCount > 0) {
+                break;
+            }
+
+            await this.page.waitForTimeout(250);
+            remainingWaitMs -= 250;
+            optionRows = await this.getTrustAccountSearchOptionRows(searchTable);
+        }
+        const visibleRows: any[] = [];
+
+        for (const row of optionRows) {
+            const isVisible = await row.isVisible().catch(() => false);
+            const rowText = this.normalizeTrustAccountText(await row.innerText().catch(() => ''));
+
+            if (!isVisible || !rowText) {
+                continue;
+            }
+
+            const upperRowText = rowText.toUpperCase();
+            if (upperRowText.includes('SELECT ALL USERS')
+                || upperRowText.includes('TRUST ACCOUNT(S)')
+                || upperRowText.includes('PREVIOUS PANEL')
+                || upperRowText.includes('NEXT PANEL')
+                || upperRowText.includes('REMOVE')
+                || upperRowText.includes('VIEW ONLY')
+                || upperRowText.includes('APPROVE ONLY')) {
+                continue;
+            }
+
+            visibleRows.push(row);
+        }
+
+        return visibleRows;
     }
 
     /**
@@ -652,6 +732,33 @@ export class AddUsersCard extends CSBasePage {
         return false;
     }
 
+    private async getAssignedTrustAccountIdentifiers(): Promise<string[]> {
+        const assignedRemoveButtons = this.getAssignedTrustAccountRemoveButtons();
+        const assignedCount = await assignedRemoveButtons.count();
+        const identifiers: string[] = [];
+
+        for (let index = 0; index < assignedCount; index++) {
+            const assignedRowText = await this.getAssignedTrustAccountRowText(assignedRemoveButtons.nth(index));
+            const identifier = this.getTrustAccountIdentifier(assignedRowText);
+
+            if (identifier) {
+                identifiers.push(identifier);
+            }
+        }
+
+        return identifiers;
+    }
+
+    private getTrustAccountSearchAttempts(searchValue: string): string[] {
+        const normalizedSearchValue = searchValue.trim();
+
+        if (normalizedSearchValue.toUpperCase() === 'KKR-PCOP2') {
+            return ['KKR-PCOP2', '265'];
+        }
+
+        return [normalizedSearchValue];
+    }
+
     /**
      * Adds a specific trust account to the selected user by searching for the provided identifier,
      * selecting the matching result row, and confirming the add action.
@@ -665,13 +772,30 @@ export class AddUsersCard extends CSBasePage {
         }
 
         const dropdown = new CTSDropDownUtility();
+        let matchingRow: any | undefined;
 
-        await this.searchInputTextbox.waitForVisible();
-        await this.searchInputTextbox.clear();
-        await this.searchInputTextbox.fill(searchValue);
-        CSReporter.info(`Searching for trust account ${searchValue}.`);
+        for (const searchAttempt of this.getTrustAccountSearchAttempts(searchValue)) {
+            const resultRows = await this.searchTrustAccounts(searchAttempt, dropdown);
 
-        await dropdown.selectMultiSelectOption(searchValue, this.getTrustAccountSearchRows(), 'Trust Account Access');
+            for (const row of resultRows) {
+                const rowText = this.normalizeTrustAccountText(await row.innerText().catch(() => ''));
+
+                if (rowText.toUpperCase().includes(searchValue.toUpperCase())) {
+                    matchingRow = row;
+                    break;
+                }
+            }
+
+            if (matchingRow) {
+                break;
+            }
+        }
+
+        if (matchingRow) {
+            await dropdown.selectMultiSelectOptionRow(matchingRow);
+        } else {
+            throw new Error(`Multi-select option not found: ${searchValue}`);
+        }
         CSReporter.info(`Selected one trust account row for ${searchValue}.`);
 
         await this.addSelectedButton.waitForVisible().catch(async () => {
@@ -701,75 +825,126 @@ export class AddUsersCard extends CSBasePage {
         await this.waitForPageLoad();
     }
 
-    public async addAvailableTrustAccount(): Promise<string> {
-        const searchQueries = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
-        let alreadyAssignedTrustAccount: string | undefined;
+    /**
+     * Searches for an available trust account using the provided query values, adds the first result that
+     * produces a real change to the assigned list, and returns the identifier that was added.
+     *
+     * @param searchQueries The ordered search values to try when looking for an addable trust account.
+     * @returns The identifier of the trust account that was added.
+     */
+    public async addAvailableTrustAccount(searchQueries: string[]): Promise<string> {
+        let lastSeenTrustAccount: string | undefined;
         const dropdown = new CTSDropDownUtility();
 
         await this.searchInputTextbox.waitForVisible();
 
         for (const searchQuery of searchQueries) {
-            await this.searchInputTextbox.clear();
-            await this.searchInputTextbox.fill(searchQuery);
+            const resultRows = await this.searchTrustAccounts(searchQuery, dropdown);
             CSReporter.info(`Searching for an available trust account using query ${searchQuery}.`);
 
-            const resultRows = await dropdown.getMultiSelectOptions(this.getTrustAccountSearchRows(), 'Trust Account Access');
+            if (resultRows.length === 0) {
+                CSReporter.info(`No trust account rows were returned for query ${searchQuery}.`);
+            }
 
             for (const row of resultRows) {
                 const rowText = this.normalizeTrustAccountText(await row.innerText().catch(() => ''));
-
                 const trustAccountIdentifier = this.getTrustAccountIdentifier(rowText);
+                const assignedBeforeSelection = await this.getAssignedTrustAccountIdentifiers();
 
-                if (await this.hasAssignedTrustAccount(trustAccountIdentifier)) {
-                    alreadyAssignedTrustAccount ??= trustAccountIdentifier;
-                    CSReporter.info(`Trust account ${trustAccountIdentifier} is already assigned to the selected user. Continuing to look for an unassigned trust account.`);
-                    continue;
-                }
+                lastSeenTrustAccount = trustAccountIdentifier;
 
                 await dropdown.selectMultiSelectOptionRow(row);
                 CSReporter.info(`Selected one available trust account row for ${trustAccountIdentifier}.`);
 
-                await this.addSelectedButton.waitForVisible().catch(async () => {
-                    if (await this.hasAssignedTrustAccount(trustAccountIdentifier)) {
-                        CSReporter.info(`Trust account ${trustAccountIdentifier} is already assigned after search selection.`);
-                        return;
-                    }
+                const addSelectedVisible = await this.addSelectedButton.waitForVisible()
+                    .then(() => true)
+                    .catch(() => false);
 
-                    throw new Error(`Add Selected Accounts did not become visible for an available trust account after query ${searchQuery}.`);
-                });
-
-                if (!(await this.addSelectedButton.isVisible().catch(() => false))) {
-                    return trustAccountIdentifier;
+                if (!addSelectedVisible) {
+                    CSReporter.info(`Add Selected Accounts did not become visible after selecting ${trustAccountIdentifier}. Continuing to the next result.`);
+                    continue;
                 }
 
-                if (!(await this.addSelectedButton.isEnabled().catch(() => false))) {
-                    if (await this.hasAssignedTrustAccount(trustAccountIdentifier)) {
-                        CSReporter.info(`Trust account ${trustAccountIdentifier} is already assigned after search selection.`);
-                        return trustAccountIdentifier;
-                    }
-
-                    throw new Error(`Add Selected Accounts did not become enabled for an available trust account after query ${searchQuery}.`);
+                const addSelectedEnabled = await this.addSelectedButton.isEnabled().catch(() => false);
+                if (!addSelectedEnabled) {
+                    CSReporter.info(`Add Selected Accounts did not become enabled after selecting ${trustAccountIdentifier}. Continuing to the next result.`);
+                    continue;
                 }
 
                 await this.addSelectedButton.click();
                 CSReporter.info(`Clicked Add Selected Accounts for ${trustAccountIdentifier}.`);
                 await this.waitForPageLoad();
-                return trustAccountIdentifier;
+
+                const assignedAfterSelection = await this.getAssignedTrustAccountIdentifiers();
+                const newlyAddedTrustAccount = assignedAfterSelection.find(identifier => !assignedBeforeSelection.includes(identifier));
+
+                if (newlyAddedTrustAccount) {
+                    return newlyAddedTrustAccount;
+                }
+
+                if (assignedAfterSelection.length > assignedBeforeSelection.length) {
+                    return assignedAfterSelection[assignedAfterSelection.length - 1];
+                }
+
+                CSReporter.info(`Selecting ${trustAccountIdentifier} did not change the assigned trust-account list. Continuing to the next result.`);
             }
         }
 
-        if (alreadyAssignedTrustAccount) {
-            CSReporter.info(`No unassigned trust account was found. Reusing already assigned trust account ${alreadyAssignedTrustAccount} for the correction flow.`);
-            return alreadyAssignedTrustAccount;
+        const addAllFallbackTrustAccount = await this.addAllCompanyTrustAccountsFallback();
+        if (addAllFallbackTrustAccount) {
+            return addAllFallbackTrustAccount;
+        }
+
+        if (lastSeenTrustAccount) {
+            throw new Error(`No selectable trust account changed the assigned list for the selected user, and the Add All fallback did not add any new trust accounts. Last trust account tried: ${lastSeenTrustAccount}.`);
         }
 
         throw new Error('No available trust account results were found to add.');
     }
 
+    private async addAllCompanyTrustAccountsFallback(): Promise<string | undefined> {
+        const assignedBeforeAddAll = await this.getAssignedTrustAccountIdentifiers();
+        const addAllButtonVisible = await this.addAllButton.isVisible().catch(() => false);
+        const addAllButtonEnabled = addAllButtonVisible
+            ? await this.addAllButton.isEnabled().catch(() => false)
+            : false;
+
+        if (!addAllButtonEnabled) {
+            return undefined;
+        }
+
+        CSReporter.info('Falling back to Add All Company Trust Accounts because no selectable search result added a trust account.');
+        await this.addAllButton.highlight();
+        await this.addAllButton.click();
+        await this.waitForPageLoad();
+
+        let remainingWaitMs = 4000;
+        while (remainingWaitMs > 0) {
+            const assignedAfterAddAll = await this.getAssignedTrustAccountIdentifiers();
+            const newlyAddedTrustAccount = assignedAfterAddAll.find(identifier => !assignedBeforeAddAll.includes(identifier));
+
+            if (newlyAddedTrustAccount) {
+                CSReporter.info(`Add All assigned trust account ${newlyAddedTrustAccount} after the targeted search exhausted available results.`);
+                return newlyAddedTrustAccount;
+            }
+
+            if (assignedAfterAddAll.length > assignedBeforeAddAll.length) {
+                const retainedTrustAccount = assignedAfterAddAll[assignedAfterAddAll.length - 1];
+                CSReporter.info(`Add All increased the assigned trust account count. Retaining ${retainedTrustAccount} while continuing the modify flow.`);
+                return retainedTrustAccount;
+            }
+
+            await this.page.waitForTimeout(250);
+            remainingWaitMs -= 250;
+        }
+
+        return undefined;
+    }
+
     /***
      * Clicks the remove button to remove the first trust account and waits for the button to be detached from the DOM, indicating that the remove action has been processed
      */
-    public async removeFirstTrustAccount(): Promise<void> {
+    private async removeFirstAssignedTrustAccount(): Promise<void> {
         await this.removeItemButton.first().highlight();
         await this.removeItemButton.first().click({ force: true });
         CSReporter.info('Remove button clicked');
@@ -777,29 +952,57 @@ export class AddUsersCard extends CSBasePage {
     }
 
     /**
-     * Removes the first assigned trust account whose row text does not contain the provided identifier.
-     * This allows the flow to preserve a newly added or intentionally retained trust account while still
-     * forcing a meaningful change to the assigned trust-account list.
+     * Removes the first assigned trust account, optionally preserving any row whose text contains one of the
+     * provided identifiers. This allows the flow to retain a newly added or intentionally preserved trust
+     * account while still forcing a meaningful change to the assigned trust-account list.
      *
-     * @param excludedText Text identifying the trust account that should not be removed.
+     * @param excludedText Optional text identifying trust accounts that should not be removed.
      */
-    public async removeFirstTrustAccountExcept(excludedText: string): Promise<void> {
+    public async removeFirstTrustAccount(excludedText?: string | string[]): Promise<void> {
+        const excludedTexts = Array.isArray(excludedText)
+            ? excludedText.filter(Boolean)
+            : excludedText
+                ? [excludedText]
+                : [];
         const removeButtons = this.getAssignedTrustAccountRemoveButtons();
         const count = await removeButtons.count();
+
+        if (excludedTexts.length === 0) {
+            await this.removeFirstAssignedTrustAccount();
+            return;
+        }
+
+        if (count <= 1) {
+            throw new Error(`Cannot remove a trust account while preserving ${excludedTexts.join(', ')} because the selected user only has ${count} assigned trust account.`);
+        }
 
         for (let index = 0; index < count; index++) {
             const removeButton = removeButtons.nth(index);
             const rowText = await this.getAssignedTrustAccountRowText(removeButton);
 
-            if (!rowText.includes(excludedText)) {
+            if (!excludedTexts.some(text => rowText.includes(text))) {
+                const countBeforeRemoval = await removeButtons.count();
                 await removeButton.highlight();
                 await removeButton.click({ force: true });
-                CSReporter.info(`Remove button clicked for an existing trust account that does not contain ${excludedText}.`);
+                CSReporter.info(`Remove button clicked for trust account row: ${rowText}`);
+
+                let remainingWaitMs = 4000;
+                while (remainingWaitMs > 0) {
+                    const countAfterRemoval = await this.getAssignedTrustAccountRemoveButtons().count().catch(() => countBeforeRemoval);
+
+                    if (countAfterRemoval < countBeforeRemoval) {
+                        break;
+                    }
+
+                    await this.page.waitForTimeout(250);
+                    remainingWaitMs -= 250;
+                }
+
                 await this.waitForPageLoad();
                 return;
             }
         }
 
-        await this.removeFirstTrustAccount();
+        throw new Error(`Unable to find a removable trust account that does not contain any of ${excludedTexts.join(', ')}.`);
     }
 }

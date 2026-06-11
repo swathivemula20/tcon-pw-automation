@@ -56,10 +56,11 @@ export class TCALoginPage extends CSBasePage {
     public async navigate(){
         const baseUrl = this.config.get('BASE_TCA_URL');
         const expectTimeout = this.config.getNumber('EXPECT_TIMEOUT', 10000);
+        const maxAttempts = this.config.getNumber('MAX_RETRIES', 2) + 1;
         let lastError: unknown;
 
-        for (let attempt = 1; attempt <= 3; attempt++) {
-            CSReporter.info(`Navigating to TCA landing page: ${baseUrl} (attempt ${attempt}/3)`);
+        for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+            CSReporter.info(`Navigating to TCA landing page: ${baseUrl} (attempt ${attempt}/${maxAttempts})`);
 
             try {
                 await this.page.goto(baseUrl, {
@@ -76,10 +77,10 @@ export class TCALoginPage extends CSBasePage {
                 lastError = error;
 
                 CSReporter.warn(
-                    `TCA landing page did not finish loading on attempt ${attempt}/3.`
+                    `TCA landing page did not finish loading on attempt ${attempt}/${maxAttempts}.`
                 );
 
-                if (attempt < 3) {
+                if (attempt < maxAttempts) {
                     await this.page.goto('about:blank', {
                         timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000),
                         waitUntil: 'domcontentloaded'

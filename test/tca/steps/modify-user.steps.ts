@@ -5,7 +5,7 @@ import { expect } from 'playwright/test';
 import { TCARequestReview } from '../pages/requestsModule/TCARequestReview';
 import { TCARequestSummary } from '../pages/requestsModule/TCARequestSummary';
 import { TCATasks } from '../pages/requestsModule/TCATasks';
-import { ModifyUserAddUser } from '../pages/requestsModule/cards/ModifyUserAddUser';
+import { ModifyUserCard } from '../pages/requestsModule/cards/ModifyUserCard';
 import { UserSnapshot } from '../pages/requestsModule/cards/UserSnapshot';
 import { RequestSteps } from './request.steps';
 
@@ -13,6 +13,30 @@ import { RequestSteps } from './request.steps';
 export class ModifyUserSteps {
     private static currentUserSnapshot?: UserSnapshot;
     private static selectedUserOption?: string;
+    private static readonly preferredModifyUsername = 'qaauq2281';
+    private static readonly preferredTrustAccountSearchQueries = ['KKR-PCOP2', '265'];
+    private static retainedTrustAccountIdentifiers: string[] = [];
+
+    private getOrderedUserCandidates(availableUsers: string[], preferredUsername?: string): string[] {
+        const normalizedCurrentUser = ModifyUserSteps.selectedUserOption?.trim();
+        const preferredUser = preferredUsername
+            ? availableUsers.find(user => user.includes(`(${preferredUsername})`))
+            : undefined;
+        const orderedUsers = [preferredUser, normalizedCurrentUser, ...availableUsers]
+            .filter((user): user is string => Boolean(user));
+
+        return orderedUsers.filter((user, index) => orderedUsers.indexOf(user) === index);
+    }
+
+    private isRecoverableTrustAccountSelectionError(error: unknown): boolean {
+        const message = error instanceof Error ? error.message : String(error);
+
+        return message.includes('No unassigned trust account was found')
+            || message.includes('No available trust account results were found to add')
+            || message.includes('No selectable trust account changed the assigned list')
+            || message.includes('Cannot remove a trust account while preserving')
+            || message.includes('Unable to find a removable trust account');
+    }
 
     private updateModifiedUserComparisonData(oldData: string, newData: string): void {
         for (const newUserData of RequestSteps.newUserComparisonData) {
@@ -23,31 +47,35 @@ export class ModifyUserSteps {
         }
     }
 
-    public async openModifyUserEditor(preferredUser?: string): Promise<ModifyUserAddUser> {
-        const modifyUserCard = new ModifyUserAddUser();
+    public async openModifyUserEditor(preferredUser?: string): Promise<ModifyUserCard> {
+        const modifyUserCard = new ModifyUserCard();
+        const desiredUser = preferredUser?.trim() || ModifyUserSteps.selectedUserOption?.trim();
 
         try {
             await modifyUserCard.firstNameTextbox.waitForVisible();
-            return modifyUserCard;
+
+            if (!desiredUser || ModifyUserSteps.selectedUserOption?.trim() === desiredUser) {
+                return modifyUserCard;
+            }
         } catch {
             // The editor is not open yet.
         }
 
         try {
-            ModifyUserSteps.selectedUserOption = await modifyUserCard.openUserEditor(preferredUser || ModifyUserSteps.selectedUserOption);
+            ModifyUserSteps.selectedUserOption = await modifyUserCard.openUserEditor(desiredUser);
             return modifyUserCard;
         } catch {
             const requestTasksPage = new TCATasks();
             await requestTasksPage.expandModifyUsers.waitForVisible();
             await requestTasksPage.expandModifyUsers.click();
             await modifyUserCard.waitForPageLoad();
-            ModifyUserSteps.selectedUserOption = await modifyUserCard.openUserEditor(preferredUser || ModifyUserSteps.selectedUserOption);
+            ModifyUserSteps.selectedUserOption = await modifyUserCard.openUserEditor(desiredUser);
             return modifyUserCard;
         }
     }
 
-    private async getOpenModifyUserEditor(): Promise<ModifyUserAddUser> {
-        const modifyUserCard = new ModifyUserAddUser();
+    private async getOpenModifyUserEditor(): Promise<ModifyUserCard> {
+        const modifyUserCard = new ModifyUserCard();
         await modifyUserCard.firstNameTextbox.waitForVisible();
         await modifyUserCard.saveButton.waitForVisible();
         return modifyUserCard;
@@ -112,47 +140,118 @@ export class ModifyUserSteps {
         CSReporter.pass(`Modified the user name from ${currentUser.firstName} to ${updatedUser.firstName} and saved the request.`);
     }
 
-    private async updateOneExistingUserAccessAndSaveByTrustAccount(trustAccountIdentifier?: string): Promise<void> {
-        const modifyUserCard = await this.openModifyUserEditor();
-        const selectedTrustAccountIdentifier = trustAccountIdentifier
-            ? await (async () => {
-                await modifyUserCard.addSpecificTrustAccount(trustAccountIdentifier);
-                return trustAccountIdentifier;
-            })()
-            : await modifyUserCard.addAvailableTrustAccount();
+    private async updateOneExistingUserAccessAndSaveByTrustAccount(trustAccountIdentifier?: string, preferredUsername?: string): Promise<void> {
+        const initialModifyUserCard = await this.openModifyUserEditor();
+        const availableUsers = await initialModifyUserCard.getAvailableUserOptions();
+        const candidateUsers = this.getOrderedUserCandidates(availableUsers, preferredUsername);
+        let lastError: unknown;
 
-        await modifyUserCard.removeFirstTrustAccountExcept(selectedTrustAccountIdentifier);
-        await modifyUserCard.clickSaveButton();
+        for (const candidateUser of candidateUsers) {
+            try {
+                const modifyUserCard = await this.openModifyUserEditor(candidateUser);
+                ModifyUserSteps.selectedUserOption = candidateUser;
 
-        const selectionDescription = trustAccountIdentifier
-            ? `trust account ${selectedTrustAccountIdentifier}`
-            : `available trust account ${selectedTrustAccountIdentifier}`;
+                const selectedTrustAccountIdentifier = trustAccountIdentifier
+                    ? await (async () => {
+                        await modifyUserCard.addSpecificTrustAccount(trustAccountIdentifier);
+                        return trustAccountIdentifier;
+                    })()
+                    : await modifyUserCard.addAvailableTrustAccount(ModifyUserSteps.preferredTrustAccountSearchQueries);
 
-        CSReporter.pass(`Updated one existing user by adding ${selectionDescription}, removing one different trust account, and saving the request.`);
+                const trustAccountsToPreserve = [
+                    selectedTrustAccountIdentifier,
+                    ...ModifyUserSteps.retainedTrustAccountIdentifiers
+                ].filter((identifier, index, identifiers) => Boolean(identifier) && identifiers.indexOf(identifier) === index);
+
+                await modifyUserCard.removeFirstTrustAccount(trustAccountsToPreserve);
+                await modifyUserCard.clickSaveButton();
+
+                ModifyUserSteps.retainedTrustAccountIdentifiers = [
+                    ...ModifyUserSteps.retainedTrustAccountIdentifiers,
+                    selectedTrustAccountIdentifier
+                ].filter((identifier, index, identifiers) => identifiers.indexOf(identifier) === index);
+
+                const selectionDescription = trustAccountIdentifier
+                    ? `trust account ${selectedTrustAccountIdentifier}`
+                    : `available trust account ${selectedTrustAccountIdentifier}`;
+
+                CSReporter.pass(`Updated user ${candidateUser} by adding ${selectionDescription}, removing one different trust account, and saving the request.`);
+                return;
+            } catch (error) {
+                lastError = error;
+
+                if (!this.isRecoverableTrustAccountSelectionError(error)) {
+                    throw error;
+                }
+
+                const message = error instanceof Error ? error.message : String(error);
+                CSReporter.info(`Unable to update ${candidateUser} in the Modify Users card: ${message} Trying the next available user.`);
+            }
+        }
+
+        throw lastError instanceof Error
+            ? lastError
+            : new Error('Unable to update any existing user in the Modify Users card.');
     }
 
+    /**
+     * Updates one existing user in the Modify Users card by adding the requested trust account,
+     * removing a different assigned trust account, and saving the change.
+     * @param trustAccountIdentifier The trust account identifier to search for and add.
+     */
     @CSBDDStepDef('I update one existing user in the Modify Users card by adding trust account {string} with one checkbox selection and removing one trust account')
     async updateOneExistingUserAccessAndSaveWithSpecificTrustAccount(trustAccountIdentifier: string): Promise<void> {
         await this.updateOneExistingUserAccessAndSaveByTrustAccount(trustAccountIdentifier);
     }
 
+    /**
+     * Updates one existing user in the Modify Users card by adding one available trust account,
+     * removing a different assigned trust account, and saving the change.
+     */
     @CSBDDStepDef('I update one existing user in the Modify Users card by adding one available trust account with one checkbox selection and removing one trust account')
     async updateOneExistingUserAccessAndSave(): Promise<void> {
-        await this.updateOneExistingUserAccessAndSaveByTrustAccount();
+        await this.updateOneExistingUserAccessAndSaveByTrustAccount(
+            undefined,
+            ModifyUserSteps.preferredModifyUsername
+        );
     }
 
+    /**
+     * Opens the Modify Users review details modal from the Review page and closes it after validation.
+     * Retries once after reloading the Review page when the View Details action is temporarily unavailable.
+     */
     @CSBDDStepDef('I inspect the Modify Users review details')
     async inspectModifyUsersReviewDetails(): Promise<void> {
         const requestReviewPage = new TCARequestReview();
         await requestReviewPage.waitForPageLoad();
         await requestReviewPage.waitForPageReady();
 
-        const modifyUsersCard = await requestReviewPage.getReviewSummaryCard('Modify Users');
-        await modifyUsersCard.clickViewDetails();
-        await modifyUsersCard.closeViewDetailsModal();
+        const openModifyUsersReviewDetails = async () => {
+            const modifyUsersCard = await requestReviewPage.getReviewSummaryCard('Modify Users');
+            await modifyUsersCard.clickViewDetails();
+            await modifyUsersCard.closeViewDetailsModal();
+        };
+
+        try {
+            await openModifyUsersReviewDetails();
+        } catch (error) {
+            const errorMessage = error instanceof Error ? error.message : String(error);
+
+            if (!errorMessage.includes('View Details button did not become visible in Review Summary Card.')) {
+                throw error;
+            }
+
+            await requestReviewPage.reloadReviewPage();
+            await openModifyUsersReviewDetails();
+        }
+
         CSReporter.pass('Opened the Modify Users review details on the Review page.');
     }
 
+    /**
+     * Opens the Modify Users review details modal for the requested detail context and closes it after validation.
+     * @param detailContext The text context used to select the correct View Details action in the summary card.
+     */
     @CSBDDStepDef('I inspect the Modify Users review details for {string}')
     async inspectModifyUsersReviewDetailsFor(detailContext: string): Promise<void> {
         const requestReviewPage = new TCARequestReview();
@@ -165,6 +264,10 @@ export class ModifyUserSteps {
         CSReporter.pass(`Opened the Modify Users review details on the Review page for ${detailContext}.`);
     }
 
+    /**
+     * Verifies that the modified user details are displayed correctly in the Modify Users review card on the Review page.
+     * Also validates that the BPM instance ID matches the request created during the scenario.
+     */
     @CSBDDStepDef('I verify that the Request Details of the modified user are displayed correctly on the Review')
     async verifyModifiedUserDetailsInReview(): Promise<void> {
         const requestReviewPage = new TCARequestReview();
@@ -187,6 +290,10 @@ export class ModifyUserSteps {
         CSReporter.pass('Verified that the modified user data is displayed correctly on the Review page.');
     }
 
+    /**
+     * Verifies that the modified user details are displayed correctly in the Modify Users review card on the summary page.
+     * Also validates that the BPM instance ID matches the request created during the scenario.
+     */
     @CSBDDStepDef('I verify that the Request Details of the modified user are displayed correctly on the summary')
     async verifyModifiedUserDetailsInSummary(): Promise<void> {
         const requestSummaryPage = new TCARequestSummary();

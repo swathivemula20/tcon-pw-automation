@@ -14,7 +14,7 @@ Scenario: Create a Modify User request and update one user then send back for co
     Then I click on New Request Button
     And I enter a BPM Instance ID and click Next
     Then I click on Modify Users
-    And I search for the company "QA Automation Testing 1028782" and click Next
+    And I search for the company "QA Automation Testing 102878" and click Next
     Then I expand the Modify Users section
     And I update one existing user in the Modify Users card by adding one available trust account with one checkbox selection and removing one trust account
     Then I click on Next to navigate to the Review page
@@ -40,7 +40,7 @@ Scenario: Resubmit a Modify User request after corrections and approve the reque
     Then I click on New Request Button
     And I enter a BPM Instance ID and click Next
     Then I click on Modify Users
-    And I search for the company "QA Automation Testing 1028782" and click Next
+    And I search for the company "QA Automation Testing 102878" and click Next
     Then I expand the Modify Users section
     And I update one existing user in the Modify Users card by adding one available trust account with one checkbox selection and removing one trust account
     Then I click on Next to navigate to the Review page
@@ -69,6 +69,8 @@ Scenario: Resubmit a Modify User request after corrections and approve the reque
     And I look for the last request created in the table for review and click on it
     Then I click on the Update Status button for the request
     And I approve the request and validate the request table shows the correct status
+    And I look for the last request created in the table for review and click on it
+    And I verify that the Request Details of the modified user are displayed correctly on the summary
     And I log out of Trust Connect Admin
 
 
@@ -82,7 +84,7 @@ Scenario: Create a Modify User request and update one user then cancel the reque
     Then I click on New Request Button
     And I enter a BPM Instance ID and click Next
     Then I click on Modify Users
-    And I search for the company "QA Automation Testing 1028782" and click Next
+    And I search for the company "QA Automation Testing 102878" and click Next
     Then I expand the Modify Users section
     And I update one existing user in the Modify Users card by adding one available trust account with one checkbox selection and removing one trust account
     Then I click on Next to navigate to the Review page

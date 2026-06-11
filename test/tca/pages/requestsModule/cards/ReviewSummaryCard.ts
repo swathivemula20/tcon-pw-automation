@@ -4,12 +4,14 @@ import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/repo
 @CSPage('tca-review-summary-card')
 export class ReviewSummaryCard extends CSBasePage {
 	private readonly requestDetailTitleBy: string = ".request-card .rev-card-heading";
+    private readonly sectionContentBy: string = ":scope";
 
 	private readonly requestStatusLabelBy: string = ".home-card div[data-testid*='-status-section'] .me-2";
 	private readonly requestStatusBy: string = ".home-card .ctsjv-status-badge";
     private readonly viewDetailsButtonBy: string = "div[data-testid='view-details-button'], button:has-text('View Details'), a:has-text('View Details'), .pointer:has-text('View Details')";
     private readonly detailsModalBy: string = "#ctsjv-modal-portal .ctsjv-message-box";
     private readonly detailsModalCloseButtonBy: string = "#ctsjv-modal-portal .ctsjv-message-box .ctsjv-panel__header button, #ctsjv-modal-portal .ctsjv-message-box button[aria-label='Close']";
+    private readonly emptyStateMessageBy: string = "text=/No user modifications found\.?/i";
 
     private readonly cardLabelsAndValuesBy: string = "div[class*='-card'] .rev-label, div[class*='-card'] .rev-value, div[class*='-card'] .ctsjv-table__cell";
     private readonly cardHeadersBy: string = "div[class*='-card'] .ctsjv-table__header";
@@ -30,7 +32,41 @@ export class ReviewSummaryCard extends CSBasePage {
     }
 
     public async waitForPageReady() {
-        await this.sectionRoot.locator(this.cardLabelsAndValuesBy).first().waitFor({ state: 'visible', timeout: Number(process.env.NAVIGATION_TIMEOUT) || 10000 });
+        await this.sectionRoot.locator(this.sectionContentBy).waitFor({ state: 'visible', timeout: Number(process.env.NAVIGATION_TIMEOUT) || 10000 });
+    }
+
+    private async waitForViewDetailsButton(detailContext?: string): Promise<any> {
+        let remainingWaitMs = Math.max(Number(process.env.ACTION_TIMEOUT) || 10000, 30000);
+        let emptyStateObserved = false;
+
+        while (remainingWaitMs > 0) {
+            try {
+                const viewDetailsButton = await this.getViewDetailsButton(detailContext);
+                const isVisible = await viewDetailsButton.isVisible().catch(() => false);
+
+                if (isVisible) {
+                    return viewDetailsButton;
+                }
+            } catch {
+                // The review card can briefly render without its view-details action while the summary refreshes.
+            }
+
+            if (!emptyStateObserved) {
+                const emptyStateVisible = await this.sectionRoot.locator(this.emptyStateMessageBy).first().isVisible().catch(() => false);
+
+                if (emptyStateVisible) {
+                    emptyStateObserved = true;
+                    CSReporter.info('Modify Users review card is still showing the empty-state message while waiting for View Details.');
+                }
+            }
+
+            await this.page.waitForTimeout(250);
+            remainingWaitMs -= 250;
+        }
+
+        throw new Error(detailContext
+            ? `View Details button with context "${detailContext}" did not become visible in Review Summary Card.`
+            : 'View Details button did not become visible in Review Summary Card.');
     }
 
     private async getViewDetailsButton(detailContext?: string): Promise<any> {
@@ -67,8 +103,7 @@ export class ReviewSummaryCard extends CSBasePage {
      * @param detailContext Optional text used to identify the specific View Details link to open within the card.
      */
     public async clickViewDetails(detailContext?: string): Promise<void> { // TODO return a popup object for the summary details card and update to allow to find specific view details links
-        const viewDetailsButton = await this.getViewDetailsButton(detailContext);
-        await viewDetailsButton.waitFor({ state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 });
+        const viewDetailsButton = await this.waitForViewDetailsButton(detailContext);
         await viewDetailsButton.click();
 
         const detailsModal = this.page.locator(this.detailsModalBy).first();

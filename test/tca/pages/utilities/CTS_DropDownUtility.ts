@@ -17,6 +17,12 @@ export class CTSDropDownUtility extends CSBasePage {
     private readonly dropdownOption: string = "ul[role='listbox'] li[role='option']";
     private readonly multiSelectCheckboxSelector: string = "input[type='checkbox'], [role='checkbox'], [class*='checkbox']";
 
+    /***
+     * Selects a dropdown option by preferring the row checkbox when present, otherwise clicking the option row itself.
+     * @param option The locator representing the option row to select.
+     * @param optionText The visible text associated with the selected option.
+     * @returns The selected option text.
+     */
     private async clickOption(option: any, optionText: string): Promise<string> {
         const checkbox = option.locator(this.multiSelectCheckboxSelector).first();
         const checkboxVisible = await checkbox.isVisible().catch(() => false);
@@ -103,6 +109,11 @@ export class CTSDropDownUtility extends CSBasePage {
         const filteredOptions: any[] = [];
 
         for (const option of options) {
+            const isVisible = await option.isVisible().catch(() => false);
+            if (!isVisible) {
+                continue;
+            }
+
             const text = (await option.innerText().catch(() => '')).trim();
             if (!text || (excludedText && text.includes(excludedText))) {
                 continue;
@@ -123,8 +134,15 @@ export class CTSDropDownUtility extends CSBasePage {
         const optionText = (await optionRow.innerText().catch(() => '')).trim();
         const checkbox = optionRow.locator(this.multiSelectCheckboxSelector).first();
 
-        await checkbox.waitFor({ state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 });
-        await checkbox.click({ force: true });
+        await optionRow.scrollIntoViewIfNeeded().catch(() => undefined);
+        const checkboxVisible = await checkbox.isVisible().catch(() => false);
+
+        if (checkboxVisible) {
+            await checkbox.click({ force: true });
+        } else {
+            await optionRow.click({ force: true });
+        }
+
         CSReporter.info(`Selected multi-select option row: ${optionText}`);
 
         return optionText;

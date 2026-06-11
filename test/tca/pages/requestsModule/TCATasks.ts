@@ -6,7 +6,7 @@ import { TCARequestReview } from './TCARequestReview';
 import { CompanyInfoCard } from './cards/CompanyInfoCard';
 import { AddDealsCard } from './cards/AddDealsCard';
 import { AddUsersCard } from './cards/AddUsersCard';
-import { ModifyUserAddUser } from './cards/ModifyUserAddUser';
+import { ModifyUserCard } from './cards/ModifyUserCard';
 
 @CSPage('tca-request-tasks')
 export class TCATasks extends CSBasePage {
@@ -49,7 +49,7 @@ export class TCATasks extends CSBasePage {
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true,
         alternativeLocators: [
-            'css:.request-page-button button:last-of-type',
+            'css:.request-page-button button[data-testid="next-button"]',
         ]
     })
     public readonly nextButton!: CSWebElement;
@@ -201,12 +201,12 @@ export class TCATasks extends CSBasePage {
 
     /***
      * Expands the Modify Users section.
-     * @returns an instance of the ModifyUserAddUser page object for interactions with the card after expanding the section
+     * @returns an instance of the ModifyUserCard page object for interactions with the card after expanding the section
      */
-    public async clickExpandModifyUsers(): Promise<ModifyUserAddUser>{
+    public async clickExpandModifyUsers(): Promise<ModifyUserCard>{
         await this.expandModifyUsers.click();
         CSReporter.info('Clicked on Expand Modify Users to expand the section');
-        const newCard = new ModifyUserAddUser();
+        const newCard = new ModifyUserCard();
         await newCard.waitForPageLoad();
         return newCard;
     }

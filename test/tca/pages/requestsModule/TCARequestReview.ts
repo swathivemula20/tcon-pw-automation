@@ -109,6 +109,45 @@ export class TCARequestReview extends CSBasePage {
         await this.requestSummaryTitle.waitForVisible();
     }
 
+    public async reloadReviewPage(): Promise<void> {
+        CSReporter.info('Reloading the Review page to refresh summary card data.');
+        await this.page.reload();
+
+        const reviewTitle = this.page.locator(".review-request-heading[data-testid='review-request']");
+        if (await reviewTitle.isVisible().catch(() => false)) {
+            await this.waitForPageLoad();
+            await this.waitForPageReady();
+            return;
+        }
+
+        const requestInformationHeader = this.page.locator("xpath=//div[@data-testid='new-request']");
+        const nextButton = this.page.locator("xpath=//button[@data-testid='next-button']");
+
+        if (await requestInformationHeader.isVisible().catch(() => false)) {
+            CSReporter.info('Review page reload returned to Request Information. Navigating forward to Review again.');
+
+            for (let step = 0; step < 2; step++) {
+                await nextButton.waitFor({ state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 });
+                await nextButton.click();
+
+                let remainingWaitMs = Number(process.env.NAVIGATION_TIMEOUT) || 10000;
+                while (remainingWaitMs > 0) {
+                    if (await reviewTitle.isVisible().catch(() => false)) {
+                        await this.waitForPageLoad();
+                        await this.waitForPageReady();
+                        return;
+                    }
+
+                    await this.page.waitForTimeout(500);
+                    remainingWaitMs -= 500;
+                }
+            }
+        }
+
+        await this.waitForPageLoad();
+        await this.waitForPageReady();
+    }
+
     /***
      * Return a summary card containing some of the edited data.
      * @param title The name of the card to verify

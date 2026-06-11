@@ -6,7 +6,11 @@ import { UserSnapshot } from './UserSnapshot';
 import { CTSDropDownUtility } from '../../utilities/CTS_DropDownUtility';
 
 @CSPage('tca-modify-user-card')
-export class ModifyUserAddUser extends AddUsersCard {
+export class ModifyUserCard extends AddUsersCard {
+    private normalizeUserOption(optionText?: string): string {
+        return optionText?.replace(/\s+/g, ' ').trim() || '';
+    }
+
     private getUsernameFromSelectedOption(selectedUserOption?: string): string {
         if (!selectedUserOption) {
             return '';
@@ -43,7 +47,8 @@ export class ModifyUserAddUser extends AddUsersCard {
     public readonly modifyUserButton!: CSWebElement;
 
     /**
-     * Selects a user from the Modify Users dropdown using the preferred label when provided, or the first available user otherwise.
+     * Selects a user from the Modify Users dropdown using the preferred label when provided,
+     * or the first available user otherwise.
      * @param preferredUser Optional visible user label to match in the dropdown.
      * @returns The visible label of the user selected for modification.
      */
@@ -59,27 +64,51 @@ export class ModifyUserAddUser extends AddUsersCard {
         return selectedUser;
     }
 
+    public async getAvailableUserOptions(): Promise<string[]> {
+        await this.selectUserDropdown.waitForVisible();
+        await this.selectUserDropdown.click();
+
+        const dropdown = new CTSDropDownUtility();
+        await dropdown.waitForPageReady();
+
+        const options = (await dropdown.getListOfOptions())
+            .map(option => this.normalizeUserOption(option))
+            .filter(option => option && option.toUpperCase() !== 'SELECT ALL USERS');
+
+        await this.selectUserDropdown.click().catch(() => undefined);
+        return [...new Set(options)];
+    }
+
+    private async getCurrentSelectedUserOption(): Promise<string> {
+        return this.normalizeUserOption(await this.selectUserDropdown.innerText().catch(() => ''));
+    }
+
     /**
-     * Opens the Modify Users editor for the requested user, or the first available user when no preference is supplied.
+     * Opens the Modify Users editor for the requested user, or the first available user when
+     * no preference is supplied.
      * @param preferredUser Optional visible user label to match in the dropdown before opening edit mode.
      * @returns The selected user label when opened from the dropdown, or the provided preferred user when the editor is already open.
      */
     public async openUserEditor(preferredUser?: string): Promise<string> {
-        try {
-            await this.firstNameTextbox.waitForVisible();
-            return preferredUser || '';
-        } catch {
-            // The user editor is not open yet.
+        const normalizedPreferredUser = this.normalizeUserOption(preferredUser);
+        const editorAlreadyOpen = await this.firstNameTextbox.isVisible().catch(() => false);
+
+        if (editorAlreadyOpen) {
+            const currentSelectedUser = await this.getCurrentSelectedUserOption();
+
+            if (!normalizedPreferredUser || currentSelectedUser.toUpperCase().includes(normalizedPreferredUser.toUpperCase())) {
+                return normalizedPreferredUser || currentSelectedUser;
+            }
         }
 
-        const selectedUser = await this.selectUserForModification(preferredUser);
+        const selectedUser = await this.selectUserForModification(normalizedPreferredUser || preferredUser);
         const modifyUserButtonVisible = await this.modifyUserButton.isVisible().catch(() => false);
         if (modifyUserButtonVisible) {
             await this.modifyUserButton.click();
         }
 
-        const editorAlreadyOpen = await this.firstNameTextbox.isVisible().catch(() => false);
-        if (!editorAlreadyOpen) {
+        const selectedUserEditorOpen = await this.firstNameTextbox.isVisible().catch(() => false);
+        if (!selectedUserEditorOpen) {
             const editUserButtonVisible = await this.editUserButton.isVisible().catch(() => false);
             if (editUserButtonVisible) {
                 await this.editUserButton.click();

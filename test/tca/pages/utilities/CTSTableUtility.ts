@@ -104,12 +104,18 @@ export class CTSTableUtility extends CSBasePage {
         CSReporter.debug("Waiting for the table to be ready for interactions. Checking for rows under the root: " + this.baseWebElementRoot);
         const emptyElement = this.baseWebElementRoot.locator(this.tableEmptyWarning);
         const element = this.baseWebElementRoot.locator(this.tableRow);
-        const timeout = Number(process.env.ACTION_TIMEOUT) || 10000;
+        const emptyStateTimeout = Number(process.env.EXPECT_TIMEOUT) || 10000;
+        const rowTimeout = Number(process.env.ACTION_TIMEOUT) || 10000;
 
-        await Promise.any([
-            emptyElement.waitFor({ state: 'visible', timeout }),
-            element.first().waitFor({ state: 'visible', timeout })
-        ]);
+        try {
+            await emptyElement.waitFor({ state: 'visible', timeout: emptyStateTimeout });
+            return;
+        } catch (error) {
+            CSReporter.info("Error occurred while waiting for the table to be ready for interactions. This could be because the empty table warning was not found, which means the table might not be empty. Error details: " + error);
+        }
+
+        CSReporter.debug("Waiting for the table rows to be visible for: " + element);
+        await element.first().waitFor({ state: 'visible', timeout: rowTimeout });
     }
 
     /**
@@ -196,7 +202,16 @@ export class CTSTableUtility extends CSBasePage {
     }
 
     /**
-     * Finds the contents of a cell based on the column header and the cell value, then clicks on it (link, button, etc)
+     * Returns the row locators that belong to the scoped table instance.
+     * @returns The row locators for the current table root.
+     */
+    public async getRows(): Promise<Locator[]> {
+        return await this.baseWebElementRoot.locator(this.tableRow).all();
+    }
+
+    /**
+     * Finds the row whose cell under the given header contains the requested value,
+     * then clicks the first anchor element in that row.
      * @param headerName the header name of the column the cell is in
      * @param cellValue The value of the cell to search for
      */

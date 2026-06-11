@@ -590,7 +590,6 @@ export class RequestSteps{
     async findRequestOnTable(requestInfo: string, columnHeader: string){
         CSReporter.debug(`Looking for the request ${requestInfo} on the table...`);
         const table = await this.requestPage.getRequestTable();
-        table.waitForPageReady();
         const data = await table.getRowData(columnHeader, requestInfo);
         await table.clickOnCellContents(columnHeader, requestInfo);
         this.requestSummaryPage = new TCARequestSummary();
@@ -839,7 +838,6 @@ export class RequestSteps{
         await this.requestPage.searchButton.click();
         CSReporter.debug(`Looking for the request ${requestInfo} on the table...`);
         const table = await this.requestPage.getRequestTable();
-        table.waitForPageReady();
         await table.clickOnCellContents(columnHeader, requestInfo);
         CSReporter.info(`Found the item ${requestInfo} and navigated to the Request Information page to edit.`);
         this.requestInformationPage = new TCARequestInformation();
@@ -919,7 +917,6 @@ export class RequestSteps{
 
         // clicks on the request ID link to navigate to the approval page
         CSReporter.pass(`Request ID ${requestId} with Needs Review status is displayed on the table`);
-        table.waitForPageReady();
         await table.clickOnCellContents("TCA ID", requestId);
         CSReporter.info(`Clicked on Request ID ${requestId} to navigate to the approval page`);
         this.requestSummaryPage = new TCARequestSummary();
