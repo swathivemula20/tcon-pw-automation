@@ -11,6 +11,7 @@ export class ReviewSummaryCard extends CSBasePage {
 
     private readonly cardLabelsAndValuesBy: string = "div[class*='-card'] .rev-label, div[class*='-card'] .rev-value, div[class*='-card'] .ctsjv-table__cell";
     private readonly cardHeadersBy: string = "div[class*='-card'] .ctsjv-table__header";
+   
 
 	private readonly sectionRoot: any;
     
@@ -76,4 +77,7 @@ export class ReviewSummaryCard extends CSBasePage {
         CSReporter.debug(`Request status on Review Summary Card: ${status}`);
         return status;
     }
+
+
+  
 }

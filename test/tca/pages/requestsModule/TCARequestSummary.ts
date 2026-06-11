@@ -15,6 +15,17 @@ export class TCARequestSummary extends CSBasePage {
     })
     public readonly requestIDTitle!: CSWebElement;
 
+    
+
+      @CSGetElement({ 
+        xpath: '//div[text()="Company Name"]/following-sibling::div',
+        description: 'Request Information Label',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly companyName!: CSWebElement;
+
     @CSGetElement({ 
         css: '.request-heading .name-text',
         description: 'Request Information Label',
@@ -345,6 +356,16 @@ export class TCARequestSummary extends CSBasePage {
             }
         }
         return checkvar;
+    }
+
+      /***
+     * Gets the Company Name 
+     */
+    public async getCompanyName(): Promise<string>{
+        const companyNameText = await this.companyName.first().innerText();
+        console.log("Company Name text content: " + companyNameText);
+        CSReporter.debug(`Company name on Review Summary Card: ${companyNameText}`);
+        return companyNameText ? companyNameText.trim() : "";
     }
 
 }
