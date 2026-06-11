@@ -190,7 +190,6 @@ export class TCATasks extends CSBasePage {
         CSReporter.info('Clicked on Expand Remove Company Deals to expand the section');
         const removeDealsCard = new RemoveDealsCard();
         await removeDealsCard.waitForPageLoad();   
-       // await removeDealsCard.waitForPageReady();
         return removeDealsCard;
         }
 
