@@ -47,7 +47,7 @@ export class TCASelectTasks extends CSBasePage {
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true,
         alternativeLocators: [
-            'css:.request-page-button button:last-of-type',
+            'css:.request-page-button button[data-testid="next-button"]',
         ]
     })
     public readonly nextButton!: CSWebElement;
