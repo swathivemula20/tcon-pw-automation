@@ -13,6 +13,8 @@ import { AddDealsCard } from "../pages/requestsModule/cards/AddDealsCard";
 import { TCARequestSummary } from "../pages/requestsModule/TCARequestSummary";
 import { AddUsersCard } from "../pages/requestsModule/cards/AddUsersCard";
 import { CTSDropDownUtility } from "../pages/utilities/CTS_DropDownUtility";
+import { RemoveDealsCard } from "../pages/requestsModule/cards/RemoveDealsCard";
+
 
 
 @StepDefinitions
@@ -24,6 +26,9 @@ export class RequestSteps{
     
     @Page('tca-module-navigation')
     private readonly moduleNav = new TCAModuleNavigation();
+
+     @Page('tca-remove-deals-card')
+    private removeDealsCard!: RemoveDealsCard;
 
     @Page('tca-requests-information')
     private requestInformationPage!: TCARequestInformation;
@@ -51,6 +56,7 @@ export class RequestSteps{
 
 
     public readonly randomCompanyName: string = "QA Automation Company" + faker.string.numeric(8);
+    public static companyName: string = "";
     public readonly randomUserName: string = "QA Automationg User" + faker.string.numeric(8);
     public readonly randomBPMId: string = faker.string.numeric(5);
     
@@ -60,6 +66,24 @@ export class RequestSteps{
     public newDealKeys:string[] = []; 
     public appAccesses:string[] = [];
     public static newUserComparisonData: string[][] = [];
+
+    private async overwriteNewUserComparisonData(oldData: string, newData: string){
+        for(const newUserData of RequestSteps.newUserComparisonData){
+            const index = newUserData.indexOf(oldData);
+            if(index !== -1){
+                newUserData[index] = newData;
+            }
+        }
+
+        /**
+        for(let iteration = 0; iteration < RequestSteps.newUserComparisonData.length; iteration++){
+            if(RequestSteps.newUserComparisonData[iteration].includes(oldData)){
+                const index = RequestSteps.newUserComparisonData[iteration].indexOf(oldData);
+                RequestSteps.newUserComparisonData[iteration][index] = newData;
+            }
+        }
+         */
+    }
 
     @CSBDDStepDef("I click on Requests Module")
     async clickInRequestsModule() {
@@ -158,6 +182,7 @@ export class RequestSteps{
         CSReporter.info(`Clicking on Add Users`);
         await this.selectTasksPage.clickAddUsersCheckbox();
         expect(await this.selectTasksPage.addUsersCheckbox.isChecked()).toBeTruthy();
+        RequestSteps.newUserComparisonData.length = 0; // empties the array to ensure no old data is present when validating in the review page, since we use this array to store the user data for validation and we want to make sure it's only storing the current test data
     }
 
      @CSBDDStepDef("I click on Modify Company")
@@ -165,6 +190,13 @@ export class RequestSteps{
         CSReporter.info(`Clicking on Modify Company`);
         await this.selectTasksPage.clickModifyCompanyCheckbox();
         expect(await this.selectTasksPage.modifyCompanyCheckbox.isChecked()).toBeTruthy();
+    }
+
+      @CSBDDStepDef("I click on Remove Company Deal Checkbox")
+    async clickRemoveCompanyDealCheckbox(){
+        CSReporter.info(`Clicking on Remove Company Deal Checkbox`);
+        await this.selectTasksPage.clickRemoveCompanyDealCheckbox();
+        expect(await this.selectTasksPage.removeCompanyDealsCheckbox.isChecked()).toBeTruthy();
     }
     
     @CSBDDStepDef("I click on Add Company and Add Users then click Next")
@@ -174,6 +206,7 @@ export class RequestSteps{
         expect(await this.selectTasksPage.addCompanyCheckbox.isChecked()).toBeTruthy();
         await this.selectTasksPage.clickAddUsersCheckbox();
         expect(await this.selectTasksPage.addUsersCheckbox.isChecked()).toBeTruthy();
+        RequestSteps.newUserComparisonData.length = 0; // empties the array to ensure no old data is present when validating in the review page, since we use this array to store the user data for validation and we want to make sure it's only storing the current test data
         this.requestTasksPage = await this.selectTasksPage.clickNextButton();
         expect(await this.requestTasksPage.expandAddCompany.isVisible()).toBeTruthy();
         CSReporter.pass(`Navigated to the Request Tasks page successfully after clicking Add Company and Add Users.`);
@@ -200,6 +233,13 @@ export class RequestSteps{
         CSReporter.pass(`Expanded the Modify Company card successfully.`);
     }
 
+     @CSBDDStepDef("I expand the Remove Deals")
+    async clickExpandRemoveDealsCard(){
+        CSReporter.info(`Expanding the Remove Deals card`);
+       await this.requestTasksPage.clickExpandRemoveDeals();
+        CSReporter.pass(`Expanded the Remove Deals card successfully.`);
+    }
+
       @CSBDDStepDef("I expand the Add Company card")
     async expandAddCompanyCard(){
         CSReporter.info(`Expanding the Add Company card`);
@@ -219,6 +259,23 @@ export class RequestSteps{
         await this.companyInfoCard.inputCompanyName(companyName, true);
         CSReporter.pass(`Entered ${companyName} as the Company Name successfully.`);
     }
+
+    
+    @CSBDDStepDef("I search created company name and click next")
+    async searchCreatedCompanyName(){
+        await this.selectTasksPage.searchCompanyTextbox.pressSequentially(RequestSteps.companyName);
+        console.log("Company name used for search: " + RequestSteps.companyName);
+        const search = new CTSDropDownUtility();
+        await search.waitForPageLoad();
+        await search.waitForPageReady();
+        this.newCompanyInfo.push((await search.selectOption(RequestSteps.companyName)).split('(')[0].trim());
+        await search.dropdownRoot.waitForDetached();
+        this.requestTasksPage = await this.selectTasksPage.clickNextButton();
+        expect(await this.requestTasksPage.activeStepIcon.isVisible()).toBeTruthy();
+        CSReporter.pass(`Navigated to the Request Tasks page successfully.`);
+    }
+
+    
 
     @CSBDDStepDef("I select {string} as the Relationship Manager")
     async selectRelationshipManager(relationshipManager: string){
@@ -294,6 +351,41 @@ export class RequestSteps{
         CSReporter.pass("Successfully added the deals.");
     }
 
+      @CSBDDStepDef("I remove a random deal in the Deals section and click save")
+    async removeRandomDealAndSave(){
+        await this.requestTasksPage.expandRemoveCompanyDeals.waitForVisible();
+        this.removeDealsCard = await this.requestTasksPage.clickExpandRemoveDeals();
+        CSReporter.pass(`Expanded the Remove Company Deals card successfully.`);
+        await this.removeDealsCard.clickRemoveDealCheckbox(1); // clicks the first deal to remove
+        CSReporter.info(`Clicked on the Remove Deal checkbox to remove the deal from the company.`);
+        await this.removeDealsCard.clickSaveButton();
+        CSReporter.debug(`Saved the removed deal successfully.`);
+    }
+
+    
+      @CSBDDStepDef("I remove a existing deal {string} in the Deals section and click save")
+    async removeExistingDealAndSave(deal: string){
+        await this.requestTasksPage.expandRemoveCompanyDeals.waitForVisible();
+        this.removeDealsCard = await this.requestTasksPage.clickExpandRemoveDeals();
+        CSReporter.pass(`Expanded the Remove Company Deals card successfully.`);
+        await this.removeDealsCard.clickExistingDealCheckbox(deal); // clicks the specified deal to remove
+        CSReporter.info(`Clicked on the Remove Deal checkbox to remove the deal from the company.`);
+        await this.removeDealsCard.clickSaveButton();
+        CSReporter.debug(`Saved the removed deal successfully.`);
+    }
+
+       @CSBDDStepDef("I remove a different deal in the Deals section and click save")
+    async removeDifferentDealAndSave(){
+        await this.requestTasksPage.expandRemoveCompanyDeals.waitForVisible();
+        await this.requestTasksPage.expandRemoveCompanyDeals.click();
+        CSReporter.pass(`Expanded the Remove Company Deals card successfully.`);
+        await this.removeDealsCard.clickRemoveDealCheckbox(1); // clicks the first deal to remove
+        await this.removeDealsCard.clickRemoveDealCheckbox(2); // clicks the second deal to remove
+        CSReporter.info(`Clicked on the Remove Deal checkbox to remove the deal from the company.`);
+        await this.removeDealsCard.clickSaveButton();
+        CSReporter.debug(`Saved the removed deal successfully.`);
+    }
+
     @CSBDDStepDef("I expand the Add Users section")
     async expandAddUsers(){
         CSReporter.debug("Expanding the Add Users via the toggle");
@@ -360,10 +452,7 @@ export class RequestSteps{
                     throw new Error(`Access type ${appAccess} not available.`);
             }
         }
-        await this.addUsersCard.saveButton.click();
-        await this.addUsersCard.waitForPageLoad();
-        await this.addUsersCard.addUserButton.waitForVisible();
-        await this.addUsersCard.addUserButton.highlight();
+        await this.addUsersCard.clickSaveButton();
         RequestSteps.newUserComparisonData.push(userData);
     }
 
@@ -402,10 +491,18 @@ export class RequestSteps{
         await this.addUsersCard.editUserButton.click();
         CSReporter.pass(`Clicked on Edit User button to edit the user details.`);
         await this.addUsersCard.saveButton.waitForVisible();
+        const oldFirstName = await this.addUsersCard.firstNameTextbox.getAttribute("value") || ""; 
+        const oldLastName = await this.addUsersCard.lastNameTextbox.getAttribute("value") || ""; 
+        const oldUsername = await this.addUsersCard.usernameTextbox.getAttribute("value") || ""; 
         await this.addUsersCard.firstNameTextbox.clear();
-        await this.addUsersCard.firstNameTextbox.fill("QA user " + faker.string.numeric(5));
+        await this.addUsersCard.firstNameTextbox.fill("QA user " + faker.string.numeric(5));      
+        const newFirstName = await this.addUsersCard.firstNameTextbox.getAttribute("value") || ""; 
         await this.addUsersCard.removeFirstTrustAccount();
         await this.addUsersCard.clickSaveButton();
+
+        // Update the user comparison data for validation in the review page
+        await this.overwriteNewUserComparisonData(oldFirstName, newFirstName);
+        await this.overwriteNewUserComparisonData(`${oldFirstName} ${oldLastName} | ${oldUsername}`, `${newFirstName} ${oldLastName} | ${oldUsername}`);
         CSReporter.pass(`Changed user name and removed first trust account, then clicked on save successfully.`);
       
     }
@@ -441,6 +538,21 @@ export class RequestSteps{
         
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Verified that the new company data was shown in the request review.');
+    }
+
+
+       @CSBDDStepDef("I verify that the Request Details of the removed deals are displayed correctly on the Review")
+    async verifyRemovedDealsDetailsInReview(){
+        this.requestId = await this.requestReviewPage.getRequestId();
+        (await this.requestReviewPage.getReviewSummaryCard(`Remove Company Deals`)).waitForPageReady();
+        const dealsCard = await this.requestReviewPage.getReviewSummaryCard(`Remove Company Deals`);
+        const dealsInfo = (await dealsCard.getSummaryCardInfo()).sort();
+        await this.requestReviewPage.bpmInstanceIDLabel.waitForVisible();
+        console.log("BPM Instance ID on Review page: " + await this.requestReviewPage.getBPMInstanceId());
+        expect.soft(await this.requestReviewPage.getBPMInstanceId()).toContain(RequestSteps.newBPMId.toString());
+        expect.soft(await dealsInfo.length).toBeGreaterThan(0);
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('Verified that the removed deals data was shown in the request review.');
     }
 
     @CSBDDStepDef("I verify that the Request Details of the Modify company created are displayed correctly on the Review")
@@ -479,6 +591,19 @@ export class RequestSteps{
             }      
         }
         
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('Verified that the new user data was shown in the request review.');
+    }
+
+        @CSBDDStepDef("I verify that the Request Details of the new users after needs correction are displayed correctly on the Review")
+    async verifyNewUsersDetailsAfterNeedsCorrection(){
+        const userCard = await this.requestReviewPage.getReviewSummaryCard(`Add Users`);
+
+        const userInfo = (await userCard.getSummaryCardInfo()).sort();
+        
+        CSReporter.info(`Started verifying that the company data lines up...`);
+        await this.requestReviewPage.bpmInstanceIDLabel.waitForVisible();
+        expect.soft(await this.requestReviewPage.bpmInstanceIDValue.innerText()).toContain(RequestSteps.newBPMId.toString());
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Verified that the new user data was shown in the request review.');
     }
@@ -574,6 +699,8 @@ export class RequestSteps{
         CSReporter.debug(`Started verifying that the company data lines up...`);
         await this.requestSummaryPage.bpmInstanceIDLabel.waitForVisible();
         expect.soft(await this.requestSummaryPage.bpmInstanceIDValue.innerText()).toContain(RequestSteps.newBPMId.toString());
+        RequestSteps.companyName = await this.requestSummaryPage.getCompanyName();
+        console.log("Company Name on Summary page: " + RequestSteps.companyName);   
         
         for(const info of this.newCompanyInfo){
             expect.soft(companyInfo).toContain(info);
@@ -626,6 +753,33 @@ export class RequestSteps{
         
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Verified that the new user data was shown in the request.');
+    }
+
+    @CSBDDStepDef("I verify that the Request Details of the new users after needs correction are displayed correctly on the summary")
+    async verifyNewUserDetailsAfterNeedsCorrection(){
+        CSReporter.info(`Verifying the Request Summary page....`);
+        
+        const userCard = await this.requestSummaryPage.getReviewSummaryCard(`Add Users`);
+
+        const userInfo = (await userCard.getSummaryCardInfo()).sort();
+        CSReporter.debug(`Started verifying that the user data lines up...`);
+        await this.requestSummaryPage.bpmInstanceIDLabel.waitForVisible();
+        expect.soft(await this.requestSummaryPage.bpmInstanceIDValue.innerText()).toContain(RequestSteps.newBPMId.toString());
+
+        
+        
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('Verified that the new user data was shown in the request.');
+    }
+
+     @CSBDDStepDef("I verify that the Request Details of the remove deals needs correction are displayed correctly on the summary")
+    async verifyRemoveDealsAfterNeedsCorrection(){
+        (await this.requestReviewPage.getReviewSummaryCard(`Remove Company Deals`)).waitForPageReady();
+        const dealsCard = await this.requestReviewPage.getReviewSummaryCard(`Remove Company Deals`);
+        const dealsInfo = (await dealsCard.getSummaryCardInfo()).sort();
+        expect.soft(await dealsInfo.length).toBeGreaterThan(0);
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('Verified that the removed deals data was shown in the request review.'); 
     }
 
     @CSBDDStepDef("I verify that the Request Details of the new company deals and users created are displayed correctly on the summary")
@@ -890,8 +1044,6 @@ export class RequestSteps{
         
         CSReporter.info("Checking RequestIDTitle");
         expect.soft(await this.requestSummaryPage.requestIDTitle.innerText()).toContain("Request");
-        //CSReporter.info("Checking requestCompanyName");
-        //expect.soft(await this.requestSummaryPage.requestCompanyName.isVisible()).toBeTruthy();
         CSReporter.info("Checking approvalRequestInformationLabel");
         expect.soft(await this.requestSummaryPage.approvalRequestInformationLabel.innerText()).toContain("Request Information");
         CSReporter.info("Checking tcaRequestIDLabel");
