@@ -628,6 +628,10 @@ export class AddUsersCard extends CSBasePage {
         return accountMatch?.[0] || normalizedRowText;
     }
 
+    private isTrustAccountSearchResultRow(rowText: string): boolean {
+        return /\b\d{4,}\b/.test(this.normalizeTrustAccountText(rowText));
+    }
+
     private getTrustAccountSearchTable(): CTSTableUtility {
         return new CTSTableUtility(this.page.locator('.text-dark'));
     }
@@ -672,7 +676,7 @@ export class AddUsersCard extends CSBasePage {
 
         const searchTable = this.getTrustAccountSearchTable();
         let optionRows = await this.getTrustAccountSearchOptionRows(searchTable);
-        let remainingWaitMs = 4000;
+        let remainingWaitMs = Number(process.env.ACTION_TIMEOUT) || 10000;
 
         while (remainingWaitMs > 0) {
             const rowCount = optionRows.length;
@@ -703,6 +707,11 @@ export class AddUsersCard extends CSBasePage {
                 || upperRowText.includes('REMOVE')
                 || upperRowText.includes('VIEW ONLY')
                 || upperRowText.includes('APPROVE ONLY')) {
+                continue;
+            }
+
+            if (!this.isTrustAccountSearchResultRow(rowText)) {
+                CSReporter.debug(`Skipping unexpected trust-account search row: ${rowText}`);
                 continue;
             }
 
@@ -902,6 +911,14 @@ export class AddUsersCard extends CSBasePage {
         throw new Error('No available trust account results were found to add.');
     }
 
+    /**
+     * Falls back to adding all available company trust accounts when targeted search results were visible but
+     * none of them produced a net change in the assigned list. The helper returns the first newly observed
+     * identifier when possible, or the last retained identifier if the assigned count grows without exposing a
+     * clearly distinct new identifier.
+     *
+     * @returns The identifier that was added or retained by the fallback flow, if the assigned list changes.
+     */
     private async addAllCompanyTrustAccountsFallback(): Promise<string | undefined> {
         const assignedBeforeAddAll = await this.getAssignedTrustAccountIdentifiers();
         const addAllButtonVisible = await this.addAllButton.isVisible().catch(() => false);
@@ -909,6 +926,7 @@ export class AddUsersCard extends CSBasePage {
             ? await this.addAllButton.isEnabled().catch(() => false)
             : false;
 
+        // Exit early when the UI does not expose a usable Add All action for the current user state.
         if (!addAllButtonEnabled) {
             return undefined;
         }
@@ -918,16 +936,18 @@ export class AddUsersCard extends CSBasePage {
         await this.addAllButton.click();
         await this.waitForPageLoad();
 
-        let remainingWaitMs = 4000;
+        let remainingWaitMs = Number(process.env.ACTION_TIMEOUT) || 10000;
         while (remainingWaitMs > 0) {
             const assignedAfterAddAll = await this.getAssignedTrustAccountIdentifiers();
             const newlyAddedTrustAccount = assignedAfterAddAll.find(identifier => !assignedBeforeAddAll.includes(identifier));
 
+            // Prefer the first identifier that is definitively new so downstream steps can preserve it explicitly.
             if (newlyAddedTrustAccount) {
                 CSReporter.info(`Add All assigned trust account ${newlyAddedTrustAccount} after the targeted search exhausted available results.`);
                 return newlyAddedTrustAccount;
             }
 
+            // Some refreshes only expose a larger assigned list, so retain the last visible identifier as the net change.
             if (assignedAfterAddAll.length > assignedBeforeAddAll.length) {
                 const retainedTrustAccount = assignedAfterAddAll[assignedAfterAddAll.length - 1];
                 CSReporter.info(`Add All increased the assigned trust account count. Retaining ${retainedTrustAccount} while continuing the modify flow.`);
@@ -986,7 +1006,7 @@ export class AddUsersCard extends CSBasePage {
                 await removeButton.click({ force: true });
                 CSReporter.info(`Remove button clicked for trust account row: ${rowText}`);
 
-                let remainingWaitMs = 4000;
+                let remainingWaitMs = Number(process.env.ACTION_TIMEOUT) || 10000;
                 while (remainingWaitMs > 0) {
                     const countAfterRemoval = await this.getAssignedTrustAccountRemoveButtons().count().catch(() => countBeforeRemoval);
 

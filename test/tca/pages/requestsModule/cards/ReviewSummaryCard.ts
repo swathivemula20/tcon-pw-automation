@@ -36,7 +36,7 @@ export class ReviewSummaryCard extends CSBasePage {
     }
 
     private async waitForViewDetailsButton(detailContext?: string): Promise<any> {
-        let remainingWaitMs = Math.max(Number(process.env.ACTION_TIMEOUT) || 10000, 30000);
+        let remainingWaitMs = Number(process.env.NAVIGATION_TIMEOUT) || Number(process.env.ACTION_TIMEOUT) || 10000;
         let emptyStateObserved = false;
 
         while (remainingWaitMs > 0) {
