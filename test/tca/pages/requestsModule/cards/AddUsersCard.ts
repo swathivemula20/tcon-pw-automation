@@ -513,6 +513,141 @@ export class AddUsersCard extends CSBasePage {
         selfHeal: true
     })
     public readonly addSelectedButton!: CSWebElement;
+    
+    @CSGetElement({
+        css: "div:nth-of-type(1) .ctsjv-radio-button",
+        description: 'View Only radio button',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly viewOnlyRadioButton!: CSWebElement;
+    
+    @CSGetElement({
+        css: "div:nth-of-type(1) .ctsjv-radio-button label",
+        description: 'View Only radio button',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly viewOnlyRadioLabel!: CSWebElement;
+    
+    @CSGetElement({
+        css: "div:nth-of-type(1) .ctsjv-radio-button + p",
+        description: 'View Only radio button',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly viewOnlyRadioDescription!: CSWebElement;
+    
+    @CSGetElement({
+        css: "div:nth-of-type(2) .ctsjv-radio-button",
+        description: 'Submit Only radio button',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly submitOnlyRadioButton!: CSWebElement;
+    
+    @CSGetElement({
+        css: "div:nth-of-type(2) .ctsjv-radio-button label",
+        description: 'Submit Only radio button',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly submitOnlyRadioLabel!: CSWebElement;
+    
+    @CSGetElement({
+        css: "div:nth-of-type(2) .ctsjv-radio-button + p",
+        description: 'Submit Only radio button',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly submitOnlyRadioDescription!: CSWebElement;
+    
+    @CSGetElement({
+        css: "div:nth-of-type(3) .ctsjv-radio-button",
+        description: 'Submit Approve - All radio button',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly submitApproveAllRadioButton!: CSWebElement;
+    
+    @CSGetElement({
+        css: "div:nth-of-type(3) .ctsjv-radio-button label",
+        description: 'Submit Approve - All radio button',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly submitApproveAllRadioLabel!: CSWebElement;
+    
+    @CSGetElement({
+        css: "div:nth-of-type(3) .ctsjv-radio-button + p",
+        description: 'Submit Approve - All radio button',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly submitApproveAllRadioDescription!: CSWebElement;
+    
+    @CSGetElement({
+        css: "div:nth-of-type(4) .ctsjv-radio-button",
+        description: 'Submit Approve - Others radio button',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly submitApproveOthersRadioButton!: CSWebElement;
+    
+    @CSGetElement({
+        css: "div:nth-of-type(4) .ctsjv-radio-button label",
+        description: 'Submit Approve - Others radio button',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly submitApproveOthersRadioLabel!: CSWebElement;
+    
+    @CSGetElement({
+        css: "div:nth-of-type(4) .ctsjv-radio-button + p",
+        description: 'Submit Approve - Others radio button',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly submitApproveOthersRadioDescription!: CSWebElement;
+    
+    @CSGetElement({
+        css: "div:nth-of-type(5) .ctsjv-radio-button",
+        description: 'Approve Only radio button',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly approveOnlyRadioButton!: CSWebElement;
+    
+    @CSGetElement({
+        css: "div:nth-of-type(5) .ctsjv-radio-button label",
+        description: 'Approve Only radio button',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly approveOnlyRadioLabel!: CSWebElement;
+    
+    @CSGetElement({
+        css: "div:nth-of-type(5) .ctsjv-radio-button + p",
+        description: 'Approve Only radio button',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly approveOnlyRadioDescription!: CSWebElement;
 
     // ----------------------------------------- Elements to close out the user-----------------------------------------
     @CSGetElement({

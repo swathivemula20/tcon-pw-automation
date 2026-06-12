@@ -306,6 +306,12 @@ export class RequestSteps{
                 case "Cash Movement":
                     expect(await this.companyInfoCard.toggleAccessCashMovement()).toBeTruthy(); 
                     break;   
+                case "CLO-ABL Direct":
+                case "Mortgage Document Custody emBTRUST":
+                case "Asset Backed Document Custody emBTRUST":
+                case "Future Module A no accounts":
+                case "Future Module B with accounts":
+                case "Statement Tickler":
                 default:
                     throw new Error(`Access type ${access} not available.`);
             }
@@ -424,6 +430,7 @@ export class RequestSteps{
         CSReporter.debug("User data filled in with: " + userData);
         for(const dirtyAccess of this.appAccesses){
             const appAccess = dirtyAccess.trim();   
+            this.toggleAccess(appAccess);
             CSReporter.debug(`Toggling Access ${appAccess} for the new user`);
             switch(appAccess){
                 case "Account Activity":
@@ -448,11 +455,94 @@ export class RequestSteps{
                     await this.addUsersCard.addAllButton.click();
                     await this.addUsersCard.getAccessTable();
                     break;
+                case "Trade Settlement":
+                    // Expands the Trade Settlement Toggle and expands the details
+                    await this.addUsersCard.accessTradeSettlementToggle.click();
+                    await this.addUsersCard.expandTradeSettlementToggle.waitForVisible();
+                    expect(await this.addUsersCard.accessTradeSettlementToggle.getAttribute("class")).toContain("--on");
+                    await this.addUsersCard.expandTradeSettlementToggle.click();
+                    await this.addUsersCard.searchInputTextbox.waitForVisible();
+                    // Add all available accounts as Submit and Approve Status
+                    await this.addUsersCard.submitApproveAllRadioButton.waitForVisible();
+                    await this.addUsersCard.submitApproveAllRadioButton.click();
+                    await this.addUsersCard.addAllButton.click();
+                    await this.addUsersCard.getAccessTable();
+                    break;
+                case "Cash Movement":
+                    // Expands the Cash Movement Toggle and expands the details
+                    await this.addUsersCard.accessCashMovementToggle.click();
+                    await this.addUsersCard.expandCashMovementToggle.waitForVisible();
+                    expect(await this.addUsersCard.accessCashMovementToggle.getAttribute("class")).toContain("--on");
+                    await this.addUsersCard.expandCashMovementToggle.click();
+                    await this.addUsersCard.searchInputTextbox.waitForVisible();
+                    // Add all available accounts as Submit and Approve Status
+                    await this.addUsersCard.submitApproveAllRadioButton.waitForVisible();
+                    await this.addUsersCard.submitApproveAllRadioButton.click();
+                    await this.addUsersCard.addAllButton.click();
+                    await this.addUsersCard.getAccessTable();
+                    break;
+                case "CLO-ABL Direct":
+                    // Expands the CLO-ABL Direct Toggle and expands the details
+                    await this.addUsersCard.accessCLOABLToggle.click();
+                    await this.addUsersCard.expandCLOABLToggle.waitForVisible();
+                    expect(await this.addUsersCard.accessCLOABLToggle.getAttribute("class")).toContain("--on");
+                    await this.addUsersCard.expandCLOABLToggle.click();
+                    await this.addUsersCard.searchInputTextbox.waitForVisible();
+                    // Add all available Deals
+                    await this.addUsersCard.viewOnlyRadioButton.waitForVisible();
+                    await this.addUsersCard.viewOnlyRadioButton.click();
+                    await this.addUsersCard.addAllButton.click();
+                    await this.addUsersCard.getAccessTable();
+                    break;
+                case "Mortgage Document Custody emBTRUST":
+                    // Expands the Mortgage Document Custody embTrust Toggle and expands the details
+                    await this.addUsersCard.accessMortgageDocumentCustodyToggle.click();
+                    await this.addUsersCard.expandMortgageDocumentCustodyToggle.waitForVisible();
+                    expect(await this.addUsersCard.accessMortgageDocumentCustodyToggle.getAttribute("class")).toContain("--on");
+                    await this.addUsersCard.expandMortgageDocumentCustodyToggle.click();
+                    await this.addUsersCard.searchInputTextbox.waitForVisible();
+                    // Add all available Deals
+                    await this.addUsersCard.addAllButton.click();
+                    await this.addUsersCard.getAccessTable();
+                    break;
+                case "Asset Backed Document Custody emBTRUST":
+                    // Expands the Asset Backed Document Custody embTrust Toggle and expands the details
+                    await this.addUsersCard.accessAssetBackedDocumentCustodyToggle.click();
+                    await this.addUsersCard.expandAssetBackedDocumentCustodyToggle.waitForVisible();
+                    expect(await this.addUsersCard.accessAssetBackedDocumentCustodyToggle.getAttribute("class")).toContain("--on");
+                    await this.addUsersCard.expandAssetBackedDocumentCustodyToggle.click();
+                    await this.addUsersCard.searchInputTextbox.waitForVisible();
+                    // Add all available Deals
+                    await this.addUsersCard.addAllButton.click();
+                    await this.addUsersCard.getAccessTable();
+                    break;
+                case "Future Module A no accounts":
+                    // Expands the Future Module A Toggle and expands the details
+                    await this.addUsersCard.accessFutureAToggle.click();
+                    await this.addUsersCard.expandFutureAToggle.waitForVisible();
+                    expect(await this.addUsersCard.accessFutureAToggle.getAttribute("class")).toContain("--on");
+                    await this.addUsersCard.expandFutureAToggle.click();
+                    break;
+                case "Future Module B with accounts":
+                    // Expands the Future Module B Toggle and expands the details
+                    await this.addUsersCard.accessFutureBToggle.click();
+                    await this.addUsersCard.expandFutureBToggle.waitForVisible();
+                    expect(await this.addUsersCard.accessFutureBToggle.getAttribute("class")).toContain("--on");
+                    await this.addUsersCard.expandFutureBToggle.click();
+                    await this.addUsersCard.searchInputTextbox.waitForVisible();
+                    // Selects all the available accounts for the user and saves
+                    await this.addUsersCard.addAllButton.click();
+                    await this.addUsersCard.getAccessTable();
+                    break;
                 default:
                     throw new Error(`Access type ${appAccess} not available.`);
             }
         }
-        await this.addUsersCard.clickSaveButton();
+        await this.addUsersCard.saveButton.click();
+        await this.addUsersCard.waitForPageLoad();
+        await this.addUsersCard.addUserButton.waitForVisible();
+        await this.addUsersCard.addUserButton.highlight();
+        
         RequestSteps.newUserComparisonData.push(userData);
     }
 
