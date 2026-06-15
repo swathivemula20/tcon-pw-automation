@@ -7,6 +7,7 @@ import { CompanyInfoCard } from './cards/CompanyInfoCard';
 import { AddDealsCard } from './cards/AddDealsCard';
 import { AddUsersCard } from './cards/AddUsersCard';
 import { RemoveDealsCard } from './cards/RemoveDealsCard';
+import { ModifyUserCard } from './cards/ModifyUserCard';
 
 @CSPage('tca-request-tasks')
 export class TCATasks extends CSBasePage {
@@ -49,7 +50,7 @@ export class TCATasks extends CSBasePage {
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true,
         alternativeLocators: [
-            'css:.request-page-button button:last-of-type',
+            'css:.request-page-button button[data-testid="next-button"]',
         ]
     })
     public readonly nextButton!: CSWebElement;
@@ -99,6 +100,19 @@ export class TCATasks extends CSBasePage {
         selfHeal: true
     })
     public readonly expandAddUsers!: CSWebElement;
+
+    @CSGetElement({
+        xpath: "//*[@aria-label='Expand Modify Users']",
+        description: 'Modify Users Toggle',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+        alternativeLocators: [
+            "xpath://div[normalize-space()='Modify Users']/preceding-sibling::*[1]",
+            "xpath://div[normalize-space()='Modify Users']/ancestor::*[self::button or self::div][1]"
+        ]
+    })
+    public readonly expandModifyUsers!: CSWebElement;
 
 	private readonly expandSectionRootBy: string = ".ctsjv-section:focus-within";
 
@@ -205,6 +219,18 @@ export class TCATasks extends CSBasePage {
         await newCard.waitForPageReady();  
         return newCard;
 
+    }
+
+    /***
+     * Expands the Modify Users section.
+     * @returns an instance of the ModifyUserCard page object for interactions with the card after expanding the section
+     */
+    public async clickExpandModifyUsers(): Promise<ModifyUserCard>{
+        await this.expandModifyUsers.click();
+        CSReporter.info('Clicked on Expand Modify Users to expand the section');
+        const newCard = new ModifyUserCard();
+        await newCard.waitForPageLoad();
+        return newCard;
     }
 
     /***    

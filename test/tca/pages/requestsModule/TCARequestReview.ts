@@ -97,6 +97,30 @@ export class TCARequestReview extends CSBasePage {
     })
     public readonly okButton!: CSWebElement;
 
+    @CSGetElement({
+        xpath: '//div[@data-testid="new-request"]',
+        description: 'New Request Header',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true,
+        alternativeLocators: [
+            'css:.main-body .name-text',
+        ]
+    })
+    public readonly newRequestHeader!: CSWebElement;
+
+    @CSGetElement({
+        xpath: '//button[@data-testid="next-button"]',
+        description: 'Next Button',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+        alternativeLocators: [
+            'css:.request-page-button button[data-testid="next-button"]',
+        ]
+    })
+    public readonly nextButton!: CSWebElement;
+
     private readonly requestAccordianRoot: string = ".tc-accordion-section";
     private readonly requestDetailTitle: string = ".tc-accordion span";
     //private readonly requestDetailTitle: string = ".tc-accordion span, .tc-accordion-content rev-card-heading";
@@ -107,6 +131,41 @@ export class TCARequestReview extends CSBasePage {
 
     public async waitForPageReady(){
         await this.requestSummaryTitle.waitForVisible();
+    }
+
+    public async reloadReviewPage(): Promise<void> {
+        CSReporter.info('Reloading the Review page to refresh summary card data.');
+        await this.page.reload();
+
+        if (await this.requestSummaryTitle.isVisible().catch(() => false)) {
+            await this.waitForPageLoad();
+            await this.waitForPageReady();
+            return;
+        }
+
+        if (await this.newRequestHeader.isVisible().catch(() => false)) {
+            CSReporter.info('Review page reload returned to Request Information. Navigating forward to Review again.');
+
+            for (let step = 0; step < 2; step++) {
+                await this.nextButton.waitForVisible();
+                await this.nextButton.click();
+
+                let remainingWaitMs = Number(process.env.NAVIGATION_TIMEOUT) || 10000;
+                while (remainingWaitMs > 0) {
+                    if (await this.requestSummaryTitle.isVisible().catch(() => false)) {
+                        await this.waitForPageLoad();
+                        await this.waitForPageReady();
+                        return;
+                    }
+
+                    await this.page.waitForTimeout(500);
+                    remainingWaitMs -= 500;
+                }
+            }
+        }
+
+        await this.waitForPageLoad();
+        await this.waitForPageReady();
     }
 
     /***

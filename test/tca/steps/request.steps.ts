@@ -185,6 +185,13 @@ export class RequestSteps{
         RequestSteps.newUserComparisonData.length = 0; // empties the array to ensure no old data is present when validating in the review page, since we use this array to store the user data for validation and we want to make sure it's only storing the current test data
     }
 
+    @CSBDDStepDef("I click on Modify Users")
+    async clickModifyUsersTasks(){
+        CSReporter.info(`Clicking on Modify Users`);
+        await this.selectTasksPage.clickModifyUsersCheckbox();
+        expect(await this.selectTasksPage.modifyUsersCheckbox.isChecked()).toBeTruthy();
+    }
+
      @CSBDDStepDef("I click on Modify Company")
     async clickModifyCompany(){
         CSReporter.info(`Clicking on Modify Company`);
@@ -407,6 +414,13 @@ export class RequestSteps{
         CSReporter.debug("Expanding the Add Users via the toggle");
         this.addUsersCard = await this.requestTasksPage.clickExpandAddUsers();
         CSReporter.pass(`Expanded the Add Users card successfully.`);
+    }
+
+    @CSBDDStepDef("I expand the Modify Users section")
+    async expandModifyUsers(){
+        CSReporter.debug("Expanding the Modify Users via the toggle");
+        this.addUsersCard = await this.requestTasksPage.clickExpandModifyUsers();
+        CSReporter.pass(`Expanded the Modify Users card successfully.`);
     }
     
     @CSBDDStepDef("I add {string} random users with the application access {string} and click save")
@@ -832,7 +846,6 @@ export class RequestSteps{
     async findRequestOnTable(requestInfo: string, columnHeader: string){
         CSReporter.debug(`Looking for the request ${requestInfo} on the table...`);
         const table = await this.requestPage.getRequestTable();
-        table.waitForPageReady();
         const data = await table.getRowData(columnHeader, requestInfo);
         await table.clickOnCellContents(columnHeader, requestInfo);
         this.requestSummaryPage = new TCARequestSummary();
@@ -1099,13 +1112,17 @@ export class RequestSteps{
         await this.searchForRequestInTableForEdits(RequestSteps.newBPMId.toString(), "BPM Instance ID");
     }
 
+    @CSBDDStepDef("I search for the last request created in the table for edits and click on it")
+    async findLatestRequestOnTableForEdits(){
+        await this.searchForRequestInTableForEdits(RequestSteps.newBPMId.toString(), "BPM Instance ID");
+    }
+
     @CSBDDStepDef("I look for the request {string} on the table under the column {string} for edits and click on it")
     async searchForRequestInTableForEdits(requestInfo: string, columnHeader: string){
         await this.requestPage.searchRequestsField.fill(requestInfo);
         await this.requestPage.searchButton.click();
         CSReporter.debug(`Looking for the request ${requestInfo} on the table...`);
         const table = await this.requestPage.getRequestTable();
-        table.waitForPageReady();
         await table.clickOnCellContents(columnHeader, requestInfo);
         CSReporter.info(`Found the item ${requestInfo} and navigated to the Request Information page to edit.`);
         this.requestInformationPage = new TCARequestInformation();
@@ -1185,7 +1202,6 @@ export class RequestSteps{
 
         // clicks on the request ID link to navigate to the approval page
         CSReporter.pass(`Request ID ${requestId} with Needs Review status is displayed on the table`);
-        table.waitForPageReady();
         await table.clickOnCellContents("TCA ID", requestId);
         CSReporter.info(`Clicked on Request ID ${requestId} to navigate to the approval page`);
         this.requestSummaryPage = new TCARequestSummary();

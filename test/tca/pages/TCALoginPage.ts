@@ -55,14 +55,41 @@ export class TCALoginPage extends CSBasePage {
      */
     public async navigate(){
         const baseUrl = this.config.get('BASE_TCA_URL');
-        CSReporter.info(`Navigating to TCA landing page: ${baseUrl}`);
+        const expectTimeout = this.config.getNumber('EXPECT_TIMEOUT', 10000);
+        const maxAttempts = this.config.getNumber('MAX_RETRIES', 2) + 1;
+        let lastError: unknown;
 
-        await this.page.goto(baseUrl, {
-            timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000),
-            waitUntil: 'domcontentloaded'
-        });
+        for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+            CSReporter.info(`Navigating to TCA landing page: ${baseUrl} (attempt ${attempt}/${maxAttempts})`);
 
-        await this.waitForPageLoad();        
+            try {
+                await this.page.goto(baseUrl, {
+                    timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000),
+                    waitUntil: 'domcontentloaded'
+                });
+
+                await this.waitForPageLoad();
+                await this.usernameInput.waitForVisible(expectTimeout);
+                await this.passwordInput.waitForVisible(expectTimeout);
+                await this.loginButton.waitForVisible(expectTimeout);
+                return;
+            } catch (error) {
+                lastError = error;
+
+                CSReporter.warn(
+                    `TCA landing page did not finish loading on attempt ${attempt}/${maxAttempts}.`
+                );
+
+                if (attempt < maxAttempts) {
+                    await this.page.goto('about:blank', {
+                        timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000),
+                        waitUntil: 'domcontentloaded'
+                    }).catch(() => undefined);
+                }
+            }
+        }
+
+        throw lastError;
     }
 
     protected initializeElements(): void {

@@ -19,6 +19,12 @@ export class LoginSteps{
         await this.loginPage.navigate();
         CSReporter.pass('Navigated to TCA application');
     }
+
+    @CSBDDStepDef('I reset the TCA login page')
+    async resetTcaLoginPage(): Promise<void> {
+        await this.loginPage.navigate();
+        CSReporter.pass('Reset the TCA login page.');
+    }
   
      @CSBDDStepDef("I login to TCA with CPU user {string}")
     async loginWithCPUUser(username: string) {
