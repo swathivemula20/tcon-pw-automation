@@ -62,6 +62,24 @@ export class CompanyInfoCard extends CSBasePage {
     public readonly accessMortgageDocumentCustodyemBTRUSTBy!: CSWebElement;
 
     @CSGetElement({
+        xpath: "(//div[contains(text(),'Asset Backed Document Custody emBTRUST')]/preceding-sibling::div/div/button)[1]",
+        description: 'Access Asset Backed Document Custody emBTRUST Toggle',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly accessAssetBackedDocumentCustodyemBTRUSTBy!: CSWebElement;
+
+    @CSGetElement({
+        xpath: "(//div[contains(text(),'CLO-ABL Direct')]/preceding-sibling::div/div/button)[1]",
+        description: 'Access CLO-ABL Direct Toggle',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly accessCLOABLDirectBy!: CSWebElement;
+
+    @CSGetElement({
         xpath: "(//div[contains(text(),'Trade Settlement')]/preceding-sibling::div/div/button)[1]",
         description: 'Access Trade Settlement Toggle',
         waitForVisible: true,
@@ -212,6 +230,32 @@ export class CompanyInfoCard extends CSBasePage {
         await this.accessMortgageDocumentCustodyemBTRUSTBy.click();
         CSReporter.info('Toggled Access Mortgage Document Custody emBTRUST');
         const postcheck = await this.accessMortgageDocumentCustodyemBTRUSTBy.getAttribute("class");
+        return postcheck !== precheck;
+    }
+ 
+    /***
+     * Toggles the Asset Backed Document Custody emBTRUST access
+     * @return True if it toggled
+     */
+    public async toggleAccessAssetBackedDocumentCustodyemBTRUST(): Promise<boolean> {
+        const precheck = await this.accessAssetBackedDocumentCustodyemBTRUSTBy.getAttribute("class");
+        await this.accessAssetBackedDocumentCustodyemBTRUSTBy.highlight();
+        await this.accessAssetBackedDocumentCustodyemBTRUSTBy.click();
+        CSReporter.info('Toggled Access Asset Backed Document Custody emBTRUST');
+        const postcheck = await this.accessAssetBackedDocumentCustodyemBTRUSTBy.getAttribute("class");
+        return postcheck !== precheck;
+    }
+
+     /***
+     * Toggles the CLO-ABL Direct access
+     * @return True if it toggled
+     */
+    public async toggleAccessCLOABLDirect(): Promise<boolean> {
+        const precheck = await this.accessCLOABLDirectBy.getAttribute("class");
+        await this.accessCLOABLDirectBy.highlight();
+        await this.accessCLOABLDirectBy.click();
+        CSReporter.info('Toggled Access CLO-ABL Direct');
+        const postcheck = await this.accessCLOABLDirectBy.getAttribute("class");
         return postcheck !== precheck;
     }
 

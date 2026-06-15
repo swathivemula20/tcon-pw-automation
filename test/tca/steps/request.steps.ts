@@ -307,10 +307,20 @@ export class RequestSteps{
                     expect(await this.companyInfoCard.toggleAccessCashMovement()).toBeTruthy(); 
                     break;   
                 case "CLO-ABL Direct":
+                    expect(await this.companyInfoCard.toggleAccessCLOABLDirect()).toBeTruthy(); 
+                    break;   
                 case "Mortgage Document Custody emBTRUST":
+                    expect(await this.companyInfoCard.toggleAccessMortgageDocumentCustodyemBTRUST()).toBeTruthy(); 
+                    break;   
                 case "Asset Backed Document Custody emBTRUST":
+                    expect(await this.companyInfoCard.toggleAccessAssetBackedDocumentCustodyemBTRUST()).toBeTruthy(); 
+                    break;   
                 case "Future Module A no accounts":
+                    expect(await this.companyInfoCard.toggleAccessFutureA()).toBeTruthy(); 
+                    break;   
                 case "Future Module B with accounts":
+                    expect(await this.companyInfoCard.toggleAccessFutureB()).toBeTruthy(); 
+                    break;   
                 case "Statement Tickler":
                 default:
                     throw new Error(`Access type ${access} not available.`);
@@ -544,6 +554,62 @@ export class RequestSteps{
         await this.addUsersCard.addUserButton.highlight();
         
         RequestSteps.newUserComparisonData.push(userData);
+    }
+    
+    @CSBDDStepDef("I disable the {string} access for the company")
+    async disableApplicationAccess(appAccess: string){
+        const access = appAccess.trim();
+        CSReporter.debug(`Disabling Access ${access} for the user`);
+        switch(access){
+            case "Account Activity":
+                // Disables the Account Activity access by toggling off and saving
+                await this.addUsersCard.accessAccountActivityToggle.click();
+                expect(await this.addUsersCard.accessAccountActivityToggle.getAttribute("class")).not.toContain("--on");
+                break;
+            case "Account Statements":
+                // Disables the Account Statement access by toggling off and saving
+                await this.addUsersCard.accessAccountStatementToggle.click();
+                expect(await this.addUsersCard.accessAccountStatementToggle.getAttribute("class")).not.toContain("--on");
+                break;
+            case "Trade Settlement":
+                // Disables the Trade Settlement access by toggling off and saving
+                await this.addUsersCard.accessTradeSettlementToggle.click();
+                expect(await this.addUsersCard.accessTradeSettlementToggle.getAttribute("class")).not.toContain("--on");
+                break;
+            case "Cash Movement":
+                // Disables the Cash Movement access by toggling off and saving
+                await this.addUsersCard.accessCashMovementToggle.click();
+                expect(await this.addUsersCard.accessCashMovementToggle.getAttribute("class")).not.toContain("--on");
+                break;
+            case "CLO-ABL Direct":
+                // Disables the CLO-ABL Direct access by toggling off and saving
+                await this.addUsersCard.accessCLOABLToggle.click();
+                expect(await this.addUsersCard.accessCLOABLToggle.getAttribute("class")).not.toContain("--on");
+                break;
+            case "Mortgage Document Custody emBTRUST":
+                // Disables the Mortgage Document Custody access by toggling off and saving
+                await this.addUsersCard.accessMortgageDocumentCustodyToggle.click();
+                expect(await this.addUsersCard.accessMortgageDocumentCustodyToggle.getAttribute("class")).not.toContain("--on");
+                break;
+            case "Asset Backed Document Custody emBTRUST":
+                // Disables the Asset Backed Document Custody access by toggling off and saving
+                await this.addUsersCard.accessAssetBackedDocumentCustodyToggle.click();
+                expect(await this.addUsersCard.accessAssetBackedDocumentCustodyToggle.getAttribute("class")).not.toContain("--on");
+                break;
+            case "Future Module A no accounts":
+                // Disables the Future Module A no accounts access by toggling off and saving
+                await this.addUsersCard.accessFutureAToggle.click();
+                expect(await this.addUsersCard.accessFutureAToggle.getAttribute("class")).not.toContain("--on");
+                break;
+            case "Future Module B with accounts":
+                // Disables the Future Module B with accounts access by toggling off and saving
+                await this.addUsersCard.accessFutureBToggle.click();
+                expect(await this.addUsersCard.accessFutureBToggle.getAttribute("class")).not.toContain("--on");
+                break;
+            case "Statement Tickler":
+            default:
+                throw new Error(`Access type ${appAccess} not available.`);
+        }
     }
 
     @CSBDDStepDef("I click on Next to navigate to the Review page")
