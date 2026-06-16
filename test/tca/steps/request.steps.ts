@@ -297,9 +297,9 @@ export class RequestSteps{
 
     @CSBDDStepDef("I toggle the {string} access for the company")
     async toggleAccess(appAccess: string){
-        this.appAccesses = appAccess.split(', ');
+        this.appAccesses = appAccess.split(',');
         for(const dirtyAccess of this.appAccesses){
-            const access = dirtyAccess.trim();
+            const access = dirtyAccess.trim().trimStart();
             CSReporter.debug(`Toggling Access ${access}`);
             switch(access){
                 case "Account Activity":
@@ -451,7 +451,7 @@ export class RequestSteps{
         userData.push(await this.addUsersCard.emailTextbox.getAttribute("value") || "");
         const username = await this.addUsersCard.genereateUserName();
         userData.push(`${firstName} ${lastName} | ${username}`);
-        userData = userData.concat(this.appAccesses);
+        userData = userData.concat(this.appAccesses.map(s => s.trimStart()));
         CSReporter.debug("User data filled in with: " + userData);
         for(const dirtyAccess of this.appAccesses){
             const appAccess = dirtyAccess.trim().trimStart();   
@@ -488,9 +488,9 @@ export class RequestSteps{
                     await this.addUsersCard.expandTradeSettlementToggle.click();
                     await this.addUsersCard.searchInputTextbox.waitForVisible();
                     // Add all available accounts as Submit and Approve Status
-                    await this.addUsersCard.submitApproveAllRadioButton.waitForVisible();
-                    await this.addUsersCard.submitApproveAllRadioButton.click();
-                    await this.addUsersCard.addAllButton.click();
+                    await this.addUsersCard.submitApproveAllRadioButton.last().waitForVisible();
+                    await this.addUsersCard.submitApproveAllRadioButton.last().click();
+                    await this.addUsersCard.addAllButton.last().click();
                     table = await this.addUsersCard.getAccessTable();
                     break;
                 case "Cash Movement":
@@ -501,9 +501,9 @@ export class RequestSteps{
                     await this.addUsersCard.expandCashMovementToggle.click();
                     await this.addUsersCard.searchInputTextbox.waitForVisible();
                     // Add all available accounts as Submit and Approve Status
-                    await this.addUsersCard.submitApproveAllRadioButton.waitForVisible();
-                    await this.addUsersCard.submitApproveAllRadioButton.click();
-                    await this.addUsersCard.addAllButton.click();
+                    await this.addUsersCard.submitApproveAllRadioButton.first().waitForVisible();
+                    await this.addUsersCard.submitApproveAllRadioButton.first().click();
+                    await this.addUsersCard.addAllButton.first().click();
                     table = await this.addUsersCard.getAccessTable();
                     break;
                 case "CLO-ABL Direct":
@@ -563,10 +563,9 @@ export class RequestSteps{
                     throw new Error(`Access type ${appAccess} not available.`);
             }
         }
-        await this.addUsersCard.saveButton.click();
+        await this.addUsersCard.clickSaveButton();
         await this.addUsersCard.waitForPageLoad();
-        await this.addUsersCard.addUserButton.waitForVisible();
-        await this.addUsersCard.addUserButton.highlight();
+        await this.addUsersCard.addUserButton.last().waitForVisible();
         
         RequestSteps.newUserComparisonData.push(userData);
     }
@@ -768,11 +767,11 @@ export class RequestSteps{
         }
 
         for(const access of this.appAccesses){
-            expect.soft(companyInfo).toContain(access);
+            expect.soft(companyInfo).toContain(access.trimStart());
         }
         for(const deal of this.newDealKeys){
             CSReporter.debug(deal);
-            expect.soft(dealsInfo).toContain(deal);
+            expect.soft(dealsInfo).toContain(deal.trimStart());
         } // TODO Should we save and record the deal titles and trust accounts for validation in the future?
         
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
@@ -806,7 +805,7 @@ export class RequestSteps{
         console.log("BPM Instance ID on Review page: " + await this.requestReviewPage.getBPMInstanceId());
         expect.soft(await this.requestReviewPage.getBPMInstanceId()).toContain(RequestSteps.newBPMId.toString());
       for(const access of this.appAccesses){
-            expect.soft(companyInfo).toContain(access);
+            expect.soft(companyInfo).toContain(access.trimStart());
         }
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Verified that the new company data was shown in the request review.');
@@ -826,7 +825,7 @@ export class RequestSteps{
         for (const newUser of RequestSteps.newUserComparisonData){
             for(const userData of newUser){
                 CSReporter.debug(userData + " is found in " + userInfo);
-                expect.soft(userInfo).toContain(userData);
+                expect.soft(userInfo).toContain(userData.trimStart());
             }      
         }
         
@@ -870,13 +869,13 @@ export class RequestSteps{
         }
 
         for(const access of this.appAccesses){
-            expect.soft(companyInfo).toContain(access);
+            expect.soft(companyInfo).toContain(access.trimStart());
         }
 
         for (const newUser of RequestSteps.newUserComparisonData){
             for(const userData of newUser){
                 CSReporter.debug(userData + " is found in " + userInfo);
-                expect.soft(userInfo).toContain(userData);
+                expect.soft(userInfo).toContain(userData.trimStart());
             }      
         }
 
@@ -945,12 +944,12 @@ export class RequestSteps{
         }
 
         for(const access of this.appAccesses){
-            expect.soft(companyInfo).toContain(access);
+            expect.soft(companyInfo).toContain(access.trimStart());
         }
 
         for(const deal of this.newDealKeys){
             CSReporter.debug(deal);
-            expect.soft(dealsInfo).toContain(deal);
+            expect.soft(dealsInfo).toContain(deal.trimStart());
         } // TODO Should we save and record the deal titles and trust accounts for validation in the future?
         
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
@@ -966,7 +965,7 @@ export class RequestSteps{
         await this.requestSummaryPage.bpmInstanceIDLabel.waitForVisible();
         expect.soft(await this.requestSummaryPage.bpmInstanceIDValue.innerText()).toContain(RequestSteps.newBPMId.toString());
         for(const access of this.appAccesses){
-            expect.soft(companyInfo).toContain(access);
+            expect.soft(companyInfo).toContain(access.trimStart());
         }
          expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Verified that the new company data was shown in the request.');
@@ -985,7 +984,7 @@ export class RequestSteps{
 
         for (const newUser of RequestSteps.newUserComparisonData){
             for(const userData of newUser){
-                expect.soft(userInfo).toContain(userData);
+                expect.soft(userInfo).toContain(userData.trimStart());
             }      
         }
         
@@ -1033,16 +1032,16 @@ export class RequestSteps{
         const userInfo = (await userCard.getSummaryCardInfo()).sort();
 
         for(const access of this.appAccesses){
-            expect.soft(companyInfo).toContain(access);
+            expect.soft(companyInfo).toContain(access.trimStart());
         }
 
         for(const deal of this.newDealKeys){
-            expect.soft(dealsInfo).toContain(deal);
+            expect.soft(dealsInfo).toContain(deal.trimStart());
         }
 
         for (const newUser of RequestSteps.newUserComparisonData){
             for(const userData of newUser){
-                expect.soft(userInfo).toContain(userData);
+                expect.soft(userInfo).toContain(userData.trimStart());
             }      
         }
 
