@@ -125,13 +125,13 @@ export class TCASelectTasks extends CSBasePage {
     public readonly modifyCompanyApprovalsCheckbox!: CSWebElement;
 
     @CSGetElement({
-        xpath: "//span[@aria-label='Remove Deals']",
-        description: 'Remove Deals checkbox',
+        xpath: "//span[@aria-label='Remove Company Deals']",
+        description: 'Remove Company Deals checkbox',
         waitForVisible: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true
     })
-    public readonly removeDealsCheckbox!: CSWebElement;
+    public readonly removeCompanyDealsCheckbox!: CSWebElement;
 
     @CSGetElement({
         xpath: "//span[@aria-label='Disable Users']",
@@ -231,10 +231,10 @@ export class TCASelectTasks extends CSBasePage {
     }
 
     /***
-     * Clicks on the Removed Deals Checkbox
+     * Clicks on the Remove Company Deal Checkbox
      */
-    public async clickRemoveDealsCheckbox(){
-        await this.clickCheckbox(this.removeDealsCheckbox);
+    public async clickRemoveCompanyDealCheckbox(){
+        await this.clickCheckbox(this.removeCompanyDealsCheckbox);
     }
 
     /***

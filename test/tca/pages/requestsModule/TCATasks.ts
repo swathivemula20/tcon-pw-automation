@@ -6,6 +6,7 @@ import { TCARequestReview } from './TCARequestReview';
 import { CompanyInfoCard } from './cards/CompanyInfoCard';
 import { AddDealsCard } from './cards/AddDealsCard';
 import { AddUsersCard } from './cards/AddUsersCard';
+import { RemoveDealsCard } from './cards/RemoveDealsCard';
 import { ModifyUserCard } from './cards/ModifyUserCard';
 
 @CSPage('tca-request-tasks')
@@ -72,6 +73,15 @@ export class TCATasks extends CSBasePage {
         selfHeal: true
     })
     public readonly expandModifyCompany!: CSWebElement;
+
+     @CSGetElement({
+        xpath: "//*[@aria-label='Expand Remove Company Deals']",
+        description: 'Remove Company Deals Toggle',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly expandRemoveCompanyDeals!: CSWebElement;
 
     @CSGetElement({
         xpath: "//*[@aria-label='Expand Add Company Deals']",
@@ -184,6 +194,18 @@ export class TCATasks extends CSBasePage {
         await newCard.waitForPageReady();  
         return newCard;
     }
+
+    /***    
+     * Expands the Remove Deals section
+     * @returns an instance of the RemoveDealsCard page object for interactions with the card after expanding the section
+     */
+    public async clickExpandRemoveDeals(): Promise<RemoveDealsCard>{
+        await this.expandRemoveCompanyDeals.click();
+        CSReporter.info('Clicked on Expand Remove Company Deals to expand the section');
+        const removeDealsCard = new RemoveDealsCard();
+        await removeDealsCard.waitForPageLoad();   
+        return removeDealsCard;
+        }
 
     /***    
      * Expands the Add Users section
