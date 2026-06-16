@@ -14,6 +14,7 @@ import { TCARequestSummary } from "../pages/requestsModule/TCARequestSummary";
 import { AddUsersCard } from "../pages/requestsModule/cards/AddUsersCard";
 import { CTSDropDownUtility } from "../pages/utilities/CTS_DropDownUtility";
 import { RemoveDealsCard } from "../pages/requestsModule/cards/RemoveDealsCard";
+import { CTSTableUtility } from "../pages/utilities/CTSTableUtility";
 
 
 
@@ -453,8 +454,8 @@ export class RequestSteps{
         userData = userData.concat(this.appAccesses);
         CSReporter.debug("User data filled in with: " + userData);
         for(const dirtyAccess of this.appAccesses){
-            const appAccess = dirtyAccess.trim();   
-            this.toggleAccess(appAccess);
+            const appAccess = dirtyAccess.trim().trimStart();   
+            let table = new CTSTableUtility();
             CSReporter.debug(`Toggling Access ${appAccess} for the new user`);
             switch(appAccess){
                 case "Account Activity":
@@ -466,7 +467,7 @@ export class RequestSteps{
                     await this.addUsersCard.searchInputTextbox.waitForVisible();
                     // Selects all the available accounts for the user and saves
                     await this.addUsersCard.addAllButton.click();
-                    await this.addUsersCard.getAccessTable();
+                    table = await this.addUsersCard.getAccessTable();
                     break;
                 case "Account Statements":
                     // Expands the Account Statement Toggle and expands the details
@@ -477,7 +478,7 @@ export class RequestSteps{
                     await this.addUsersCard.searchInputTextbox.waitForVisible();
                     // Selects all the available accounts for the user and saves
                     await this.addUsersCard.addAllButton.click();
-                    await this.addUsersCard.getAccessTable();
+                    table = await this.addUsersCard.getAccessTable();
                     break;
                 case "Trade Settlement":
                     // Expands the Trade Settlement Toggle and expands the details
@@ -490,7 +491,7 @@ export class RequestSteps{
                     await this.addUsersCard.submitApproveAllRadioButton.waitForVisible();
                     await this.addUsersCard.submitApproveAllRadioButton.click();
                     await this.addUsersCard.addAllButton.click();
-                    await this.addUsersCard.getAccessTable();
+                    table = await this.addUsersCard.getAccessTable();
                     break;
                 case "Cash Movement":
                     // Expands the Cash Movement Toggle and expands the details
@@ -503,7 +504,7 @@ export class RequestSteps{
                     await this.addUsersCard.submitApproveAllRadioButton.waitForVisible();
                     await this.addUsersCard.submitApproveAllRadioButton.click();
                     await this.addUsersCard.addAllButton.click();
-                    await this.addUsersCard.getAccessTable();
+                    table = await this.addUsersCard.getAccessTable();
                     break;
                 case "CLO-ABL Direct":
                     // Expands the CLO-ABL Direct Toggle and expands the details
@@ -516,7 +517,7 @@ export class RequestSteps{
                     await this.addUsersCard.viewOnlyRadioButton.waitForVisible();
                     await this.addUsersCard.viewOnlyRadioButton.click();
                     await this.addUsersCard.addAllButton.click();
-                    await this.addUsersCard.getAccessTable();
+                    table = await this.addUsersCard.getAccessTable();
                     break;
                 case "Mortgage Document Custody emBTRUST":
                     // Expands the Mortgage Document Custody embTrust Toggle and expands the details
@@ -527,7 +528,7 @@ export class RequestSteps{
                     await this.addUsersCard.searchInputTextbox.waitForVisible();
                     // Add all available Deals
                     await this.addUsersCard.addAllButton.click();
-                    await this.addUsersCard.getAccessTable();
+                    table = await this.addUsersCard.getAccessTable();
                     break;
                 case "Asset Backed Document Custody emBTRUST":
                     // Expands the Asset Backed Document Custody embTrust Toggle and expands the details
@@ -538,7 +539,7 @@ export class RequestSteps{
                     await this.addUsersCard.searchInputTextbox.waitForVisible();
                     // Add all available Deals
                     await this.addUsersCard.addAllButton.click();
-                    await this.addUsersCard.getAccessTable();
+                    table = await this.addUsersCard.getAccessTable();
                     break;
                 case "Future Module A no accounts":
                     // Expands the Future Module A Toggle and expands the details
@@ -556,7 +557,7 @@ export class RequestSteps{
                     await this.addUsersCard.searchInputTextbox.waitForVisible();
                     // Selects all the available accounts for the user and saves
                     await this.addUsersCard.addAllButton.click();
-                    await this.addUsersCard.getAccessTable();
+                    table = await this.addUsersCard.getAccessTable();
                     break;
                 default:
                     throw new Error(`Access type ${appAccess} not available.`);
@@ -568,6 +569,16 @@ export class RequestSteps{
         await this.addUsersCard.addUserButton.highlight();
         
         RequestSteps.newUserComparisonData.push(userData);
+    }
+
+    @CSBDDStepDef("I search for the {string} in the active application access search field")
+    async searchItemInAppAccess(item: string){
+        await this.addUsersCard.addSpecificTrustAccount(item);
+    }
+
+    @CSBDDStepDef("I remove the first item from the active application access")
+    async removeFirstItemFromAppAccessAndSave(){
+        await this.addUsersCard.removeFirstTrustAccount();
     }
     
     @CSBDDStepDef("I disable the {string} access for the company")
@@ -626,31 +637,6 @@ export class RequestSteps{
         }
     }
 
-    @CSBDDStepDef("I click on Next to navigate to the Review page")
-    async clickNextToNavigateToReviewPage(){
-        CSReporter.debug(`Clicking on Next to navigate to the Review page`);
-        this.requestReviewPage = await this.requestTasksPage.clickNextButton();
-        CSReporter.pass(`Navigated to the Review page successfully after clicking Next.`);
-    }
-
-
-    @CSBDDStepDef("Add new trust accounts to the user and click on save")
-    async addNewTrustAccountsToUserAndClickOnSave(){
-        CSReporter.debug(`Adding new trust accounts to the user and clicking on save`);
-        await this.requestTasksPage.expandAddUsers.click();
-        CSReporter.info('Clicked on Expand Add Users to expand the section');
-        this.addUsersCard = new AddUsersCard();
-        await this.addUsersCard.waitForPageLoad(); 
-        await this.addUsersCard.editUserButton.waitForVisible();
-        await this.addUsersCard.editUserButton.click();
-        CSReporter.pass(`Clicked on Edit User button to edit the user details.`);
-        await this.addUsersCard.addAllButton.click();
-        await this.addUsersCard.getAccessTable();
-        await this.addUsersCard.clickSaveButton();
-        CSReporter.pass(`Added new trust accounts to the user and clicked on save successfully.`);
-      
-    }
-
        @CSBDDStepDef("Change user name and click on save")
     async changeUserNameAndClickOnSave(){
         CSReporter.debug(`Changing user name and clicking on save`);
@@ -674,6 +660,89 @@ export class RequestSteps{
         await this.overwriteNewUserComparisonData(oldFirstName, newFirstName);
         await this.overwriteNewUserComparisonData(`${oldFirstName} ${oldLastName} | ${oldUsername}`, `${newFirstName} ${oldLastName} | ${oldUsername}`);
         CSReporter.pass(`Changed user name and removed first trust account, then clicked on save successfully.`);
+      
+    }
+
+   @CSBDDStepDef("I change the Relationship Manager to {string} and click on save")
+    async modifyCompanyRelationshipManager(relationshipManager: string){
+        await this.requestTasksPage.expandAddCompany.waitForVisible();
+        await this.requestTasksPage.expandAddCompany.click();
+        CSReporter.pass(`Expanded the Add Company card successfully.`);
+        await this.requestTasksPage.editButton.waitForVisible();
+        await this.requestTasksPage.editButton.click();
+        CSReporter.pass(`Clicked on Edit button to edit the company details.`);
+        this.newCompanyInfo.push(await this.companyInfoCard.companyNameTextBoxBy.inputValue());
+        await this.companyInfoCard.clearRelationshipManager();
+        CSReporter.debug(`Selecting ${relationshipManager} as the Relationship Manager`);
+        const dropdown = await this.companyInfoCard.inputRelationshipManagerText(relationshipManager.trim());
+        expect(dropdown.dropdownRoot.isVisible).toBeTruthy();
+        await dropdown.selectOption(relationshipManager.trim());
+        CSReporter.pass(`Selected ${relationshipManager} as the Relationship Manager successfully.`);
+        CSReporter.info(this.newCompanyInfo.toString());
+        this.newCompanyInfo.push((await this.companyInfoCard.relationshipManagerTextBoxBy.inputValue()).split('(')[0].trim());
+        await this.companyInfoCard.clickSaveButton();
+        CSReporter.pass(`Saved the changes to the company info successfully.`);
+        CSReporter.pass("Navigated back to the Request page after clicking on the back button.");
+    }
+
+      @CSBDDStepDef("I change the details for the company and click on save")
+    async modifyCompanyDetailsAndSave(){
+        await this.requestTasksPage.expandModifyCompany.waitForVisible();
+        await this.requestTasksPage.expandModifyCompany.click();
+        CSReporter.pass(`Expanded the Modify Company card successfully.`);
+        await this.companyInfoCard.inputCompanyName(faker.company.name());
+        this.newCompanyInfo.push(await this.companyInfoCard.companyNameTextBoxBy.inputValue());
+        await this.companyInfoCard.clearRelationshipManager();
+            await this.companyInfoCard.relationshipManagerTextBoxBy.type(faker.string.alpha(1));
+        await this.companyInfoCard.selectRelationshipManagerFromDropDown();
+        await this.companyInfoCard.accessMortgageDocumentCustodyemBTRUSTBy.click();
+        await this.companyInfoCard.clickSaveButton();
+        CSReporter.pass(`Saved the changes to the company info successfully.`);
+        CSReporter.pass("Navigated back to the Request page after clicking on the back button.");
+    }
+
+    @CSBDDStepDef("I modify the details for the Modify company and click on save")
+    async modifyDetailsForModifyCompanyAndSave(){
+        await this.requestTasksPage.expandModifyCompany.waitForVisible();
+        await this.requestTasksPage.expandModifyCompany.click();
+        CSReporter.pass(`Expanded the Modify Company card successfully.`);
+        await this.requestTasksPage.editButton.waitForVisible();
+        await this.requestTasksPage.editButton.click();
+        CSReporter.pass(`Clicked on Edit button to edit the company details.`);
+        await this.companyInfoCard.inputCompanyName(faker.company.name());
+        this.newCompanyInfo.push(await this.companyInfoCard.companyNameTextBoxBy.inputValue());
+        await this.companyInfoCard.clearRelationshipManager();
+            await this.companyInfoCard.relationshipManagerTextBoxBy.type(faker.string.alpha(1));
+        await this.companyInfoCard.selectRelationshipManagerFromDropDown();
+        await this.companyInfoCard.accessMortgageDocumentCustodyemBTRUSTBy.click();
+        await this.companyInfoCard.companySaveButtonBy.click();
+        await this.companyInfoCard.clickOKButtonOnModal();
+        CSReporter.pass(`Saved the changes to the company info successfully.`);
+        CSReporter.pass("Navigated back to the Request page after clicking on the back button.");
+    }
+
+    @CSBDDStepDef("I click on Next to navigate to the Review page")
+    async clickNextToNavigateToReviewPage(){
+        CSReporter.debug(`Clicking on Next to navigate to the Review page`);
+        this.requestReviewPage = await this.requestTasksPage.clickNextButton();
+        CSReporter.pass(`Navigated to the Review page successfully after clicking Next.`);
+    }
+
+
+    @CSBDDStepDef("Add new trust accounts to the user and click on save")
+    async addNewTrustAccountsToUserAndClickOnSave(){
+        CSReporter.debug(`Adding new trust accounts to the user and clicking on save`);
+        await this.requestTasksPage.expandAddUsers.click();
+        CSReporter.info('Clicked on Expand Add Users to expand the section');
+        this.addUsersCard = new AddUsersCard();
+        await this.addUsersCard.waitForPageLoad(); 
+        await this.addUsersCard.editUserButton.waitForVisible();
+        await this.addUsersCard.editUserButton.click();
+        CSReporter.pass(`Clicked on Edit User button to edit the user details.`);
+        await this.addUsersCard.addAllButton.click();
+        await this.addUsersCard.getAccessTable();
+        await this.addUsersCard.clickSaveButton();
+        CSReporter.pass(`Added new trust accounts to the user and clicked on save successfully.`);
       
     }
 
@@ -1133,45 +1202,6 @@ export class RequestSteps{
         CSReporter.pass("Navigated back to the Request page after clicking on the back button.");
     }
 
-
-   @CSBDDStepDef("I change the Relationship Manager to {string} and click on save")
-    async modifyCompanyRelationshipManager(relationshipManager: string){
-        await this.requestTasksPage.expandAddCompany.waitForVisible();
-        await this.requestTasksPage.expandAddCompany.click();
-        CSReporter.pass(`Expanded the Add Company card successfully.`);
-        await this.requestTasksPage.editButton.waitForVisible();
-        await this.requestTasksPage.editButton.click();
-        CSReporter.pass(`Clicked on Edit button to edit the company details.`);
-        this.newCompanyInfo.push(await this.companyInfoCard.companyNameTextBoxBy.inputValue());
-        await this.companyInfoCard.clearRelationshipManager();
-        CSReporter.debug(`Selecting ${relationshipManager} as the Relationship Manager`);
-        const dropdown = await this.companyInfoCard.inputRelationshipManagerText(relationshipManager.trim());
-        expect(dropdown.dropdownRoot.isVisible).toBeTruthy();
-        await dropdown.selectOption(relationshipManager.trim());
-        CSReporter.pass(`Selected ${relationshipManager} as the Relationship Manager successfully.`);
-        CSReporter.info(this.newCompanyInfo.toString());
-        this.newCompanyInfo.push((await this.companyInfoCard.relationshipManagerTextBoxBy.inputValue()).split('(')[0].trim());
-        await this.companyInfoCard.clickSaveButton();
-        CSReporter.pass(`Saved the changes to the company info successfully.`);
-        CSReporter.pass("Navigated back to the Request page after clicking on the back button.");
-    }
-
-      @CSBDDStepDef("I change the details for the company and click on save")
-    async modifyCompanyDetailsAndSave(){
-        await this.requestTasksPage.expandModifyCompany.waitForVisible();
-        await this.requestTasksPage.expandModifyCompany.click();
-        CSReporter.pass(`Expanded the Modify Company card successfully.`);
-        await this.companyInfoCard.inputCompanyName(faker.company.name());
-        this.newCompanyInfo.push(await this.companyInfoCard.companyNameTextBoxBy.inputValue());
-        await this.companyInfoCard.clearRelationshipManager();
-            await this.companyInfoCard.relationshipManagerTextBoxBy.type(faker.string.alpha(1));
-        await this.companyInfoCard.selectRelationshipManagerFromDropDown();
-        await this.companyInfoCard.accessMortgageDocumentCustodyemBTRUSTBy.click();
-        await this.companyInfoCard.clickSaveButton();
-        CSReporter.pass(`Saved the changes to the company info successfully.`);
-        CSReporter.pass("Navigated back to the Request page after clicking on the back button.");
-    }
-
     @CSBDDStepDef("I select {string} as the Request Status")
     async selectSearchStatus(statusName: string){
         CSReporter.debug(`Entering ${statusName} as the Request Status`);
@@ -1436,32 +1466,6 @@ export class RequestSteps{
                 break;
 
         }        
-
-
     }
-
-        @CSBDDStepDef("I modify the details for the Modify company and click on save")
-    async modifyDetailsForModifyCompanyAndSave(){
-        await this.requestTasksPage.expandModifyCompany.waitForVisible();
-        await this.requestTasksPage.expandModifyCompany.click();
-        CSReporter.pass(`Expanded the Modify Company card successfully.`);
-        await this.requestTasksPage.editButton.waitForVisible();
-        await this.requestTasksPage.editButton.click();
-        CSReporter.pass(`Clicked on Edit button to edit the company details.`);
-        await this.companyInfoCard.inputCompanyName(faker.company.name());
-        this.newCompanyInfo.push(await this.companyInfoCard.companyNameTextBoxBy.inputValue());
-        await this.companyInfoCard.clearRelationshipManager();
-            await this.companyInfoCard.relationshipManagerTextBoxBy.type(faker.string.alpha(1));
-        await this.companyInfoCard.selectRelationshipManagerFromDropDown();
-        await this.companyInfoCard.accessMortgageDocumentCustodyemBTRUSTBy.click();
-        await this.companyInfoCard.companySaveButtonBy.click();
-        await this.companyInfoCard.clickOKButtonOnModal();
-        CSReporter.pass(`Saved the changes to the company info successfully.`);
-        CSReporter.pass("Navigated back to the Request page after clicking on the back button.");
-    }
-
-
-
-
 
 }
