@@ -162,16 +162,28 @@ export class CTSTableUtility extends CSBasePage {
      */
     public async isColumnNameInHeader(columnName: string): Promise<number> {
         const headerLocator = (await this.tableHeaderCell.getLocatorInfo()).selectorValue;
-        const headerElements = await this.baseWebElementRoot.locator(headerLocator).all();  
-        
-        CSReporter.info("Looking for a header with the name: " + columnName);
-        for (let i = 0; i < headerElements.length; i++) {
-            const elementText = (await headerElements[i].innerText()).trim();
-            CSReporter.info("Found header with the name: " + elementText + " at column number: " + i);
-            if (elementText.includes(columnName)) {
-                return i;
+        const attempts = 3;
+        const retryDelay = 1000;
+
+        for (let attempt = 1; attempt <= attempts; attempt++) {
+            const headerElements = await this.baseWebElementRoot.locator(headerLocator).all();
+
+            CSReporter.info("Looking for a header with the name: " + columnName);
+            for (let i = 0; i < headerElements.length; i++) {
+                const elementText = (await headerElements[i].innerText()).trim();
+                CSReporter.info("Found header with the name: " + elementText + " at column number: " + i);
+                if (elementText.includes(columnName)) {
+                    return i;
+                }
+            }
+
+            if (attempt < attempts) {
+                CSReporter.info(`Could not find header ${columnName} on attempt ${attempt}/${attempts}. Retrying.`);
+                await this.waitForPageReady();
+                await this.page.waitForTimeout(retryDelay);
             }
         }
+
         return -1;
     }
 
