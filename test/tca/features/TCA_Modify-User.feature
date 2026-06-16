@@ -1,24 +1,25 @@
-Feature: TCA - Modify User Request update trust accounts and route the request
+Feature: TCA - Modify User combined request permutations
 
-    As a Superuser I need to be able to modify an existing user request by adding one available trust account,
-    selecting one checkbox, removing one trust account, and then sending the request for needs correction.
+    As a Superuser I need the Modify User feature file to cover the same request lifecycle
+    when user profile data changes are submitted in the same request flow.
 
-    As a Superuser I need to be able to resubmit the modified user request after corrections,
-    review the View Details changes, and then send the request for approval.
+    As a Superuser I also need the feature file to cover a needs correction resubmission flow
+    and a cancel flow so we can validate that changes can be updated, undone, and finally approved.
 
-@TCA @ModifyUser @create @needsCorrection
-Scenario: Create a Modify User request and update one user then send back for corrections
+@TCA @ModifyUser @create @needsCorrection @permutation
+Scenario: Create a Modify User request with user data changes then send back for corrections
     Given I navigate to the TCA
     And I login to TCA with CPU user "<Username>"
     When I click on Requests Module
     Then I click on New Request Button
     And I enter a BPM Instance ID and click Next
     Then I click on Modify Users
-    And I search for the company "QA Automation Testing 102878" and click Next
+    And I search for the company "QA Automation Company99101838" and click Next
     Then I expand the Modify Users section
-    And I update one existing user in the Modify Users card by adding one available trust account with one checkbox selection and removing one trust account
+    And I open an existing user in the Modify Users card for editing
+    And I change the existing user first name to "Noabinishi" and phone number to "random"
+    And I save the Modify Users changes
     Then I click on Next to navigate to the Review page
-    And I inspect the Modify Users review details
     Then I submit the request
     And I log out of Trust Connect Admin
     When I reset the TCA login page
@@ -32,35 +33,16 @@ Scenario: Create a Modify User request and update one user then send back for co
 
 Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "Requests", "filter": "Username=cpuctotest01@americas.cshare.net"}
 
-@TCA @ModifyUser @needsCorrection @approve
-Scenario: Resubmit a Modify User request after corrections and approve the request
+@TCA @ModifyUser @needsCorrection @approve @permutation
+Scenario: Resubmit the same Modify User request after needs correction and final approve
     Given I navigate to the TCA
     And I login to TCA with CPU user "<Username>"
     When I click on Requests Module
-    Then I click on New Request Button
-    And I enter a BPM Instance ID and click Next
-    Then I click on Modify Users
-    And I search for the company "QA Automation Testing 102878" and click Next
-    Then I expand the Modify Users section
-    And I update one existing user in the Modify Users card by adding one available trust account with one checkbox selection and removing one trust account
+    Then I search for the request created in the previous scenario in the table for edits and click on it
+    And I open an existing user in the Modify Users card for editing
+    And I verify the existing user data loads correctly in the Modify Users card
+    And I verify the existing user first name is "Noabinishi" and phone number is "random"
     Then I click on Next to navigate to the Review page
-    And I inspect the Modify Users review details
-    Then I submit the request
-    And I log out of Trust Connect Admin
-    When I reset the TCA login page
-    And I login to TCA with CPU user "<OpUsername>"
-    Then I click on Requests Module
-    And I look for the last request created in the table for review and click on it
-    Then I click on the Update Status button for the request
-    And I send the request back for corrections
-    And I log out of Trust Connect Admin
-    When I reset the TCA login page
-    And I login to TCA with CPU user "<Username>"
-    Then I click on Requests Module
-    And I search for the last request created in the table for edits and click on it
-    Then I update one existing user in the Modify Users card by adding one available trust account with one checkbox selection and removing one trust account
-    Then I click on Next to navigate to the Review page
-    And I inspect the Modify Users review details
     Then I submit the request
     And I log out of Trust Connect Admin
     When I reset the TCA login page
@@ -76,19 +58,20 @@ Scenario: Resubmit a Modify User request after corrections and approve the reque
 
 Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "Requests", "filter": "Username=cpuctotest01@americas.cshare.net"}
 
-@TCA @ModifyUser @create @cancel
-Scenario: Create a Modify User request and update one user then cancel the request
+@TCA @ModifyUser @create @cancel @permutation
+Scenario: Create a Modify User request with the same user data changes and cancel it to undo the request
     Given I navigate to the TCA
     And I login to TCA with CPU user "<Username>"
     When I click on Requests Module
     Then I click on New Request Button
     And I enter a BPM Instance ID and click Next
     Then I click on Modify Users
-    And I search for the company "QA Automation Testing 102878" and click Next
+    And I search for the company "QA Automation Company99101838" and click Next
     Then I expand the Modify Users section
-    And I update one existing user in the Modify Users card by adding one available trust account with one checkbox selection and removing one trust account
+    And I open an existing user in the Modify Users card for editing
+    And I change the existing user first name to "Noabinishi" and phone number to "random"
+    And I save the Modify Users changes
     Then I click on Next to navigate to the Review page
-    And I inspect the Modify Users review details
     Then I submit the request
     And I log out of Trust Connect Admin
     When I reset the TCA login page

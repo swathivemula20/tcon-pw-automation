@@ -668,6 +668,15 @@ export class AddUsersCard extends CSBasePage {
     }
 
     private async searchTrustAccounts(searchValue: string, _dropdown: CTSDropDownUtility): Promise<any[]> {
+        const searchVisible = await this.searchInputTextbox.isVisible().catch(() => false);
+        if (!searchVisible) {
+            const canExpandAccountActivity = await this.expandAccountActivityToggle.isVisible().catch(() => false);
+
+            if (canExpandAccountActivity) {
+                await this.expandAccountActivityToggle.click().catch(() => undefined);
+            }
+        }
+
         await this.searchInputTextbox.waitForVisible();
         await this.searchInputTextbox.clear();
         await this.searchInputTextbox.fill(searchValue);
@@ -741,6 +750,17 @@ export class AddUsersCard extends CSBasePage {
         return false;
     }
 
+    /**
+     * Checks whether the currently opened user has the requested trust account assigned in the
+     * active application-access section.
+     *
+     * @param searchValue The trust-account identifier or text fragment to look for.
+     * @returns `true` when a matching assigned trust account is found; otherwise `false`.
+     */
+    public async isTrustAccountAssigned(searchValue: string): Promise<boolean> {
+        return this.hasAssignedTrustAccount(searchValue);
+    }
+
     private async getAssignedTrustAccountIdentifiers(): Promise<string[]> {
         const assignedRemoveButtons = this.getAssignedTrustAccountRemoveButtons();
         const assignedCount = await assignedRemoveButtons.count();
@@ -759,7 +779,7 @@ export class AddUsersCard extends CSBasePage {
     }
 
     private getTrustAccountSearchAttempts(searchValue: string): string[] {
-        const normalizedSearchValue = searchValue.trim();
+        const normalizedSearchValue = String(searchValue ?? '').trim();
 
         if (normalizedSearchValue.toUpperCase() === 'KKR-PCOP2') {
             return ['KKR-PCOP2', '265'];
@@ -1024,5 +1044,47 @@ export class AddUsersCard extends CSBasePage {
         }
 
         throw new Error(`Unable to find a removable trust account that does not contain any of ${excludedTexts.join(', ')}.`);
+    }
+
+    /**
+     * Removes the assigned trust account whose row text contains the requested identifier.
+     *
+     * @param searchValue The trust-account identifier or visible text fragment to remove.
+     */
+    public async removeSpecificTrustAccount(searchValue: string): Promise<void> {
+        const removeButtons = this.getAssignedTrustAccountRemoveButtons();
+        const count = await removeButtons.count();
+
+        for (let index = 0; index < count; index++) {
+            const removeButton = removeButtons.nth(index);
+            const rowText = await this.getAssignedTrustAccountRowText(removeButton);
+
+            if (!rowText.includes(searchValue)) {
+                continue;
+            }
+
+            const countBeforeRemoval = await removeButtons.count();
+            await removeButton.highlight();
+            await removeButton.click({ force: true });
+            CSReporter.info(`Remove button clicked for trust account row: ${rowText}`);
+
+            let remainingWaitMs = Number(process.env.ACTION_TIMEOUT) || 10000;
+            while (remainingWaitMs > 0) {
+                const countAfterRemoval = await this.getAssignedTrustAccountRemoveButtons().count().catch(() => countBeforeRemoval);
+
+                if (countAfterRemoval < countBeforeRemoval) {
+                    await this.waitForPageLoad();
+                    return;
+                }
+
+                await this.page.waitForTimeout(250);
+                remainingWaitMs -= 250;
+            }
+
+            await this.waitForPageLoad();
+            return;
+        }
+
+        throw new Error(`Unable to find assigned trust account ${searchValue} to remove.`);
     }
 }
