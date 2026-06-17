@@ -4,7 +4,7 @@ As a QA engineer
 I want to verify the Client Inquiry page is loaded as expected
 So that a new user can view all the expected options on the page
 
-@smoke @displayvalidation @tcw
+@smoke @displayvalidation @tcw @TestPlanId:94970 @TestSuiteId:521767 @TestCaseId:521776
 Scenario: Verify that TCW user can navigate to the Client Inquiry Page
 Given I navigate to the TCW
 And I dismiss the pre-login Public News pop-up if it exists

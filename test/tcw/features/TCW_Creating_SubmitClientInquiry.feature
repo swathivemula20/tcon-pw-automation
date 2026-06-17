@@ -4,7 +4,7 @@ As a QA engineer
 I want to verify the TCW_Creating_SubmitClientInquiry is loaded as expected
 So that users can view all the expected options and data on the page
 
-@smoke @SubmitClientInquiry @tcw
+@smoke @SubmitClientInquiry @tcw @TestPlanId:94970 @TestSuiteId:521767 @TestCaseId:521772
 Scenario Outline: Create a Client Inquiry Submission
 Given I navigate to the TCW
 And I dismiss the pre-login Public News pop-up if it exists

@@ -20,7 +20,7 @@ Feature: TCA Admin Validate Help Content Text
 
  Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "TrustConnect", "filter": "Role=Superuser"}
 
-  @TCA @DeleteAdminHelpContent 
+  @TCA @DeleteAdminHelpContent @TestPlanId:94970 @TestSuiteId:185541 @TestCaseId:239412
   Scenario: Deleting the Help Content in TCA and Validate the Help Content with text is not displayed in TCW PreLogin
     Given I navigate to the TCA
     And I login to TCA with CPU user "<Username>"

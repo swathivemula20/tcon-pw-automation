@@ -4,7 +4,7 @@ Feature: TCW Login Feature
   I want to verify the login functionality works correctly
   So that users can access the application securely
 
-  @smoke @login
+  @smoke @login @TestPlanId:94970 @TestSuiteId:185541 @TestCaseId:190153
   Scenario Outline: Verify that a user can login successfully to TCW
     Given I navigate to the TCW
     And I dismiss the pre-login Public News pop-up if it exists

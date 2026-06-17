@@ -4,7 +4,7 @@ As a QA engineer
 I want to verify the TCW_Client Inquiries Display Validation is loaded as expected
 So that users can view all the expected options and data on the page
 
-@smoke @displayvalidation @tcw
+@smoke @displayvalidation @tcw @TestPlanId:94970 @TestSuiteId:521767 @TestCaseId:521773
 Scenario Outline: Verify that Client Inquires is displayed as expected for TCW
 Given I navigate to the TCW
 And I dismiss the pre-login Public News pop-up if it exists
@@ -21,7 +21,7 @@ And I click on Submit and Inquiry button
 Examples: {"type": "excel", "source": "test/tcw/data/TCWTestData.xlsx", "sheet": "Credentials Testing", "filter":"Username=tccmma09"}
 
 # --- TABLE PRESENCE ---
-@smoke @displayvalidation @tcw
+@smoke @displayvalidation @tcw @TestPlanId:94970 @TestSuiteId:521767 @TestCaseId:521775
 Scenario Outline: Verifying the table does exist
 Given I navigate to the TCW
 And I dismiss the pre-login Public News pop-up if it exists
@@ -36,7 +36,7 @@ Examples: {"type": "excel", "source": "test/tcw/data/TCWTestData.xlsx", "sheet":
 
 
   # --- HEADERS (order + presence) ---
-  @headers
+  @headers @TestPlanId:94970 @TestSuiteId:521767 @TestCaseId:521775
   Scenario Outline: Table headers are displayed in the correct order
   Given I navigate to the TCW
 And I dismiss the pre-login Public News pop-up if it exists

@@ -4,7 +4,7 @@ Feature: TCW Homepage Validation Feature
   I want to verify the home page is loaded as expected
   So that users can view all the expected options and data on the page
 
-  @smoke @displayvalidation @tcw
+  @smoke @displayvalidation @tcw @TestPlanId:94970 @TestSuiteId:181211 @TestCaseId:191734
   Scenario: Verify that the home page is displayed as expected for TCW
     Given I navigate to the TCW
     And I dismiss the pre-login Public News pop-up if it exists

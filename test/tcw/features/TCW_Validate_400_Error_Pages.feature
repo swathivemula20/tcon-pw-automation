@@ -3,7 +3,7 @@ Feature: TCW Validate 400 Pages Feature
 As a QA engineer
 I want to verify the 400 pages are displayed as expected
 
-@smoke @displayvalidation @tcw
+@smoke @displayvalidation @tcw @TestPlanId:94970 @TestSuiteId:575123 @TestCaseId:575140 @TestCaseId:575141
 Scenario: Verify the 400 pages display correctly
 Given I navigate to the TCW
 And I dismiss the pre-login Public News pop-up if it exists
