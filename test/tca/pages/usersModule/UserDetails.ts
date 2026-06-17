@@ -337,6 +337,7 @@ export class UserDetails extends CSBasePage {
      * @returns A CTSTableUtility object to interact with
      */
     public async getAppAccessTable(): Promise<CTSTableUtility> {
+        await this.tableUtility.waitOneSecond();
         await this.tableUtility.waitForPageReady();
         return this.tableUtility;
     }

@@ -104,7 +104,7 @@ export class CTSTableUtility extends CSBasePage {
         CSReporter.debug("Waiting for the table to be ready for interactions. Checking for rows under the root: " + this.baseWebElementRoot);
         const emptyElement = this.baseWebElementRoot.locator(this.tableEmptyWarning);
         const element = this.baseWebElementRoot.locator(this.tableRow);
-        const emptyStateTimeout = Number(process.env.EXPECT_TIMEOUT) || 10000;
+        const emptyStateTimeout = Number(process.env.ACTION_TIMEOUT) || 10000;
         const rowTimeout = Number(process.env.ACTION_TIMEOUT) || 10000;
 
         try {
@@ -113,9 +113,12 @@ export class CTSTableUtility extends CSBasePage {
         } catch (error) {
             CSReporter.info("Error occurred while waiting for the table to be ready for interactions. This could be because the empty table warning was not found, which means the table might not be empty. Error details: " + error);
         }
-
-        CSReporter.debug("Waiting for the table rows to be visible for: " + element);
-        await element.first().waitFor({ state: 'visible', timeout: rowTimeout });
+        let i = 0;
+        do {
+            await element.first().waitFor({ state: 'visible', timeout: rowTimeout });
+            await this.waitOneSecond();
+            i++;
+        } while (i < (Number(process.env.MAX_RETRIES) || 3) && (await element.count()) === 0); // Retry if no rows are found
     }
 
     /**
