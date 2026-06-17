@@ -3,7 +3,7 @@ Feature: TCA New Company Requests
     As a Superuser I need to be able to create a new Company
     and assign Deals so that other applications can work downstream.
 
-@smoke @company @deal @create
+@smoke @company @deal @create @TestPlanId:94970 @TestSuiteId:136830 @TestCaseId:185965
 Scenario: Create a New Company with Deals
     Given I navigate to the TCA
     And I login to TCA with CPU user "<Username>"
@@ -34,7 +34,7 @@ Scenario: Create a New Company with Deals
 
 Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "Requests", "filter": "Username=cpuctotest01@americas.cshare.net"}
 
-@smoke @company @deal @create
+@smoke @company @deal @create @TestPlanId:94970 @TestSuiteId:136830 @TestCaseId:175145
 Scenario: Create a New Company with Deals and Send back for Corrections
     Given I navigate to the TCA
     And I login to TCA with CPU user "<Username>"
@@ -65,7 +65,7 @@ Scenario: Create a New Company with Deals and Send back for Corrections
 
 Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "Requests", "filter": "Username=cpuctotest01@americas.cshare.net"}
 
-@smoke @company @deal @create
+@smoke @company @deal @create @TestPlanId:94970 @TestSuiteId:136830 @TestCaseId:185965
 Scenario: Create a New Company with Deals and Cancel the request
     Given I navigate to the TCA
     And I login to TCA with CPU user "<Username>"
