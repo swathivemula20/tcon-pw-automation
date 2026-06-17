@@ -515,7 +515,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly addSelectedButton!: CSWebElement;
     
     @CSGetElement({
-        css: ".ctsjv-expandable--expanded div:nth-of-type(1) > .ctsjv-radio-button",
+        css: ".text-dark .ctsjv-expandable--expanded div:nth-of-type(1) > .ctsjv-radio-button",
         description: 'View Only radio button',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -524,7 +524,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly viewOnlyRadioButton!: CSWebElement;
     
     @CSGetElement({
-        css: ".ctsjv-expandable--expanded div:nth-of-type(1) > .ctsjv-radio-button label",
+        css: ".text-dark .ctsjv-expandable--expanded div:nth-of-type(1) > .ctsjv-radio-button label",
         description: 'View Only radio button',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -533,7 +533,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly viewOnlyRadioLabel!: CSWebElement;
     
     @CSGetElement({
-        css: ".ctsjv-expandable--expanded div:nth-of-type(1) > .ctsjv-radio-button + p",
+        css: ".text-dark .ctsjv-expandable--expanded div:nth-of-type(1) > .ctsjv-radio-button + p",
         description: 'View Only radio button',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -542,7 +542,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly viewOnlyRadioDescription!: CSWebElement;
     
     @CSGetElement({
-        css: ".ctsjv-expandable--expanded div:nth-of-type(2) > .ctsjv-radio-button",
+        css: ".text-dark .ctsjv-expandable--expanded div:nth-of-type(2) > .ctsjv-radio-button",
         description: 'Submit Only radio button',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -551,7 +551,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly submitOnlyRadioButton!: CSWebElement;
     
     @CSGetElement({
-        css: ".ctsjv-expandable--expanded div:nth-of-type(2) > .ctsjv-radio-button label",
+        css: ".text-dark .ctsjv-expandable--expanded div:nth-of-type(2) > .ctsjv-radio-button label",
         description: 'Submit Only radio button',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -560,7 +560,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly submitOnlyRadioLabel!: CSWebElement;
     
     @CSGetElement({
-        css: ".ctsjv-expandable--expanded div:nth-of-type(2) > .ctsjv-radio-button + p",
+        css: ".text-dark .ctsjv-expandable--expanded div:nth-of-type(2) > .ctsjv-radio-button + p",
         description: 'Submit Only radio button',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -569,7 +569,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly submitOnlyRadioDescription!: CSWebElement;
     
     @CSGetElement({
-        css: ".ctsjv-expandable--expanded div:nth-of-type(3) > .ctsjv-radio-button",
+        css: ".text-dark .ctsjv-expandable--expanded div:nth-of-type(3) > .ctsjv-radio-button",
         description: 'Submit Approve - All radio button',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -578,7 +578,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly submitApproveAllRadioButton!: CSWebElement;
     
     @CSGetElement({
-        css: ".ctsjv-expandable--expanded div:nth-of-type(3) > .ctsjv-radio-button label",
+        css: ".text-dark .ctsjv-expandable--expanded div:nth-of-type(3) > .ctsjv-radio-button label",
         description: 'Submit Approve - All radio button',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -587,7 +587,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly submitApproveAllRadioLabel!: CSWebElement;
     
     @CSGetElement({
-        css: ".ctsjv-expandable--expanded div:nth-of-type(3) > .ctsjv-radio-button + p",
+        css: ".text-dark .ctsjv-expandable--expanded div:nth-of-type(3) > .ctsjv-radio-button + p",
         description: 'Submit Approve - All radio button',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -596,7 +596,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly submitApproveAllRadioDescription!: CSWebElement;
     
     @CSGetElement({
-        css: ".ctsjv-expandable--expanded div:nth-of-type(4) > .ctsjv-radio-button",
+        css: ".text-dark .ctsjv-expandable--expanded div:nth-of-type(4) > .ctsjv-radio-button",
         description: 'Submit Approve - Others radio button',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -605,7 +605,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly submitApproveOthersRadioButton!: CSWebElement;
     
     @CSGetElement({
-        css: ".ctsjv-expandable--expanded div:nth-of-type(4) > .ctsjv-radio-button label",
+        css: ".text-dark .ctsjv-expandable--expanded div:nth-of-type(4) > .ctsjv-radio-button label",
         description: 'Submit Approve - Others radio button',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -614,7 +614,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly submitApproveOthersRadioLabel!: CSWebElement;
     
     @CSGetElement({
-        css: ".ctsjv-expandable--expanded div:nth-of-type(4) > .ctsjv-radio-button + p",
+        css: ".text-dark .ctsjv-expandable--expanded div:nth-of-type(4) > .ctsjv-radio-button + p",
         description: 'Submit Approve - Others radio button',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -623,7 +623,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly submitApproveOthersRadioDescription!: CSWebElement;
     
     @CSGetElement({
-        css: ".ctsjv-expandable--expanded div:nth-of-type(5) > .ctsjv-radio-button",
+        css: ".text-dark .ctsjv-expandable--expanded div:nth-of-type(5) > .ctsjv-radio-button",
         description: 'Approve Only radio button',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -632,7 +632,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly approveOnlyRadioButton!: CSWebElement;
     
     @CSGetElement({
-        css: ".ctsjv-expandable--expanded div:nth-of-type(5) > .ctsjv-radio-button label",
+        css: ".text-dark .ctsjv-expandable--expanded div:nth-of-type(5) > .ctsjv-radio-button label",
         description: 'Approve Only radio button',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -641,7 +641,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly approveOnlyRadioLabel!: CSWebElement;
     
     @CSGetElement({
-        css: ".ctsjv-expandable--expanded div:nth-of-type(5) > .ctsjv-radio-button + p",
+        css: ".text-dark .ctsjv-expandable--expanded div:nth-of-type(5) > .ctsjv-radio-button + p",
         description: 'Approve Only radio button',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
