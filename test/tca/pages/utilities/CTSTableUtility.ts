@@ -302,4 +302,17 @@ export class CTSTableUtility extends CSBasePage {
         }
         throw new Error("Could not find the table pagination option: " + optionToSelect);
     }
+    public  async getColumnData(columnNumber: number): Promise<string[]> {
+        const rows = await this.baseWebElementRoot.locator(this.tableRow).all();
+        const columnData = [];
+        for (const row of rows) {
+            const cells = await row.locator(this.tableRowCell).all();
+            if (columnNumber < cells.length) {
+                const text = await cells[columnNumber].innerText();
+                columnData.push(text.trim());
+            }
+        }
+        CSReporter.pass("Returning the column data: " + columnData);
+        return columnData;
+    }
 }

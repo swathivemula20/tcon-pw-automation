@@ -4,7 +4,7 @@ import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/repo
 import { CTSTableUtility } from '../utilities/CTSTableUtility';
 
 @CSPage('tca-usersTab')
-export class TCAUsersPage extends CSBasePage {
+export class TCACompanyUserTab extends CSBasePage {
     
     @CSGetElement({ 
         xpath: '//button/span[text()="Users"]',

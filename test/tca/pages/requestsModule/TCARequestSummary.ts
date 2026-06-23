@@ -371,6 +371,7 @@ export class TCARequestSummary extends CSBasePage {
     public async clickBackToRequestsModule() {
         CSReporter.info('Clicking on Back button to navigate back to the Requests Module');
         await this.backButton.click();
+         await this.waitForPageLoad(); 
         CSReporter.pass('Clicked on Back button to navigate back to the Requests Module');
     }
 

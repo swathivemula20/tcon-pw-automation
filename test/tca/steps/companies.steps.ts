@@ -6,7 +6,7 @@ import { expect } from "playwright/test";
 import { RequestSteps } from "./request.steps";
 import { TCADealsPage } from "../pages/companiesModule/TCADealsTab";
 import { TCACompanyTrustAccountTab } from "../pages/companiesModule/TCACompanyTrustAccountTab";
-import { TCAUsersPage } from "../pages/companiesModule/TCAComapanyUserTab";
+import { TCACompanyUserTab } from "../pages/companiesModule/TCAComapanyUserTab";
 import { TCACompaniesRequestTab } from "../pages/companiesModule/TCACompaniesRequestTab";
 
 
@@ -17,7 +17,7 @@ export class CompanySteps{
     private companiesPage!: TCACompaniesPage;
     
     @Page("tca-usersTab")
-    private usersPage!: TCAUsersPage;
+    private usersPage!: TCACompanyUserTab;
 
     @Page("tca-requestTab")
     private companiesRequestTab!: TCACompaniesRequestTab;

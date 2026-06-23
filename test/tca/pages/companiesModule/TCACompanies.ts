@@ -150,9 +150,10 @@ export class TCACompaniesPage extends CSBasePage {
         await this.page.locator("//tr//td[1]//a").first().click();
     }   
     // Method to get the application access status of the company from the search results
-    public async getApplicationAccessStatus(): Promise<string> {
+    public async getApplicationAccessStatus(): Promise<string[]> {
         await this.page.locator("//tr[1]//td[2]").waitFor({ state: 'visible', timeout: Number(process.env.EXPECT_TIMEOUT) || 10000 });
-        return await this.page.locator("//tr[1]//td[2]").innerText();
+        const columnData = await this.tableUtility.getColumnData(2);
+        return columnData;
     } 
 
     // Method to get the company date from the search results
