@@ -112,5 +112,13 @@ export class TCAUsersPage extends CSBasePage {
         return this.tableUtility;
     }
 
+   // Method to get the application access status of the user from the search results
+    public getUserApplicationAccessStatus(): CSWebElement {
+        return this.page.locator("//tr//td[2]").first();
+    }   
+    // Method to get the user date from the search results
+    public async getUserDate(): Promise<string> {
+        return await this.page.locator("//tr//td[3]").first().innerText();
+    }  
 
 }

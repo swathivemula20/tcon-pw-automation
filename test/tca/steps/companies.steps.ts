@@ -3,6 +3,12 @@ import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/repo
 import { TCAModuleNavigation } from "../pages/TCA_ModuleNavigation";
 import { TCACompaniesPage } from "../pages/companiesModule/TCACompanies";
 import { expect } from "playwright/test";
+import { RequestSteps } from "./request.steps";
+import { TCADealsPage } from "../pages/companiesModule/TCADealsTab";
+import { TCACompanyTrustAccountTab } from "../pages/companiesModule/TCACompanyTrustAccountTab";
+import { TCAUsersPage } from "../pages/companiesModule/TCAComapanyUserTab";
+import { TCACompaniesRequestTab } from "../pages/companiesModule/TCACompaniesRequestTab";
+
 
 
 @StepDefinitions
@@ -10,6 +16,18 @@ export class CompanySteps{
     @Page("tca-companies")
     private companiesPage!: TCACompaniesPage;
     
+    @Page("tca-usersTab")
+    private usersPage!: TCAUsersPage;
+
+    @Page("tca-requestTab")
+    private companiesRequestTab!: TCACompaniesRequestTab;
+
+    @Page("tca-deals")
+    private dealsPage!: TCADealsPage;
+
+    @Page("tca-trust-account")
+    private trustAccountsPage!: TCACompanyTrustAccountTab;
+
     @Page('tca-module-navigation')
     private readonly moduleNav!: TCAModuleNavigation;
 
@@ -50,4 +68,96 @@ export class CompanySteps{
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Companies Table has the correct headers');
     }
+@CSBDDStepDef("I search for the company created in the search bar")
+    async searchForCreatedCompany() {
+        CSReporter.info('Searching for the created company in the search bar');
+        await this.companiesPage.searchCompany(RequestSteps.companyName);
+        CSReporter.pass('Searched for the created company in the search bar');
+    }
+
+    @CSBDDStepDef("I verify that the company is displayed in {string} status")
+    async verifyCompanyInStatus(status: string) {
+        CSReporter.info(`Verifying that the company is displayed in ${status} status`);
+        const table = await this.companiesPage.getCompaniesTable();
+        expect.soft(await this.companiesPage.getCompanyStatus()).toBe(status);
+        CSReporter.pass(`Verified that the company is displayed in ${status} status`);
+    }
+
+    @CSBDDStepDef("I click on Company code to navigate to the company details page")
+    async clickOnCompanyCode() {
+        CSReporter.info('Clicking on Company code to navigate to the company details page');
+        await this.companiesPage.clickOnCompanyCode();
+        CSReporter.pass('Clicked on Company code to navigate to the company details page');
+    }
+
+    @CSBDDStepDef("I verify that the company Application Access details are displayed correctly as {string}")
+    async verifyCompanyDetails(status: string) {
+        CSReporter.info('Verifying that the company Application Access details are displayed correctly');
+        // Add your verification logic here
+         expect.soft(await this.companiesPage.getApplicationAccessStatus()).toBe(status);
+        CSReporter.pass('Verified that the company Application Access details are displayed correctly');
+        //Genarate today's date in mm/dd/yy format and compare with the date displayed in the company details page
+        //const today = new Date();
+        //const formattedDate = `${today.getMonth() + 1}/${today.getDate()}/${today.getFullYear().toString().slice(-2)}`;
+        //console.log("Today's date in mm/dd/yy format: " + formattedDate);
+        //expect.soft(await this.companiesPage.getCompanyDate()).toBe(formattedDate);
+       
+}
+     @CSBDDStepDef("I click on Deals Tab")
+    async clickOnDealsTab() {
+        CSReporter.info('Clicking on Deals Tab');
+        await this.dealsPage.clickDealsTab();
+        CSReporter.pass('Clicked on Deals Tab');
+    }
+
+    @CSBDDStepDef("I verify that the deals are displayed in {string} status")
+    async verifyDealsInStatus(status: string) {
+        CSReporter.info(`Verifying that the deals are displayed in ${status} status`);
+        expect.soft(await this.dealsPage.getDealStatus()).toBe(status);
+        CSReporter.pass(`Verified that the deals are displayed in ${status} status`);
+    }
+
+    @CSBDDStepDef("I verify that the trust accounts are displayed with the correct application access and in {string} status")
+    async verifyTrustAccountsInStatus(status: string) {
+        CSReporter.info(`Verifying that the trust accounts are displayed with the correct application access and in ${status} status`);
+        expect.soft(await this.trustAccountsPage.getTrustAccountStatus()).toBe(status);
+        CSReporter.pass(`Verified that the trust accounts are displayed with the correct application access and in ${status} status`);
+        await this.trustAccountsPage.verifyInactiveTrustAccounts();
+        CSReporter.pass(`Verified that the inactive trust accounts are displayed when the toggle switch is turned on`);
+        }
+
+    @CSBDDStepDef("I click on Users Tab")
+    async clickOnUsersTab() {
+        CSReporter.info('Clicking on Users Tab');
+        await this.usersPage.clickUsersTab();
+        CSReporter.pass('Clicked on Users Tab');
+    }
+
+    @CSBDDStepDef("I click on Trust Accounts tab")
+    async clickOnTrustAccountsTab() {
+        CSReporter.info('Clicking on Trust Accounts Tab');
+        await this.trustAccountsPage.clickTrustAccountsTab();
+        CSReporter.pass('Clicked on Trust Accounts Tab');
+    }
+
+  @CSBDDStepDef("I verify that the users are displayed in {string} status")
+    async verifyUsersInStatus(status: string) {
+        CSReporter.info(`Verifying that the users are displayed in ${status} status`);
+        expect.soft(await this.usersPage.getUserStatus()).toBe(status);
+        CSReporter.pass(`Verified that the users are displayed in ${status} status`);
+    }   
+
+    @CSBDDStepDef("I click on Request Tab")
+    async clickOnRequestTab() {
+        CSReporter.info('Clicking on Request Tab');
+        await this.companiesRequestTab.clickRequestTab();
+        CSReporter.pass('Clicked on Request Tab');
+    }
+
+    @CSBDDStepDef("I verify that the request is displayed in {string} status")
+    async verifyRequestInStatus(status: string) {
+        CSReporter.info(`Verifying that the request is displayed in ${status} status`);
+        expect.soft(await this.companiesRequestTab.getCompanyRequestStatus()).toBe(status);
+        CSReporter.pass(`Verified that the request is displayed in ${status} status`);
+    }   
 }

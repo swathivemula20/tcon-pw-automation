@@ -368,4 +368,10 @@ export class TCARequestSummary extends CSBasePage {
         return companyNameText ? companyNameText.trim() : "";
     }
 
+    public async clickBackToRequestsModule() {
+        CSReporter.info('Clicking on Back button to navigate back to the Requests Module');
+        await this.backButton.click();
+        CSReporter.pass('Clicked on Back button to navigate back to the Requests Module');
+    }
+
 }

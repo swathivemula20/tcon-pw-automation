@@ -132,4 +132,33 @@ export class TCACompaniesPage extends CSBasePage {
         await this.tableUtility.waitForPageReady();
         return this.tableUtility;
     }
+    // Method to perform search for a company using the search bar
+    public async searchCompany(companyName: string): Promise<void> {
+        await this.searchCompanyField.fill(companyName);
+        await this.searchButton.click();
+        await this.tableUtility.waitForPageReady();
+    }   
+    // Method to get the status of the company from the search results
+    public async getCompanyStatus(): Promise<string> {
+       const statuses = await this.page.locator("//tr[1]//td[3]").innerText();
+        console.log("Statuses in the Status column: " + statuses);
+        return statuses;
+    }   
+
+    // Method to click on the company code link in the search results to navigate to the company details page
+    public async clickOnCompanyCode(): Promise<void> {
+        await this.page.locator("//tr//td[1]//a").first().click();
+    }   
+    // Method to get the application access status of the company from the search results
+    public async getApplicationAccessStatus(): Promise<string> {
+        await this.page.locator("//tr[1]//td[2]").waitFor({ state: 'visible', timeout: Number(process.env.EXPECT_TIMEOUT) || 10000 });
+        return await this.page.locator("//tr[1]//td[2]").innerText();
+    } 
+
+    // Method to get the company date from the search results
+    public async getCompanyDate(): Promise<string> {
+            await this.page.locator("//tr[1]//td[3]").waitFor({ state: 'visible', timeout: Number(process.env.EXPECT_TIMEOUT) || 10000 });
+        return await this.page.locator("//tr[1]//td[3]").innerText();
+    }
+
 }

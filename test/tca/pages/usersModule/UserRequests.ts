@@ -5,6 +5,7 @@ import { CTSTableUtility } from '../utilities/CTSTableUtility';
 
 @CSPage('tca-user-requests')
 export class UserRequests extends CSBasePage {
+    
     @CSGetElement({ 
         css: '.name-text',
         description: 'User Requests Page Header',
@@ -94,5 +95,15 @@ export class UserRequests extends CSBasePage {
     public async getRequestsTable(): Promise<CTSTableUtility> {
         await this.tableUtility.waitForPageReady();
         return this.tableUtility;
+    }
+
+    /**
+     * Gets the status of the user requests displayed in the table
+     * @returns A string representing the status of the user requests
+     */
+    public async getUserRequestStatus(): Promise<string> {
+        const status = await this.page.locator("//tr[1]//td[6]").innerText();
+        console.log("Status in the Status column: " + status);
+        return status;
     }
 }

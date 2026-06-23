@@ -186,10 +186,8 @@ export class UserSteps{
         expect.soft(await this.userDetailsPage.trustAccountsTabButton.innerText()).toContain("Trust Accounts");
         expect.soft(await this.userDetailsPage.requestsTabButton.innerText()).toContain("Requests");
         expect.soft(await this.userDetailsPage.relationshipManagersTabButton.innerText()).toContain("Relationship Managers");
-
-        CSReporter.info('Validating the labels displayed on the Authentication Profile page');
-
-        expect.soft(await this.userAuthProfilePage.userDetailsHeader.innerText()).toContain("User Details");
+       CSReporter.info('Validating the labels displayed on the Authentication Profile page');
+       expect.soft(await this.userAuthProfilePage.userDetailsHeader.innerText()).toContain("User Details");
         expect.soft(await this.userAuthProfilePage.IdPStatusLabel.innerText()).toContain("IdP Status");
         expect.soft(await this.userAuthProfilePage.RegistrationDateLabel.innerText()).toContain("Registration Date");
         expect.soft(await this.userAuthProfilePage.RegisteredLabel.innerText()).toContain("Registered");
@@ -384,4 +382,25 @@ export class UserSteps{
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('The labels displayed on the User Relationship Managers page are correct');
     }
+
+    @CSBDDStepDef("I verify that the user details are displayed correctly as {string}")
+    async verifyUserDetailsInProgress(status: string) {
+        CSReporter.info(`Verifying that the user details are displayed correctly as ${status}`);
+        expect.soft(await this.userDetailsPage.getUserApplicationAccessStatus()).toBe(status);
+        CSReporter.pass(`Verified that the user details are displayed correctly as ${status}`);
+    }
+
+    @CSBDDStepDef("I verify that the trust account is displayed in {string} status")
+    async verifyTrustAccountStatus(status: string) {
+        CSReporter.info(`Verifying that the trust account is displayed in ${status} status`);
+        expect.soft(await this.userTrustAccountsPage.getUserTrustAccountStatus()).toBe(status);
+        CSReporter.pass(`Verified that the trust account is displayed in ${status} status`);
+    }
+
+    @CSBDDStepDef("I verify that the user request is displayed in {string} status")
+    async verifyRequestStatus(status: string) {
+        CSReporter.info(`Verifying that the user request is displayed in ${status} status`);
+        expect.soft(await this.userRequestsPage.getUserRequestStatus()).toBe(status);
+        CSReporter.pass(`Verified that the user request is displayed in ${status} status`);
+}
 }

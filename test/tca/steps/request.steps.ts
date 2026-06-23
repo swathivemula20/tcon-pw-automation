@@ -857,6 +857,8 @@ export class RequestSteps{
         
 
         const companyInfo = (await companyCard.getSummaryCardInfo()).sort();
+        RequestSteps.companyName = await this.requestReviewPage.getCompanyName();
+        console.log("Company Name on Summary page: " + RequestSteps.companyName); 
         const dealsInfo = (await dealsCard.getSummaryCardInfo()).sort();
         const userInfo = (await userCard.getSummaryCardInfo()).sort();
 
@@ -1028,6 +1030,8 @@ export class RequestSteps{
         const userCard = await this.requestSummaryPage.getReviewSummaryCard(`Add Users`);
 
         const companyInfo = (await companyCard.getSummaryCardInfo()).sort();
+        RequestSteps.companyName = await this.requestSummaryPage.getCompanyName();
+        console.log("Company Name on Summary page: " + RequestSteps.companyName); 
         const dealsInfo = (await dealsCard.getSummaryCardInfo()).sort();
         const userInfo = (await userCard.getSummaryCardInfo()).sort();
 
@@ -1466,5 +1470,13 @@ export class RequestSteps{
 
         }        
     }
+
+    @CSBDDStepDef("I click back to the Requests Module")
+    async clickBackToRequestsModule(){
+        await this.requestSummaryPage.clickBackToRequestsModule();  
+        CSReporter.pass("Navigated back to the Requests Module after clicking on the Back button.");        
+    }
+
+    
 
 }

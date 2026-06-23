@@ -77,4 +77,12 @@ export class UserTrustAccounts extends CSBasePage {
         await this.tableUtility.waitForPageReady();
         return this.tableUtility;
     }
+
+
+      //Getting the status of the trust accounts displayed in the table
+    public async getUserTrustAccountStatus(): Promise<string> {
+       const statuses = await this.page.locator("//tr[1]//td[6]").innerText();
+        console.log("Statuses in the Status column: " + statuses);
+        return statuses;
+    } 
 }
