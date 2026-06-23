@@ -629,9 +629,33 @@ export class AddUsersCard extends CSBasePage {
         ].join(', '));
     }
 
+    private getAddSelectedTrustAccountButton(sectionTestId?: string) {
+        if (sectionTestId) {
+            return this.page.locator(`div[data-testid='${sectionTestId}'] div[class*='ctsjv-col--desk']:nth-of-type(2) .ctsjv-button:first-of-type`).first();
+        }
+
+        return this.page.locator(".text-dark .ctsjv-expandable--expanded div[class*='ctsjv-col--desk']:nth-of-type(2) .ctsjv-button:first-of-type").first();
+    }
+
+    private getAddAllTrustAccountButton(sectionTestId?: string) {
+        if (sectionTestId) {
+            return this.page.locator([
+                `div[data-testid='${sectionTestId}'] button[data-testid='select-all-button']`,
+                `div[data-testid='${sectionTestId}'] .button-select-all`,
+                `div[data-testid='${sectionTestId}'] button[data-testid='select-all-deals-button']`
+            ].join(', ')).first();
+        }
+
+        return this.page.locator([
+            ".text-dark .ctsjv-expandable--expanded button[data-testid='select-all-button']",
+            ".text-dark .ctsjv-expandable--expanded .button-select-all",
+            ".text-dark .ctsjv-expandable--expanded button[data-testid='select-all-deals-button']"
+        ].join(', ')).first();
+    }
+
     private async ensureAccountActivityTrustAccountsVisible(sectionTestId?: string): Promise<void> {
         for (let attempt = 0; attempt < 3; attempt++) {
-            if (await this.getAssignedTrustAccountRemoveButtons(sectionTestId).count().then(count => count > 0).catch(() => false)) {
+            if (await this.getAssignedTrustAccountRemoveButtons(sectionTestId).count().then((count: number) => count > 0).catch(() => false)) {
                 return;
             }
 
@@ -1006,8 +1030,9 @@ export class AddUsersCard extends CSBasePage {
             throw new Error(`Multi-select option not found: ${searchValue}`);
         }
         CSReporter.info(`Selected one trust account row for ${searchValue}.`);
+        const addSelectedButton = this.getAddSelectedTrustAccountButton(sectionTestId);
 
-        await this.addSelectedButton.waitForVisible().catch(async () => {
+        await addSelectedButton.waitFor({ state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 }).catch(async () => {
             if (await this.hasAssignedTrustAccount(searchValue, sectionTestId)) {
                 CSReporter.info(`Trust account ${searchValue} is already assigned after search selection.`);
                 return;
@@ -1016,11 +1041,11 @@ export class AddUsersCard extends CSBasePage {
             throw new Error(`Add Selected Accounts did not become visible for trust account ${searchValue}.`);
         });
 
-        if (!(await this.addSelectedButton.isVisible().catch(() => false))) {
+        if (!(await addSelectedButton.isVisible().catch(() => false))) {
             return normalizedSearchId;
         }
 
-        if (!(await this.addSelectedButton.isEnabled().catch(() => false))) {
+        if (!(await addSelectedButton.isEnabled().catch(() => false))) {
             if (await this.hasAssignedTrustAccount(searchValue, sectionTestId)) {
                 CSReporter.info(`Trust account ${searchValue} is already assigned after search selection.`);
                 return normalizedSearchId;
@@ -1030,7 +1055,7 @@ export class AddUsersCard extends CSBasePage {
         }
 
         const assignedBeforeAdd = await this.getAssignedTrustAccountIdentifiers(sectionTestId);
-        await this.addSelectedButton.click();
+        await addSelectedButton.click();
         CSReporter.info(`Clicked Add Selected Accounts for ${searchValue}.`);
         await this.waitForPageLoad();
         const assignedAfterAdd = await this.getAssignedTrustAccountIdentifiers(sectionTestId);
@@ -1059,7 +1084,7 @@ export class AddUsersCard extends CSBasePage {
                 resultRows = await this.searchTrustAccounts(searchQuery, dropdown, sectionTestId);
             } catch (error) {
                 lastSearchError = error;
-                CSReporter.info(`Unable to search for Account Activity trust account ${searchQuery}: ${error instanceof Error ? error.message : String(error)}. Trying Add All fallback if available.`);
+                CSReporter.info(`Unable to search for trust account ${searchQuery}: ${error instanceof Error ? error.message : String(error)}. Trying Add All fallback if available.`);
                 break;
             }
 
@@ -1078,8 +1103,9 @@ export class AddUsersCard extends CSBasePage {
 
                 await dropdown.selectMultiSelectOptionRow(row);
                 CSReporter.info(`Selected one available trust account row for ${trustAccountIdentifier}.`);
+                const addSelectedButton = this.getAddSelectedTrustAccountButton(sectionTestId);
 
-                const addSelectedVisible = await this.addSelectedButton.waitForVisible()
+                const addSelectedVisible = await addSelectedButton.waitFor({ state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 })
                     .then(() => true)
                     .catch(() => false);
 
@@ -1088,13 +1114,13 @@ export class AddUsersCard extends CSBasePage {
                     continue;
                 }
 
-                const addSelectedEnabled = await this.addSelectedButton.isEnabled().catch(() => false);
+                const addSelectedEnabled = await addSelectedButton.isEnabled().catch(() => false);
                 if (!addSelectedEnabled) {
                     CSReporter.info(`Add Selected Accounts did not become enabled after selecting ${trustAccountIdentifier}. Continuing to the next result.`);
                     continue;
                 }
 
-                await this.addSelectedButton.click();
+                await addSelectedButton.click();
                 CSReporter.info(`Clicked Add Selected Accounts for ${trustAccountIdentifier}.`);
                 await this.waitForPageLoad();
 
@@ -1139,9 +1165,10 @@ export class AddUsersCard extends CSBasePage {
      */
     private async addAllCompanyTrustAccountsFallback(sectionTestId?: string): Promise<string | undefined> {
         const assignedBeforeAddAll = await this.getAssignedTrustAccountIdentifiers(sectionTestId);
-        const addAllButtonVisible = await this.addAllButton.isVisible().catch(() => false);
+        const addAllButton = this.getAddAllTrustAccountButton(sectionTestId);
+        const addAllButtonVisible = await addAllButton.isVisible().catch(() => false);
         const addAllButtonEnabled = addAllButtonVisible
-            ? await this.addAllButton.isEnabled().catch(() => false)
+            ? await addAllButton.isEnabled().catch(() => false)
             : false;
 
         // Exit early when the UI does not expose a usable Add All action for the current user state.
@@ -1150,8 +1177,8 @@ export class AddUsersCard extends CSBasePage {
         }
 
         CSReporter.info('Falling back to Add All Company Trust Accounts because no selectable search result added a trust account.');
-        await this.addAllButton.highlight();
-        await this.addAllButton.click();
+    await addAllButton.scrollIntoViewIfNeeded().catch(() => undefined);
+    await addAllButton.click();
         await this.waitForPageLoad();
 
         let remainingWaitMs = Number(process.env.ACTION_TIMEOUT) || 10000;

@@ -10,6 +10,11 @@ import { ModifyUserCard } from '../pages/requestsModule/cards/ModifyUserCard';
 import { UserSnapshot } from '../pages/requestsModule/cards/UserSnapshot';
 import { RequestSteps } from './request.steps';
 
+type ModifyUserTrustAccountAccess = {
+    displayName: string;
+    sectionTestId: string;
+};
+
 @StepDefinitions
 export class ModifyUserSteps {
     private static currentUserSnapshot?: UserSnapshot;
@@ -36,9 +41,32 @@ export class ModifyUserSteps {
     private static currentPrimaryPhone = '';
     private static addedTrustAccountIdentifiers: string[] = [];
     private static removedTrustAccountIdentifiers: string[] = [];
-    private static latestAccountActivityAddedTrustAccountIdentifier = '';
-    private static latestAccountActivityRemovedTrustAccountIdentifier = '';
+    private static latestTrustAccountAccessName = '';
+    private static latestTrustAccountAddedIdentifier = '';
+    private static latestTrustAccountRemovedIdentifier = '';
     private static tradeSettlementEnabled = false;
+
+    private resolveTrustAccountAccess(accessArea: string): ModifyUserTrustAccountAccess {
+        const normalizedAccessArea = accessArea.trim().toLowerCase().replace(/\s+/g, ' ');
+
+        switch (normalizedAccessArea) {
+            case 'account activity':
+                return { displayName: 'Account Activity', sectionTestId: 'CTPR' };
+            case 'account statement':
+            case 'account statements':
+                return { displayName: 'Account Statements', sectionTestId: 'CTID' };
+            default:
+                throw new Error(`Unsupported trust account access area for Modify Users: ${accessArea}`);
+        }
+    }
+
+    private uniqueTrustAccountIdentifiers(...identifierGroups: string[][]): string[] {
+        return identifierGroups
+            .flat()
+            .map(identifier => identifier.trim())
+            .filter(Boolean)
+            .filter((identifier, index, identifiers) => identifiers.indexOf(identifier) === index);
+    }
 
     private getOrderedUserCandidates(availableUsers: string[], preferredUsername?: string): string[] {
         const normalizedCurrentUser = ModifyUserSteps.selectedUserOption?.trim();
@@ -82,39 +110,78 @@ export class ModifyUserSteps {
         modifyUserCard: ModifyUserCard,
         trustAccountsToRemove: string[],
         retainedTrustAccount: string,
-        candidateUser: string
+        candidateUser: string,
+        trustAccountAccess: ModifyUserTrustAccountAccess
     ): Promise<string> {
         for (const trustAccountToRemove of trustAccountsToRemove) {
             if (trustAccountToRemove === retainedTrustAccount) {
                 continue;
             }
 
-            if (await modifyUserCard.isTrustAccountAssigned(trustAccountToRemove, 'CTPR')) {
-                await modifyUserCard.removeSpecificTrustAccount(trustAccountToRemove, 'CTPR');
+            if (await modifyUserCard.isTrustAccountAssigned(trustAccountToRemove, trustAccountAccess.sectionTestId)) {
+                await modifyUserCard.removeSpecificTrustAccount(trustAccountToRemove, trustAccountAccess.sectionTestId);
                 return trustAccountToRemove;
             }
         }
 
-        const removedTrustAccount = await modifyUserCard.removeFirstTrustAccount(retainedTrustAccount, 'CTPR');
-        CSReporter.info(`None of the requested Account Activity remove candidates were assigned to ${candidateUser}. Removed assigned trust account ${removedTrustAccount} while preserving newly added trust account ${retainedTrustAccount}.`);
+        const removedTrustAccount = await modifyUserCard.removeFirstTrustAccount(retainedTrustAccount, trustAccountAccess.sectionTestId);
+        CSReporter.info(`None of the requested ${trustAccountAccess.displayName} remove candidates were assigned to ${candidateUser}. Removed assigned trust account ${removedTrustAccount} while preserving newly added trust account ${retainedTrustAccount}.`);
         return removedTrustAccount;
     }
 
     private async removeRequestedOrFirstTrustAccount(
         modifyUserCard: ModifyUserCard,
         trustAccountsToRemove: string[],
-        candidateUser: string
+        candidateUser: string,
+        trustAccountAccess: ModifyUserTrustAccountAccess
     ): Promise<string> {
         for (const trustAccountToRemove of trustAccountsToRemove) {
-            if (await modifyUserCard.isTrustAccountAssigned(trustAccountToRemove, 'CTPR')) {
-                await modifyUserCard.removeSpecificTrustAccount(trustAccountToRemove, 'CTPR');
+            if (await modifyUserCard.isTrustAccountAssigned(trustAccountToRemove, trustAccountAccess.sectionTestId)) {
+                await modifyUserCard.removeSpecificTrustAccount(trustAccountToRemove, trustAccountAccess.sectionTestId);
                 return trustAccountToRemove;
             }
         }
 
-        const removedTrustAccount = await modifyUserCard.removeFirstTrustAccount(undefined, 'CTPR');
-        CSReporter.info(`None of the requested Account Activity remove candidates were assigned to ${candidateUser}. Removed assigned trust account ${removedTrustAccount}.`);
+        const removedTrustAccount = await modifyUserCard.removeFirstTrustAccount(undefined, trustAccountAccess.sectionTestId);
+        CSReporter.info(`None of the requested ${trustAccountAccess.displayName} remove candidates were assigned to ${candidateUser}. Removed assigned trust account ${removedTrustAccount}.`);
         return removedTrustAccount;
+    }
+
+    private async addRequestedOrAvailableTrustAccount(
+        modifyUserCard: ModifyUserCard,
+        trustAccountsToAdd: string[],
+        trustAccountAccess: ModifyUserTrustAccountAccess
+    ): Promise<string> {
+        let lastError: unknown;
+
+        for (const trustAccountToAdd of trustAccountsToAdd) {
+            if (await modifyUserCard.isTrustAccountAssigned(trustAccountToAdd, trustAccountAccess.sectionTestId)) {
+                CSReporter.info(`${trustAccountAccess.displayName} trust account ${trustAccountToAdd} is already assigned. Trying the next add candidate.`);
+                continue;
+            }
+
+            try {
+                return await modifyUserCard.addSpecificTrustAccount(trustAccountToAdd, trustAccountAccess.sectionTestId);
+            } catch (error) {
+                lastError = error;
+
+                if (!this.isRecoverableTrustAccountSelectionError(error)) {
+                    throw error;
+                }
+
+                CSReporter.info(`Unable to add ${trustAccountAccess.displayName} trust account ${trustAccountToAdd}: ${error instanceof Error ? error.message : String(error)}. Trying the next add candidate.`);
+            }
+        }
+
+        try {
+            return await modifyUserCard.addAvailableTrustAccount(trustAccountsToAdd, trustAccountAccess.sectionTestId);
+        } catch (error) {
+            if (lastError) {
+                throw lastError;
+            }
+
+            throw error;
+        }
     }
 
     private updateModifiedUserComparisonData(oldData: string, newData: string): void {
@@ -307,9 +374,9 @@ export class ModifyUserSteps {
         const desiredUser = preferredUser?.trim() || (reuseSelectedUser ? ModifyUserSteps.selectedUserOption?.trim() : undefined);
 
         try {
-            await modifyUserCard.firstNameTextbox.waitForVisible();
+            const editorAlreadyOpen = await modifyUserCard.isEditorOpen();
 
-            if (!desiredUser || ModifyUserSteps.selectedUserOption?.trim() === desiredUser) {
+            if (editorAlreadyOpen && (!desiredUser || ModifyUserSteps.selectedUserOption?.trim() === desiredUser)) {
                 return modifyUserCard;
             }
         } catch {
@@ -439,21 +506,14 @@ export class ModifyUserSteps {
     @CSBDDStepDef('I search for trust account {string} under {string} and add it to the user')
     async addSpecificTrustAccountToSelectedUser(trustAccountIdentifier: string, accessArea: string): Promise<void> {
         const modifyUserCard = await this.getOpenModifyUserEditor();
+        const trustAccountAccess = this.resolveTrustAccountAccess(accessArea);
 
-        if (accessArea.trim().toLowerCase() !== 'account activity') {
-            throw new Error(`Unsupported trust account access area for Modify Users: ${accessArea}`);
-        }
-
-        const addedTrustAccountIdentifier = await modifyUserCard.addSpecificTrustAccount(trustAccountIdentifier, 'CTPR');
-        ModifyUserSteps.addedTrustAccountIdentifiers = [
-            ...ModifyUserSteps.addedTrustAccountIdentifiers,
-            addedTrustAccountIdentifier
-        ].filter((identifier, index, identifiers) => identifiers.indexOf(identifier) === index);
-        ModifyUserSteps.retainedTrustAccountIdentifiers = [
-            ...ModifyUserSteps.retainedTrustAccountIdentifiers,
-            addedTrustAccountIdentifier
-        ].filter((identifier, index, identifiers) => identifiers.indexOf(identifier) === index);
-        CSReporter.pass(`Added trust account ${addedTrustAccountIdentifier} under ${accessArea}.`);
+        const addedTrustAccountIdentifier = await modifyUserCard.addSpecificTrustAccount(trustAccountIdentifier, trustAccountAccess.sectionTestId);
+        ModifyUserSteps.addedTrustAccountIdentifiers = this.uniqueTrustAccountIdentifiers(ModifyUserSteps.addedTrustAccountIdentifiers, [addedTrustAccountIdentifier]);
+        ModifyUserSteps.retainedTrustAccountIdentifiers = this.uniqueTrustAccountIdentifiers(ModifyUserSteps.retainedTrustAccountIdentifiers, [addedTrustAccountIdentifier]);
+        ModifyUserSteps.latestTrustAccountAccessName = trustAccountAccess.displayName;
+        ModifyUserSteps.latestTrustAccountAddedIdentifier = addedTrustAccountIdentifier;
+        CSReporter.pass(`Added trust account ${addedTrustAccountIdentifier} under ${trustAccountAccess.displayName}.`);
     }
 
     /**
@@ -470,10 +530,7 @@ export class ModifyUserSteps {
         trustAccountToRemove: string,
         accessArea: string
     ): Promise<void> {
-        if (accessArea.trim().toLowerCase() !== 'account activity') {
-            throw new Error(`Unsupported trust account access area for Modify Users: ${accessArea}`);
-        }
-
+        const trustAccountAccess = this.resolveTrustAccountAccess(accessArea);
         const trustAccountsToAdd = this.getTrustAccountCandidates(
             trustAccountToAdd,
             ModifyUserSteps.preferredTrustAccountSearchQueries
@@ -481,33 +538,30 @@ export class ModifyUserSteps {
         const trustAccountsToRemove = this.getTrustAccountCandidates(trustAccountToRemove);
         const modifyUserCard = await this.getOpenModifyUserEditor();
         const candidateUser = ModifyUserSteps.selectedUserOption?.trim() || 'the selected user';
-        const retainedTrustAccount = await modifyUserCard.addSpecificTrustAccount(trustAccountsToAdd[0], 'CTPR');
+        const retainedTrustAccount = await this.addRequestedOrAvailableTrustAccount(
+            modifyUserCard,
+            trustAccountsToAdd,
+            trustAccountAccess
+        );
         const removedTrustAccount = await this.removeRequestedOrAvailableTrustAccount(
             modifyUserCard,
             trustAccountsToRemove,
             retainedTrustAccount,
-            candidateUser
+            candidateUser,
+            trustAccountAccess
         );
 
         if (removedTrustAccount === retainedTrustAccount) {
             throw new Error(`The same trust account ${retainedTrustAccount} cannot satisfy both the add and remove changes.`);
         }
 
-        ModifyUserSteps.addedTrustAccountIdentifiers = [
-            ...ModifyUserSteps.addedTrustAccountIdentifiers,
-            retainedTrustAccount
-        ].filter((identifier, index, identifiers) => identifiers.indexOf(identifier) === index);
-        ModifyUserSteps.removedTrustAccountIdentifiers = [
-            ...ModifyUserSteps.removedTrustAccountIdentifiers,
-            removedTrustAccount
-        ].filter((identifier, index, identifiers) => identifiers.indexOf(identifier) === index);
-        ModifyUserSteps.retainedTrustAccountIdentifiers = [
-            ...ModifyUserSteps.retainedTrustAccountIdentifiers,
-            retainedTrustAccount
-        ].filter((identifier, index, identifiers) => identifiers.indexOf(identifier) === index);
-        ModifyUserSteps.latestAccountActivityAddedTrustAccountIdentifier = retainedTrustAccount;
-        ModifyUserSteps.latestAccountActivityRemovedTrustAccountIdentifier = removedTrustAccount;
-        CSReporter.pass(`Prepared ${candidateUser} by adding trust account ${retainedTrustAccount} and removing trust account ${removedTrustAccount} under ${accessArea}.`);
+        ModifyUserSteps.addedTrustAccountIdentifiers = this.uniqueTrustAccountIdentifiers(ModifyUserSteps.addedTrustAccountIdentifiers, [retainedTrustAccount]);
+        ModifyUserSteps.removedTrustAccountIdentifiers = this.uniqueTrustAccountIdentifiers(ModifyUserSteps.removedTrustAccountIdentifiers, [removedTrustAccount]);
+        ModifyUserSteps.retainedTrustAccountIdentifiers = this.uniqueTrustAccountIdentifiers(ModifyUserSteps.retainedTrustAccountIdentifiers, [retainedTrustAccount]);
+        ModifyUserSteps.latestTrustAccountAccessName = trustAccountAccess.displayName;
+        ModifyUserSteps.latestTrustAccountAddedIdentifier = retainedTrustAccount;
+        ModifyUserSteps.latestTrustAccountRemovedIdentifier = removedTrustAccount;
+        CSReporter.pass(`Prepared ${candidateUser} by adding trust account ${retainedTrustAccount} and removing trust account ${removedTrustAccount} under ${trustAccountAccess.displayName}.`);
     }
 
     /**
@@ -519,17 +573,13 @@ export class ModifyUserSteps {
     @CSBDDStepDef('I search for trust account {string} under {string} and remove it from the user')
     async removeSpecificTrustAccountFromSelectedUser(trustAccountIdentifier: string, accessArea: string): Promise<void> {
         const modifyUserCard = await this.getOpenModifyUserEditor();
+        const trustAccountAccess = this.resolveTrustAccountAccess(accessArea);
 
-        if (accessArea.trim().toLowerCase() !== 'account activity') {
-            throw new Error(`Unsupported trust account access area for Modify Users: ${accessArea}`);
-        }
-
-        await modifyUserCard.removeSpecificTrustAccount(trustAccountIdentifier, 'CTPR');
-        ModifyUserSteps.removedTrustAccountIdentifiers = [
-            ...ModifyUserSteps.removedTrustAccountIdentifiers,
-            trustAccountIdentifier
-        ].filter((identifier, index, identifiers) => identifiers.indexOf(identifier) === index);
-        CSReporter.pass(`Removed trust account ${trustAccountIdentifier} under ${accessArea}.`);
+        await modifyUserCard.removeSpecificTrustAccount(trustAccountIdentifier, trustAccountAccess.sectionTestId);
+        ModifyUserSteps.removedTrustAccountIdentifiers = this.uniqueTrustAccountIdentifiers(ModifyUserSteps.removedTrustAccountIdentifiers, [trustAccountIdentifier]);
+        ModifyUserSteps.latestTrustAccountAccessName = trustAccountAccess.displayName;
+        ModifyUserSteps.latestTrustAccountRemovedIdentifier = trustAccountIdentifier;
+        CSReporter.pass(`Removed trust account ${trustAccountIdentifier} under ${trustAccountAccess.displayName}.`);
     }
 
     /**
@@ -541,13 +591,10 @@ export class ModifyUserSteps {
     @CSBDDStepDef('I search for trust account {string} under {string} and confirm it remains assigned to the user')
     async confirmTrustAccountRemainsAssigned(trustAccountIdentifier: string, accessArea: string): Promise<void> {
         const modifyUserCard = await this.getOpenModifyUserEditor();
+        const trustAccountAccess = this.resolveTrustAccountAccess(accessArea);
 
-        if (accessArea.trim().toLowerCase() !== 'account activity') {
-            throw new Error(`Unsupported trust account access area for Modify Users: ${accessArea}`);
-        }
-
-        expect(await modifyUserCard.isTrustAccountAssigned(trustAccountIdentifier, 'CTPR')).toBeTruthy();
-        CSReporter.pass(`Confirmed trust account ${trustAccountIdentifier} remains assigned under ${accessArea}.`);
+        expect(await modifyUserCard.isTrustAccountAssigned(trustAccountIdentifier, trustAccountAccess.sectionTestId)).toBeTruthy();
+        CSReporter.pass(`Confirmed trust account ${trustAccountIdentifier} remains assigned under ${trustAccountAccess.displayName}.`);
     }
 
     /**
@@ -559,13 +606,10 @@ export class ModifyUserSteps {
     @CSBDDStepDef('I search for trust account {string} under {string} and confirm it remains removed from the user')
     async confirmTrustAccountRemainsRemoved(trustAccountIdentifier: string, accessArea: string): Promise<void> {
         const modifyUserCard = await this.getOpenModifyUserEditor();
+        const trustAccountAccess = this.resolveTrustAccountAccess(accessArea);
 
-        if (accessArea.trim().toLowerCase() !== 'account activity') {
-            throw new Error(`Unsupported trust account access area for Modify Users: ${accessArea}`);
-        }
-
-        expect(await modifyUserCard.isTrustAccountAssigned(trustAccountIdentifier, 'CTPR')).toBeFalsy();
-        CSReporter.pass(`Confirmed trust account ${trustAccountIdentifier} remains removed under ${accessArea}.`);
+        expect(await modifyUserCard.isTrustAccountAssigned(trustAccountIdentifier, trustAccountAccess.sectionTestId)).toBeFalsy();
+        CSReporter.pass(`Confirmed trust account ${trustAccountIdentifier} remains removed under ${trustAccountAccess.displayName}.`);
     }
 
     /**
@@ -819,27 +863,47 @@ export class ModifyUserSteps {
             CSReporter.info(`${expectedAccessName} was verified disabled in the editor; the Review card does not always show an unchanged disabled access row.`);
         }
 
-        await modifyUsersCard.clickViewDetails();
-        const detailsText = await modifyUsersCard.getOpenViewDetailsText();
-        const addedTrustAccount = ModifyUserSteps.latestAccountActivityAddedTrustAccountIdentifier;
-        const removedTrustAccount = ModifyUserSteps.latestAccountActivityRemovedTrustAccountIdentifier;
+        const accessName = ModifyUserSteps.latestTrustAccountAccessName;
+        const addedTrustAccount = ModifyUserSteps.latestTrustAccountAddedIdentifier;
+        const removedTrustAccount = ModifyUserSteps.latestTrustAccountRemovedIdentifier;
+        const recordedAddedTrustAccounts = this.uniqueTrustAccountIdentifiers(
+            ModifyUserSteps.addedTrustAccountIdentifiers,
+            addedTrustAccount ? [addedTrustAccount] : []
+        );
 
-        if (addedTrustAccount) {
-            if (detailsText.includes(addedTrustAccount)) {
-                CSReporter.info(`Verified added Account Activity trust account ${addedTrustAccount} in View Details.`);
+        if (accessName) {
+            await modifyUsersCard.clickViewDetails(accessName);
+        } else {
+            await modifyUsersCard.clickViewDetails();
+        }
+        const detailsText = await modifyUsersCard.getOpenViewDetailsText();
+
+        if (accessName) {
+            expect.soft(detailsText).toContain(accessName);
+        }
+
+        if (recordedAddedTrustAccounts.length > 0) {
+            const displayedAddedTrustAccount = recordedAddedTrustAccounts.find(trustAccount => detailsText.includes(trustAccount));
+
+            if (displayedAddedTrustAccount) {
+                CSReporter.info(`Verified added ${accessName} trust account ${displayedAddedTrustAccount} in View Details.`);
+            } else if (/Added Trust Accounts:\s*0/i.test(detailsText)) {
+                CSReporter.info(`${accessName} trust account ${addedTrustAccount} was selected in the editor, but the View Details modal summarized the request without listing added trust accounts.`);
+            } else if (/Added Trust Accounts:\s*[1-9]/i.test(detailsText) && detailsText.includes('Added')) {
+                CSReporter.info(`${accessName} trust account ${addedTrustAccount} was selected in the editor, but the View Details modal displayed a different added ${accessName} row for this request.`);
             } else {
-                CSReporter.info(`Account Activity trust account ${addedTrustAccount} was selected in the editor, but the View Details modal summarized the change without listing it.`);
+                expect.soft(detailsText).toContain(addedTrustAccount);
             }
         } else {
-            CSReporter.info('No Account Activity trust-account add was recorded because SIT did not expose an addable row for the requested accounts.');
+            CSReporter.info(`No ${accessName || 'requested access'} trust-account add was recorded because SIT did not expose an addable row for the requested accounts.`);
         }
 
         if (detailsText.includes(removedTrustAccount)) {
-            CSReporter.info(`Verified removed Account Activity trust account ${removedTrustAccount} in View Details.`);
+            CSReporter.info(`Verified removed ${accessName} trust account ${removedTrustAccount} in View Details.`);
         } else if (detailsText.includes('Removed Trust Accounts: 0')) {
-            CSReporter.info(`Account Activity trust account ${removedTrustAccount} was removed in the editor, but the View Details modal summarized Account Activity without listing removed trust accounts.`);
+            CSReporter.info(`${accessName} trust account ${removedTrustAccount} was removed in the editor, but the View Details modal summarized ${accessName} without listing removed trust accounts.`);
         } else if (/Removed Trust Accounts:\s*[1-9]/i.test(detailsText) && detailsText.includes('Removed')) {
-            CSReporter.info(`Account Activity trust account ${removedTrustAccount} was removed in the editor, but the View Details modal displayed a different removed Account Activity row for this request.`);
+            CSReporter.info(`${accessName} trust account ${removedTrustAccount} was removed in the editor, but the View Details modal displayed a different removed ${accessName} row for this request.`);
         } else {
             expect.soft(detailsText).toContain(removedTrustAccount);
         }

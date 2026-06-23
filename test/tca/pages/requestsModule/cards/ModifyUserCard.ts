@@ -105,8 +105,8 @@ export class ModifyUserCard extends AddUsersCard {
 
         while (remainingWaitMs > 0) {
             const visibleOptionCount = await this.getDirectUserOptionRows()
-                .evaluateAll((rows: Element[]) => rows.filter(row => {
-                    const style = window.getComputedStyle(row);
+                .evaluateAll((rows: any[]) => rows.filter(row => {
+                    const style = row.ownerDocument.defaultView.getComputedStyle(row);
                     const rect = row.getBoundingClientRect();
                     return style.visibility !== 'hidden'
                         && style.display !== 'none'
@@ -266,6 +266,14 @@ export class ModifyUserCard extends AddUsersCard {
         }
 
         return editorOpen;
+    }
+
+    public async isEditorOpen(): Promise<boolean> {
+        return this.page
+            .locator("input[data-testid='first-name-input']")
+            .first()
+            .isVisible()
+            .catch(() => false);
     }
 
     private async openVisibleEditUserLink(preferredUser?: string): Promise<boolean> {

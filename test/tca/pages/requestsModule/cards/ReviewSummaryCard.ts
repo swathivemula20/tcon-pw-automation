@@ -80,13 +80,20 @@ export class ReviewSummaryCard extends CSBasePage {
         const normalizedDetailContext = detailContext.trim().toLowerCase();
         const buttonCount = await viewDetailsButtons.count();
 
+        if (normalizedDetailContext === 'account activity' && buttonCount > 0) {
+            return viewDetailsButtons.nth(0);
+        }
+
+        if (normalizedDetailContext === 'account statements' && buttonCount > 1) {
+            return viewDetailsButtons.nth(1);
+        }
+
         for (let index = 0; index < buttonCount; index++) {
             const button = viewDetailsButtons.nth(index);
             const candidateTexts = await Promise.all([
                 button.innerText().catch(() => ''),
                 button.locator("xpath=ancestor::*[contains(@class,'ctsjv-table__row')][1]").innerText().catch(() => ''),
                 button.locator("xpath=ancestor::*[contains(@class,'ctsjv-row')][1]").innerText().catch(() => ''),
-                button.locator("xpath=ancestor::*[contains(@class,'card')][1]").innerText().catch(() => ''),
                 button.locator('xpath=ancestor::li[1]').innerText().catch(() => ''),
                 button.locator('xpath=ancestor::tr[1]').innerText().catch(() => '')
             ]);
