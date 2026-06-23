@@ -127,6 +127,12 @@ export class ReviewSummaryCard extends CSBasePage {
         CSReporter.info('Closed the Review Summary details modal.');
     }
 
+    public async getOpenViewDetailsText(): Promise<string> {
+        const detailsModal = this.page.locator(this.detailsModalBy).first();
+        await detailsModal.waitFor({ state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 });
+        return await detailsModal.innerText();
+    }
+
     /***
      * Returns an array containing all the labels and values found in the summary information on the card (e.g. "Company Name: QA Testing")
      */

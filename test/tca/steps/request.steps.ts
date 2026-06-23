@@ -923,6 +923,15 @@ export class RequestSteps{
 
     @CSBDDStepDef("I cancel the request")
     async cancelTheRequest(){
+        await this.cancelTheRequestAndValidateCompany(this.newCompanyInfo[0]);
+    }
+
+    @CSBDDStepDef("I cancel the request for company {string}")
+    async cancelTheRequestForCompany(companyName: string){
+        await this.cancelTheRequestAndValidateCompany(companyName);
+    }
+
+    private async cancelTheRequestAndValidateCompany(companyName?: string){
         const date = new Date();
         await this.requestSummaryPage.requestCancelRadioButton.click();
         await this.requestSummaryPage.clickSaveButton();
@@ -936,7 +945,7 @@ export class RequestSteps{
         const table = await this.requestPage.getRequestTable();
         const data = await table.getRowData("BPM Instance ID", RequestSteps.newBPMId.toString());
         const column = await table.isColumnNameInHeader("Company Name");
-        expect.soft(data[column]).toContain(this.newCompanyInfo[0]);
+        expect.soft(data[column]).toContain(companyName);
         expect.soft(data).toContain("Canceled");
         expect.soft(data).toContain(`${(date.getMonth() + 1).toString().padStart(2, "0")}/${date.getDate().toString().padStart(2, "0")}/${date.getFullYear().toString().substring(2)}`);
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');

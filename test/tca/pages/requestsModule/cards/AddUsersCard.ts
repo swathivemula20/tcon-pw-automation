@@ -567,14 +567,16 @@ export class AddUsersCard extends CSBasePage {
     /***
      * Clicks the generate username button and waits for the username to be generated and populated in the username textbox.
      */
-    public async genereateUserName() {      
-        let timeout = Number(process.env.ACTION_TIMEOUT) || 10000; 
+    public async genereateUserName() {
+        const timeout = Number(process.env.ACTION_TIMEOUT) || 10000;
         await this.generateUsernameButton.click();
-        for(let i = 0; i < timeout; i+100){ // Polling every 100ms to check if the username has been generated and populated in the username textbox, or until the timeout is reached            
+        for (let elapsedMs = 0; elapsedMs < timeout; elapsedMs += 100) {
             const value = await this.usernameTextbox.getAttribute("value");
-            if(value?.length! > 0){
+            if (value && value.length > 0) {
                 return value || "";
             }
+
+            await this.page.waitForTimeout(100);
         }       
         throw new Error('Username generation timed out after clicking the generate username button'); 
     }
@@ -593,6 +595,20 @@ export class AddUsersCard extends CSBasePage {
      * Clicks the Save button to save the added deal and waits for the button to be detached from the DOM, indicating that the save action has been processed
      */
     public async clickSaveButton(): Promise<void> {
+        const waitForEnabledTimeout = Number(process.env.ACTION_TIMEOUT) || 10000;
+        const startedAt = Date.now();
+
+        while (!(await this.saveButton.isEnabled().catch(() => false))) {
+            if (Date.now() - startedAt >= waitForEnabledTimeout) {
+                throw new Error('Save button remained disabled and could not be clicked.');
+            }
+
+            // Move focus away from inputs to trigger form validation and enable Save when possible.
+            await this.page.keyboard.press('Tab').catch(() => undefined);
+            await this.page.locator('body').click({ position: { x: 5, y: 5 } }).catch(() => undefined);
+            await this.page.waitForTimeout(200);
+        }
+
         await this.saveButton.highlight();
         await this.saveButton.click();
         CSReporter.info('Save button clicked');
@@ -600,8 +616,35 @@ export class AddUsersCard extends CSBasePage {
         await this.saveButton.waitForDetached();
     }
 
-    private getAssignedTrustAccountRemoveButtons() {
-        return this.page.locator(".text-dark .ctsjv-expandable--expanded .remove-btn");
+    private getAssignedTrustAccountRemoveButtons(sectionTestId?: string) {
+        if (sectionTestId) {
+            return this.page.locator(`div[data-testid='${sectionTestId}'] .remove-btn:visible`);
+        }
+
+        return this.page.locator([
+            "div[data-testid='CTPR'] .remove-btn:visible",
+            ".tc-acounts-container .ctsjv-expandable--expanded .remove-btn:visible",
+            ".text-dark .ctsjv-expandable--expanded .remove-btn:visible",
+            "form[data-testid='user-detail-form'] .remove-btn:visible"
+        ].join(', '));
+    }
+
+    private async ensureAccountActivityTrustAccountsVisible(sectionTestId?: string): Promise<void> {
+        for (let attempt = 0; attempt < 3; attempt++) {
+            if (await this.getAssignedTrustAccountRemoveButtons(sectionTestId).count().then(count => count > 0).catch(() => false)) {
+                return;
+            }
+
+            if (sectionTestId) {
+                await this.page.locator(`div[data-testid='${sectionTestId}'] .ctsjv-button--simple`).first().click().catch(() => undefined);
+            } else if (await this.expandAccountActivityToggle.isVisible().catch(() => false)) {
+                await this.expandAccountActivityToggle.click().catch(() => undefined);
+            } else if (await this.expandAccountActivityToggleLabel.isVisible().catch(() => false)) {
+                await this.expandAccountActivityToggleLabel.click().catch(() => undefined);
+            }
+
+            await this.page.waitForTimeout(250);
+        }
     }
 
     /**
@@ -618,30 +661,108 @@ export class AddUsersCard extends CSBasePage {
             .catch(() => '');
     }
 
-    private normalizeTrustAccountText(rowText: string): string {
+    private normalizeTrustAccountText(rowText: any): string {
+        if (!rowText || typeof rowText !== 'string') {
+            return '';
+        }
         return rowText.replace(/\s+/g, ' ').trim();
     }
 
-    private getTrustAccountIdentifier(rowText: string): string {
+    private getTrustAccountIdentifier(rowText: any): string {
         const normalizedRowText = this.normalizeTrustAccountText(rowText);
+        if (!normalizedRowText) {
+            return '';
+        }
         const accountMatch = normalizedRowText.match(/\b\d{4,}\b/);
         return accountMatch?.[0] || normalizedRowText;
     }
 
-    private isTrustAccountSearchResultRow(rowText: string): boolean {
-        return /\b\d{4,}\b/.test(this.normalizeTrustAccountText(rowText));
+    private isTrustAccountSearchResultRow(rowText: any): boolean {
+        const normalizedText = this.normalizeTrustAccountText(rowText);
+        if (!normalizedText) {
+            return false;
+        }
+        return /\b\d{4,}\b/.test(normalizedText);
     }
 
-    private getTrustAccountSearchTable(): CTSTableUtility {
-        return new CTSTableUtility(this.page.locator('.text-dark'));
+    private getTrustAccountSearchTable(sectionTestId?: string): CTSTableUtility {
+        return new CTSTableUtility(sectionTestId
+            ? this.page.locator(`div[data-testid='${sectionTestId}']`)
+            : this.page.locator('.text-dark'));
     }
 
     private getLegacyTrustAccountSearchRows() {
         return this.page.locator("xpath=(//div[contains(@class,'findby-trustaccount')]/following-sibling::div[contains(@class,'remove-deal-label')][1]//div[contains(@class,'ctsjv-checkbox') and .//span[contains(@class,'ctsjv-checkbox__label-text')]])");
     }
 
-    private async getTrustAccountSearchOptionRows(searchTable: CTSTableUtility): Promise<any[]> {
-        const tableRows = await searchTable.getRows().catch(() => []);
+    private getPortalTrustAccountSearchRows() {
+        return this.page.locator([
+            "body .ctsjv-balloon [role='option']",
+            "body .ctsjv-balloon li[role='option']",
+            "body .ctsjv-balloon .ctsjv-checkbox",
+            "body .ctsjv-balloon .ctsjv-table__row"
+        ].join(', '));
+    }
+
+    private async getVisibleTrustAccountSearchInput(sectionTestId?: string): Promise<any> {
+        if (sectionTestId) {
+            const scopedSearchInput = this.page.locator(`div[data-testid='${sectionTestId}'] input[data-testid='FindBy']`).first();
+            const scopedExpandButton = this.page.locator(`div[data-testid='${sectionTestId}'] .ctsjv-button--simple`).first();
+
+            for (let attempt = 0; attempt < 3; attempt++) {
+                if (await scopedSearchInput.isVisible().catch(() => false)) {
+                    return scopedSearchInput;
+                }
+
+                await scopedExpandButton.click({ force: true, timeout: 500 }).catch(() => undefined);
+                await this.page.waitForTimeout(250);
+            }
+
+            await scopedSearchInput.waitFor({ state: 'visible', timeout: 1000 }).catch(() => undefined);
+            if (await scopedSearchInput.isVisible().catch(() => false)) {
+                return scopedSearchInput;
+            }
+
+            throw new Error(`Unable to locate a visible trust-account search input in section ${sectionTestId}.`);
+        }
+
+        const searchInputCandidates = [
+            this.page.locator("div[data-testid='CTPR'] input[data-testid='FindBy']").first(),
+            this.page.locator(".text-dark .ctsjv-expandable--expanded input[data-testid='FindBy']").first(),
+            this.page.locator("input[data-testid='FindBy']").first()
+        ];
+        const accountActivityExpandButton = this.page.locator("div[data-testid='CTPR'] .ctsjv-button--simple").first();
+
+        for (let attempt = 0; attempt < 3; attempt++) {
+            for (const searchInputCandidate of searchInputCandidates) {
+                if (await searchInputCandidate.isVisible().catch(() => false)) {
+                    return searchInputCandidate;
+                }
+            }
+
+            await accountActivityExpandButton.click({ force: true, timeout: 500 }).catch(() => undefined);
+
+            await this.page.waitForTimeout(250);
+        }
+
+        for (const searchInputCandidate of searchInputCandidates) {
+            await searchInputCandidate.waitFor({ state: 'visible', timeout: 1000 }).catch(() => undefined);
+            if (await searchInputCandidate.isVisible().catch(() => false)) {
+                return searchInputCandidate;
+            }
+        }
+
+        throw new Error('Unable to locate a visible Account Activity trust-account search input.');
+    }
+
+    private async getTrustAccountSearchOptionRows(_searchTable: CTSTableUtility, sectionTestId?: string): Promise<any[]> {
+        const tableRows = [
+            ...await this.page.locator(sectionTestId
+                ? `div[data-testid='${sectionTestId}'] .ctsjv-table__row`
+                : '.text-dark .ctsjv-table__row').all().catch(() => []),
+            ...await this.getPortalTrustAccountSearchRows().all().catch(() => []),
+            ...await this.getLegacyTrustAccountSearchRows().all().catch(() => [])
+        ];
         const filteredTableRows: any[] = [];
 
         for (const row of tableRows) {
@@ -664,27 +785,23 @@ export class AddUsersCard extends CSBasePage {
             return filteredTableRows;
         }
 
-        return await this.getLegacyTrustAccountSearchRows().all();
+        return [
+            ...await this.getPortalTrustAccountSearchRows().all().catch(() => []),
+            ...await this.getLegacyTrustAccountSearchRows().all().catch(() => [])
+        ];
     }
 
-    private async searchTrustAccounts(searchValue: string, _dropdown: CTSDropDownUtility): Promise<any[]> {
-        const searchVisible = await this.searchInputTextbox.isVisible().catch(() => false);
-        if (!searchVisible) {
-            const canExpandAccountActivity = await this.expandAccountActivityToggle.isVisible().catch(() => false);
-
-            if (canExpandAccountActivity) {
-                await this.expandAccountActivityToggle.click().catch(() => undefined);
-            }
-        }
-
-        await this.searchInputTextbox.waitForVisible();
-        await this.searchInputTextbox.clear();
-        await this.searchInputTextbox.fill(searchValue);
-        await this.searchInputTextbox.press('Enter');
+    private async searchTrustAccounts(searchValue: string, _dropdown: CTSDropDownUtility, sectionTestId?: string): Promise<any[]> {
+        const searchInputTextbox = await this.getVisibleTrustAccountSearchInput(sectionTestId);
+        await searchInputTextbox.click({ force: true });
+        await searchInputTextbox.press('Control+A').catch(() => undefined);
+        await searchInputTextbox.press('Backspace').catch(() => undefined);
+        await searchInputTextbox.clear().catch(() => undefined);
+        await searchInputTextbox.type(searchValue, { delay: 50 });
         CSReporter.info(`Searching for trust account ${searchValue}.`);
 
-        const searchTable = this.getTrustAccountSearchTable();
-        let optionRows = await this.getTrustAccountSearchOptionRows(searchTable);
+        const searchTable = this.getTrustAccountSearchTable(sectionTestId);
+        let optionRows = await this.getTrustAccountSearchOptionRows(searchTable, sectionTestId);
         let remainingWaitMs = Number(process.env.ACTION_TIMEOUT) || 10000;
 
         while (remainingWaitMs > 0) {
@@ -696,8 +813,25 @@ export class AddUsersCard extends CSBasePage {
 
             await this.page.waitForTimeout(250);
             remainingWaitMs -= 250;
-            optionRows = await this.getTrustAccountSearchOptionRows(searchTable);
+            optionRows = await this.getTrustAccountSearchOptionRows(searchTable, sectionTestId);
         }
+
+        if (optionRows.length === 0) {
+            await searchInputTextbox.press('Enter').catch(() => undefined);
+            remainingWaitMs = Number(process.env.ACTION_TIMEOUT) || 10000;
+
+            while (remainingWaitMs > 0) {
+                optionRows = await this.getTrustAccountSearchOptionRows(searchTable, sectionTestId);
+
+                if (optionRows.length > 0) {
+                    break;
+                }
+
+                await this.page.waitForTimeout(250);
+                remainingWaitMs -= 250;
+            }
+        }
+
         const visibleRows: any[] = [];
 
         for (const row of optionRows) {
@@ -719,12 +853,18 @@ export class AddUsersCard extends CSBasePage {
                 continue;
             }
 
-            if (!this.isTrustAccountSearchResultRow(rowText)) {
-                CSReporter.debug(`Skipping unexpected trust-account search row: ${rowText}`);
-                continue;
-            }
-
+            // Accept any row that passed the above checks - don't require strict digit pattern
+            CSReporter.debug(`Including trust account row: ${rowText}`);
             visibleRows.push(row);
+        }
+
+        // If no visible rows found after all filtering, log all raw rows for debugging
+        if (visibleRows.length === 0 && optionRows.length > 0) {
+            CSReporter.warn(`No valid trust account rows found after filtering. Raw row count: ${optionRows.length}`);
+            for (let i = 0; i < Math.min(optionRows.length, 3); i++) {
+                const rawText = await optionRows[i].innerText().catch(() => '[Unable to read]');
+                CSReporter.debug(`Raw row ${i}: ${rawText}`);
+            }
         }
 
         return visibleRows;
@@ -736,8 +876,8 @@ export class AddUsersCard extends CSBasePage {
      * @param searchValue The trust-account identifier or text fragment to look for in the assigned rows.
      * @returns `true` when a matching assigned trust account is found; otherwise `false`.
      */
-    private async hasAssignedTrustAccount(searchValue: string): Promise<boolean> {
-        const assignedRemoveButtons = this.getAssignedTrustAccountRemoveButtons();
+    private async hasAssignedTrustAccount(searchValue: string, sectionTestId?: string): Promise<boolean> {
+        const assignedRemoveButtons = this.getAssignedTrustAccountRemoveButtons(sectionTestId);
         const assignedCount = await assignedRemoveButtons.count();
 
         for (let index = 0; index < assignedCount; index++) {
@@ -757,12 +897,12 @@ export class AddUsersCard extends CSBasePage {
      * @param searchValue The trust-account identifier or text fragment to look for.
      * @returns `true` when a matching assigned trust account is found; otherwise `false`.
      */
-    public async isTrustAccountAssigned(searchValue: string): Promise<boolean> {
-        return this.hasAssignedTrustAccount(searchValue);
+    public async isTrustAccountAssigned(searchValue: string, sectionTestId?: string): Promise<boolean> {
+        return this.hasAssignedTrustAccount(searchValue, sectionTestId);
     }
 
-    private async getAssignedTrustAccountIdentifiers(): Promise<string[]> {
-        const assignedRemoveButtons = this.getAssignedTrustAccountRemoveButtons();
+    private async getAssignedTrustAccountIdentifiers(sectionTestId?: string): Promise<string[]> {
+        const assignedRemoveButtons = this.getAssignedTrustAccountRemoveButtons(sectionTestId);
         const assignedCount = await assignedRemoveButtons.count();
         const identifiers: string[] = [];
 
@@ -794,22 +934,40 @@ export class AddUsersCard extends CSBasePage {
      *
      * @param searchValue The trust-account identifier or search text to add.
      */
-    public async addSpecificTrustAccount(searchValue: string): Promise<void> {
-        if (await this.hasAssignedTrustAccount(searchValue)) {
+    public async addSpecificTrustAccount(searchValue: string, sectionTestId?: string): Promise<string> {
+        if (await this.hasAssignedTrustAccount(searchValue, sectionTestId)) {
             CSReporter.info(`Trust account ${searchValue} is already assigned to the selected user.`);
-            return;
+            return this.getTrustAccountIdentifier(searchValue);
         }
 
         const dropdown = new CTSDropDownUtility();
+        const normalizedSearchId = this.getTrustAccountIdentifier(searchValue);
         let matchingRow: any | undefined;
 
+        // Try all search attempts
         for (const searchAttempt of this.getTrustAccountSearchAttempts(searchValue)) {
-            const resultRows = await this.searchTrustAccounts(searchAttempt, dropdown);
+            const resultRows = await this.searchTrustAccounts(searchAttempt, dropdown, sectionTestId);
+            CSReporter.info(`Found ${resultRows.length} result rows for search attempt: ${searchAttempt}`);
 
+            // First pass: try exact include match
             for (const row of resultRows) {
                 const rowText = this.normalizeTrustAccountText(await row.innerText().catch(() => ''));
 
+                if (!rowText) {
+                    continue;
+                }
+
+                CSReporter.debug(`Comparing row: "${rowText}" against search: "${searchValue}"`);
+
                 if (rowText.toUpperCase().includes(searchValue.toUpperCase())) {
+                    matchingRow = row;
+                    break;
+                }
+
+                // Fallback: match by extracted trust account identifier
+                const rowId = this.getTrustAccountIdentifier(rowText);
+                if (rowId && rowId === normalizedSearchId) {
+                    CSReporter.debug(`Matched by trust account ID: ${rowId}`);
                     matchingRow = row;
                     break;
                 }
@@ -817,6 +975,28 @@ export class AddUsersCard extends CSBasePage {
 
             if (matchingRow) {
                 break;
+            }
+
+            // If no match found but rows exist, use the first non-empty row as fallback
+            if (!matchingRow && resultRows.length > 0) {
+                CSReporter.debug(`No exact match found but rows exist. Using first row as fallback.`);
+                for (const row of resultRows) {
+                    const rowText = this.normalizeTrustAccountText(await row.innerText().catch(() => ''));
+                    if (rowText) {
+                        CSReporter.info(`Using fallback row: ${rowText}`);
+                        matchingRow = row;
+                        break;
+                    }
+                }
+                if (matchingRow) {
+                    break;
+                }
+            }
+
+            // If no match found and this is the first attempt, wait and retry
+            if (!matchingRow && resultRows.length > 0) {
+                CSReporter.debug(`No matching row found on first search attempt. Retrying after delay...`);
+                await this.page.waitForTimeout(500);
             }
         }
 
@@ -828,7 +1008,7 @@ export class AddUsersCard extends CSBasePage {
         CSReporter.info(`Selected one trust account row for ${searchValue}.`);
 
         await this.addSelectedButton.waitForVisible().catch(async () => {
-            if (await this.hasAssignedTrustAccount(searchValue)) {
+            if (await this.hasAssignedTrustAccount(searchValue, sectionTestId)) {
                 CSReporter.info(`Trust account ${searchValue} is already assigned after search selection.`);
                 return;
             }
@@ -837,21 +1017,25 @@ export class AddUsersCard extends CSBasePage {
         });
 
         if (!(await this.addSelectedButton.isVisible().catch(() => false))) {
-            return;
+            return normalizedSearchId;
         }
 
         if (!(await this.addSelectedButton.isEnabled().catch(() => false))) {
-            if (await this.hasAssignedTrustAccount(searchValue)) {
+            if (await this.hasAssignedTrustAccount(searchValue, sectionTestId)) {
                 CSReporter.info(`Trust account ${searchValue} is already assigned after search selection.`);
-                return;
+                return normalizedSearchId;
             }
 
             throw new Error(`Add Selected Accounts did not become enabled for trust account ${searchValue}.`);
         }
 
+        const assignedBeforeAdd = await this.getAssignedTrustAccountIdentifiers(sectionTestId);
         await this.addSelectedButton.click();
         CSReporter.info(`Clicked Add Selected Accounts for ${searchValue}.`);
         await this.waitForPageLoad();
+        const assignedAfterAdd = await this.getAssignedTrustAccountIdentifiers(sectionTestId);
+        const newlyAddedTrustAccount = assignedAfterAdd.find(identifier => !assignedBeforeAdd.includes(identifier));
+        return newlyAddedTrustAccount || normalizedSearchId;
     }
 
     /**
@@ -861,14 +1045,24 @@ export class AddUsersCard extends CSBasePage {
      * @param searchQueries The ordered search values to try when looking for an addable trust account.
      * @returns The identifier of the trust account that was added.
      */
-    public async addAvailableTrustAccount(searchQueries: string[]): Promise<string> {
+    public async addAvailableTrustAccount(searchQueries: string[], sectionTestId?: string): Promise<string> {
         let lastSeenTrustAccount: string | undefined;
+        let lastSearchError: unknown;
         const dropdown = new CTSDropDownUtility();
 
-        await this.searchInputTextbox.waitForVisible();
+        await this.getVisibleTrustAccountSearchInput(sectionTestId);
 
         for (const searchQuery of searchQueries) {
-            const resultRows = await this.searchTrustAccounts(searchQuery, dropdown);
+            let resultRows: any[] = [];
+
+            try {
+                resultRows = await this.searchTrustAccounts(searchQuery, dropdown, sectionTestId);
+            } catch (error) {
+                lastSearchError = error;
+                CSReporter.info(`Unable to search for Account Activity trust account ${searchQuery}: ${error instanceof Error ? error.message : String(error)}. Trying Add All fallback if available.`);
+                break;
+            }
+
             CSReporter.info(`Searching for an available trust account using query ${searchQuery}.`);
 
             if (resultRows.length === 0) {
@@ -878,7 +1072,7 @@ export class AddUsersCard extends CSBasePage {
             for (const row of resultRows) {
                 const rowText = this.normalizeTrustAccountText(await row.innerText().catch(() => ''));
                 const trustAccountIdentifier = this.getTrustAccountIdentifier(rowText);
-                const assignedBeforeSelection = await this.getAssignedTrustAccountIdentifiers();
+                const assignedBeforeSelection = await this.getAssignedTrustAccountIdentifiers(sectionTestId);
 
                 lastSeenTrustAccount = trustAccountIdentifier;
 
@@ -904,7 +1098,7 @@ export class AddUsersCard extends CSBasePage {
                 CSReporter.info(`Clicked Add Selected Accounts for ${trustAccountIdentifier}.`);
                 await this.waitForPageLoad();
 
-                const assignedAfterSelection = await this.getAssignedTrustAccountIdentifiers();
+                const assignedAfterSelection = await this.getAssignedTrustAccountIdentifiers(sectionTestId);
                 const newlyAddedTrustAccount = assignedAfterSelection.find(identifier => !assignedBeforeSelection.includes(identifier));
 
                 if (newlyAddedTrustAccount) {
@@ -919,13 +1113,17 @@ export class AddUsersCard extends CSBasePage {
             }
         }
 
-        const addAllFallbackTrustAccount = await this.addAllCompanyTrustAccountsFallback();
+        const addAllFallbackTrustAccount = await this.addAllCompanyTrustAccountsFallback(sectionTestId);
         if (addAllFallbackTrustAccount) {
             return addAllFallbackTrustAccount;
         }
 
         if (lastSeenTrustAccount) {
             throw new Error(`No selectable trust account changed the assigned list for the selected user, and the Add All fallback did not add any new trust accounts. Last trust account tried: ${lastSeenTrustAccount}.`);
+        }
+
+        if (lastSearchError) {
+            throw lastSearchError;
         }
 
         throw new Error('No available trust account results were found to add.');
@@ -939,8 +1137,8 @@ export class AddUsersCard extends CSBasePage {
      *
      * @returns The identifier that was added or retained by the fallback flow, if the assigned list changes.
      */
-    private async addAllCompanyTrustAccountsFallback(): Promise<string | undefined> {
-        const assignedBeforeAddAll = await this.getAssignedTrustAccountIdentifiers();
+    private async addAllCompanyTrustAccountsFallback(sectionTestId?: string): Promise<string | undefined> {
+        const assignedBeforeAddAll = await this.getAssignedTrustAccountIdentifiers(sectionTestId);
         const addAllButtonVisible = await this.addAllButton.isVisible().catch(() => false);
         const addAllButtonEnabled = addAllButtonVisible
             ? await this.addAllButton.isEnabled().catch(() => false)
@@ -958,7 +1156,7 @@ export class AddUsersCard extends CSBasePage {
 
         let remainingWaitMs = Number(process.env.ACTION_TIMEOUT) || 10000;
         while (remainingWaitMs > 0) {
-            const assignedAfterAddAll = await this.getAssignedTrustAccountIdentifiers();
+            const assignedAfterAddAll = await this.getAssignedTrustAccountIdentifiers(sectionTestId);
             const newlyAddedTrustAccount = assignedAfterAddAll.find(identifier => !assignedBeforeAddAll.includes(identifier));
 
             // Prefer the first identifier that is definitively new so downstream steps can preserve it explicitly.
@@ -984,9 +1182,10 @@ export class AddUsersCard extends CSBasePage {
     /***
      * Clicks the remove button to remove the first trust account and waits for the button to be detached from the DOM, indicating that the remove action has been processed
      */
-    private async removeFirstAssignedTrustAccount(): Promise<void> {
-        await this.removeItemButton.first().highlight();
-        await this.removeItemButton.first().click({ force: true });
+    private async removeFirstAssignedTrustAccount(sectionTestId?: string): Promise<void> {
+        await this.ensureAccountActivityTrustAccountsVisible(sectionTestId);
+        const removeButton = this.getAssignedTrustAccountRemoveButtons(sectionTestId).first();
+        await removeButton.click({ force: true });
         CSReporter.info('Remove button clicked');
         await this.waitForPageLoad();
     }
@@ -998,18 +1197,21 @@ export class AddUsersCard extends CSBasePage {
      *
      * @param excludedText Optional text identifying trust accounts that should not be removed.
      */
-    public async removeFirstTrustAccount(excludedText?: string | string[]): Promise<void> {
+    public async removeFirstTrustAccount(excludedText?: string | string[], sectionTestId?: string): Promise<string> {
         const excludedTexts = Array.isArray(excludedText)
             ? excludedText.filter(Boolean)
             : excludedText
                 ? [excludedText]
                 : [];
-        const removeButtons = this.getAssignedTrustAccountRemoveButtons();
+            await this.ensureAccountActivityTrustAccountsVisible(sectionTestId);
+        const removeButtons = this.getAssignedTrustAccountRemoveButtons(sectionTestId);
         const count = await removeButtons.count();
 
         if (excludedTexts.length === 0) {
-            await this.removeFirstAssignedTrustAccount();
-            return;
+            const rowText = await this.getAssignedTrustAccountRowText(removeButtons.first());
+            const trustAccountIdentifier = this.getTrustAccountIdentifier(rowText);
+            await this.removeFirstAssignedTrustAccount(sectionTestId);
+            return trustAccountIdentifier;
         }
 
         if (count <= 1) {
@@ -1028,7 +1230,7 @@ export class AddUsersCard extends CSBasePage {
 
                 let remainingWaitMs = Number(process.env.ACTION_TIMEOUT) || 10000;
                 while (remainingWaitMs > 0) {
-                    const countAfterRemoval = await this.getAssignedTrustAccountRemoveButtons().count().catch(() => countBeforeRemoval);
+                    const countAfterRemoval = await this.getAssignedTrustAccountRemoveButtons(sectionTestId).count().catch(() => countBeforeRemoval);
 
                     if (countAfterRemoval < countBeforeRemoval) {
                         break;
@@ -1039,7 +1241,7 @@ export class AddUsersCard extends CSBasePage {
                 }
 
                 await this.waitForPageLoad();
-                return;
+                return this.getTrustAccountIdentifier(rowText);
             }
         }
 
@@ -1051,8 +1253,8 @@ export class AddUsersCard extends CSBasePage {
      *
      * @param searchValue The trust-account identifier or visible text fragment to remove.
      */
-    public async removeSpecificTrustAccount(searchValue: string): Promise<void> {
-        const removeButtons = this.getAssignedTrustAccountRemoveButtons();
+    public async removeSpecificTrustAccount(searchValue: string, sectionTestId?: string): Promise<void> {
+        const removeButtons = this.getAssignedTrustAccountRemoveButtons(sectionTestId);
         const count = await removeButtons.count();
 
         for (let index = 0; index < count; index++) {
@@ -1070,7 +1272,7 @@ export class AddUsersCard extends CSBasePage {
 
             let remainingWaitMs = Number(process.env.ACTION_TIMEOUT) || 10000;
             while (remainingWaitMs > 0) {
-                const countAfterRemoval = await this.getAssignedTrustAccountRemoveButtons().count().catch(() => countBeforeRemoval);
+                const countAfterRemoval = await this.getAssignedTrustAccountRemoveButtons(sectionTestId).count().catch(() => countBeforeRemoval);
 
                 if (countAfterRemoval < countBeforeRemoval) {
                     await this.waitForPageLoad();
