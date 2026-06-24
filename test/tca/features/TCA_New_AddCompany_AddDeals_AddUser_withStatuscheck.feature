@@ -44,8 +44,13 @@ Scenario: Create a New Company with Deals and user request and check the status 
     Then I verify that the trust account is displayed in "In Progress" status
     And I click on the Requests tab link in the User Details page
     Then I verify that the user request is displayed in "Needs Review" status
-    And I log out of Trust Connect Admin  
-    When I navigate to the TCA
+    And I log out of Trust Connect Admin 
+   
+Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "Requests", "filter": "Username=cputest14@americas.cshare.net"}
+  
+  @TCA @company @deal @User @create @smoke @statuscheck
+Scenario: Create a New Company with Deals and user request and approve the request and check the status of the request in company and user module
+    Given I navigate to the TCA
     And I login to TCA with CPU user "<OpUsername>"
     Then I click on Requests Module
     And I look for the last request created in the table for review and click on it
@@ -56,7 +61,7 @@ Scenario: Create a New Company with Deals and user request and check the status 
     And I search for the company created in the search bar
     And I verify that the company is displayed in "In Review" status
     And I click on Company code to navigate to the company details page
-    Then I verify that the company Application Access details are displayed correctly as "In Review" 
+    Then I verify that the company Application Access  Status details are displayed correctly as "In Review" 
     And I click on Deals Tab 
     Then I verify that the deals are displayed in "In Review" status
     And I click on Trust Accounts tab
@@ -79,7 +84,7 @@ Scenario: Create a New Company with Deals and user request and check the status 
     And I search for the company created in the search bar
     And I verify that the company is displayed in "Active" status
     And I click on Company code to navigate to the company details page
-    Then I verify that the company Application Access details are displayed correctly as "Active" 
+    Then I verify that the company Application Access  Status details are displayed correctly as "Active" 
     And I verify that the company Application Access created date are displayed correctly
     And I click on Deals Tab 
     Then I verify that the deals are displayed in "Active" status
