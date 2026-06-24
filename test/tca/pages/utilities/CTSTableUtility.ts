@@ -1,6 +1,7 @@
 import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwright-test-framework/core';
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
+import type { Locator } from '@playwright/test';
 
 @CSPage('tca-table-utility')
 export class CTSTableUtility extends CSBasePage {
@@ -74,6 +75,7 @@ export class CTSTableUtility extends CSBasePage {
     private readonly clickObject: string = "a"; // TODO: Look into how to do split selectors in playwright when referencing child nodes
     private readonly tablePaginationDisplayOptions: string = "//ul[@class='ctsjv-paginator__items-list']//li";
     private readonly tableRoot: string = ".ctsjv-table";
+    private readonly tableEmptyWarning: string = ".ctsjv-table__empty-data-message-content";
 
     private baseWebElementRoot: any; // This will be set to the root of the table if provided in the constructor, otherwise it will default to the page root
 
@@ -100,9 +102,60 @@ export class CTSTableUtility extends CSBasePage {
      */
     public async waitForPageReady(){
         CSReporter.debug("Waiting for the table to be ready for interactions. Checking for rows under the root: " + this.baseWebElementRoot);
+        const emptyElement = this.baseWebElementRoot.locator(this.tableEmptyWarning);
         const element = this.baseWebElementRoot.locator(this.tableRow);
-        CSReporter.debug("Waiting for the table rows to be visible for: " + element);
-        await element.first().waitFor({ state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 }); 
+        const emptyStateTimeout = Number(process.env.ACTION_TIMEOUT) || 10000;
+        const rowTimeout = Number(process.env.ACTION_TIMEOUT) || 10000;
+
+        try {
+            await emptyElement.waitFor({ state: 'visible', timeout: emptyStateTimeout });
+            return;
+        } catch (error) {
+            CSReporter.info("Error occurred while waiting for the table to be ready for interactions. This could be because the empty table warning was not found, which means the table might not be empty. Error details: " + error);
+        }
+        let i = 0;
+        do {
+            await element.first().waitFor({ state: 'visible', timeout: rowTimeout });
+            await this.waitOneSecond();
+            i++;
+        } while (i < (Number(process.env.MAX_RETRIES) || 3) && (await element.count()) === 0); // Retry if no rows are found
+    }
+
+    /**
+     * Finds the first table row whose cell under the given header contains the requested value.
+     * @param headerName The header name used to identify which column to inspect.
+     * @param cellValue The text fragment to match within the target column.
+     * @returns The matching row locator so callers can perform row-scoped actions or read row-scoped data.
+     */
+    private async findMatchingRow(headerName: string, cellValue: string): Promise<Locator> {
+        const headerIndex = await this.isColumnNameInHeader(headerName);
+        if (headerIndex === -1) {
+            throw new Error("Could not find the header with the name: " + headerName);
+        }
+
+        const attempts = 3;
+        const retryDelay = 1000;
+
+        for (let attempt = 1; attempt <= attempts; attempt++) {
+            const rows = await this.baseWebElementRoot.locator(this.tableRow).all();
+
+            for (const row of rows) {
+                const cells = await row.locator(this.tableRowCell).all();
+                if (cells.length > headerIndex) {
+                    const cellText = await cells[headerIndex].innerText();
+                    if (cellText.trim().includes(cellValue.trim())) {
+                        return row;
+                    }
+                }
+            }
+
+            if (attempt < attempts) {
+                CSReporter.info(`Could not find row with ${headerName}=${cellValue} on attempt ${attempt}/${attempts}. Retrying.`);
+                await this.page.waitForTimeout(retryDelay);
+            }
+        }
+
+        throw new Error(`Could not find the cell with the value: ${cellValue} in the column with header name: ${headerName}`);
     }
 
     /**
@@ -146,30 +199,45 @@ export class CTSTableUtility extends CSBasePage {
         }
     }
 
+    public async getTableLength(): Promise<number> {
+        const rows = await this.baseWebElementRoot.locator(this.tableRow).all();
+        return rows.length; 
+    }
+
     /**
-     * Finds the contents of a cell based on the column header and the cell value, then clicks on it (link, button, etc)
+     * Returns the row locators that belong to the scoped table instance.
+     * @returns The row locators for the current table root.
+     */
+    public async getRows(): Promise<Locator[]> {
+        return await this.baseWebElementRoot.locator(this.tableRow).all();
+    }
+
+    /**
+     * Finds the row whose cell under the given header contains the requested value,
+     * then clicks the first anchor element in that row.
      * @param headerName the header name of the column the cell is in
      * @param cellValue The value of the cell to search for
      */
     public async clickOnCellContents(headerName: string, cellValue: string) {
-        const headerIndex = await this.isColumnNameInHeader(headerName);
-        if (headerIndex === -1) {
-            throw new Error("Could not find the header with the name: " + headerName);
-        }
+        const row = await this.findMatchingRow(headerName, cellValue);
+        await row.locator(this.clickObject).first().click();
+        CSReporter.pass("Clicked on the link tied to the value: " + cellValue);
+    }
 
+    /***
+     * Finds the contents of a cell based on the column header and the cell value, then returns the text of all cells in that row as an array
+     * @param row the row number to get the data from, starting at 0 for the first row
+     */
+    public async getSpecificRowData(row: number): Promise<string[]> {        
         const rows = await this.baseWebElementRoot.locator(this.tableRow).all();
-        for (const row of rows) {
-            const cells = await row.locator(this.tableRowCell).all();
-            if (cells.length > headerIndex) {
-                const cellText = await cells[headerIndex].innerText();
-                if (cellText.trim().includes(cellValue)) {
-                    await row.locator(this.clickObject).first().click();
-                    CSReporter.pass("Clicked on the link tied to the value: " + cellValue);
-                    return;
-                }
-            }
+        const cells = await rows[row].locator(this.tableRowCell).all();
+        const rowData = [];
+        for (const cell of cells) {
+            const text = await cell.innerText();
+            rowData.push(text.trim());
         }
-        throw new Error(`Could not find the cell with the value: ${cellValue} in the column with header name: ${headerName}`);
+        CSReporter.pass("Returning the row: " + rowData);
+        return rowData;
     }
 
     /***
@@ -178,28 +246,15 @@ export class CTSTableUtility extends CSBasePage {
      * @param cellValue The value of the cell to search for
      */
     public  async getRowData(headerName: string, cellValue: string): Promise<string[]> {
-        const headerIndex = await this.isColumnNameInHeader(headerName);
-        if (headerIndex === -1) {
-            throw new Error("Could not find the header with the name: " + headerName);
-        }  
-        
-        const rows = await this.baseWebElementRoot.locator(this.tableRow).all();
-        for (const row of rows) {
-            const cells = await row.locator(this.tableRowCell).all();
-            if (cells.length > headerIndex) {
-                const cellText = await cells[headerIndex].innerText();
-                if (cellText.trim().includes(cellValue)) {
-                    const rowData = [];
-                    for (const cell of cells) {
-                        const text = await cell.innerText();
-                        rowData.push(text.trim());
-                    }
-                    CSReporter.pass("Found a row containg the text: " + cellValue);
-                    return rowData;
-                }
-            }
+        const row = await this.findMatchingRow(headerName, cellValue);
+        const cells = await row.locator(this.tableRowCell).all();
+        const rowData = [];
+        for (const cell of cells) {
+            const text = await cell.innerText();
+            rowData.push(text.trim());
         }
-        throw new Error(`Could not find the cell with the value: ${cellValue} in the column with header name: ${headerName}`);
+        CSReporter.pass("Found a row containg the text: " + cellValue);
+        return rowData;
     }
 
     /**

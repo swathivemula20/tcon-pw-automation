@@ -15,6 +15,17 @@ export class TCARequestSummary extends CSBasePage {
     })
     public readonly requestIDTitle!: CSWebElement;
 
+    
+
+      @CSGetElement({ 
+        xpath: '//div[text()="Company Name"]/following-sibling::div',
+        description: 'Request Information Label',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly companyName!: CSWebElement;
+
     @CSGetElement({ 
         css: '.request-heading .name-text',
         description: 'Request Information Label',
@@ -23,6 +34,27 @@ export class TCARequestSummary extends CSBasePage {
         selfHeal: true
     })
     public readonly requestInformationLabel!: CSWebElement;
+
+
+    @CSGetElement({ 
+        css: 'div[class="companyFullName-header pb-2rem"]>>nth=0',
+        description: 'Request Company Name',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly requestCompanyName!: CSWebElement;
+
+
+    @CSGetElement({ 
+        css: 'div[class="companyFullName-header rev-row"]>>nth=0',
+        description: 'Approval Request Information Label',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly approvalRequestInformationLabel!: CSWebElement;
+
 
     @CSGetElement({
         css: ".request-info-div .ctsjv-row:nth-of-type(2) .rev-label",
@@ -305,4 +337,35 @@ export class TCARequestSummary extends CSBasePage {
         await this.saveButton.click();
         await this.confirmOkButton.waitForVisible();
     }
+
+    /***
+     * Return true or false if the card contains the passed request title
+     * @param title The name of the card to verify
+     * @returns a boolean indicating if the card was found.
+     */
+    public async checkForCardTitle(title:string): Promise<boolean>{
+        CSReporter.info(`Looking for Review Summary Card with title: ${title}`);
+        let checkvar = false;
+        for(const card of await this.page.locator(this.requestAccordianRoot).all()){
+            const cardTitle = await card.locator(this.requestDetailTitle).innerText();
+            CSReporter.debug(`Check that ${cardTitle} matches with ${title}...`)
+            if(cardTitle === title){
+                CSReporter.pass(`Located Review Summary Card with title: ${title}`);
+                checkvar = true;
+                break;
+            }
+        }
+        return checkvar;
+    }
+
+      /***
+     * Gets the Company Name 
+     */
+    public async getCompanyName(): Promise<string>{
+        const companyNameText = await this.companyName.first().innerText();
+        console.log("Company Name text content: " + companyNameText);
+        CSReporter.debug(`Company name on Review Summary Card: ${companyNameText}`);
+        return companyNameText ? companyNameText.trim() : "";
+    }
+
 }

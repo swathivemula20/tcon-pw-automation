@@ -1,0 +1,45 @@
+# =============================================================================
+# Test Suite Configuration - TCA Needs Correction
+# Dedicated suite for ADO on-demand execution
+# =============================================================================
+
+version: "1.0"
+name: "TCA Needs Correction Suite"
+description: "Runs Add Company Needs Correction workflow end-to-end"
+
+defaults:
+  environment: sit
+  headless: false
+  timeout: 900000
+  browser: edge
+  parallel: 1
+  retry: 0
+  logLevel: INFO
+  artifacts:
+    video: on-failure
+    trace: on-failure
+    screenshot: on-failure
+    har: on-failure
+
+execution:
+  mode: sequential
+  stopOnFailure: false
+  delayBetweenProjects: 2000
+
+reporting:
+  consolidated: true
+  autoOpen: true
+  formats:
+    - html
+    - json
+  zipResults: true
+  keepUnzipped: true
+
+projects:
+  - name: Trust Connect Admin Needs Correction
+    type: ui
+    project: tca
+    environment: sit
+    tags: "@corrections"
+    features: test/tca/features/TCA_AddCompany_NeedsCorrection.feature
+    enabled: true

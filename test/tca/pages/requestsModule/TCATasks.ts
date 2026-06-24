@@ -6,6 +6,8 @@ import { TCARequestReview } from './TCARequestReview';
 import { CompanyInfoCard } from './cards/CompanyInfoCard';
 import { AddDealsCard } from './cards/AddDealsCard';
 import { AddUsersCard } from './cards/AddUsersCard';
+import { RemoveDealsCard } from './cards/RemoveDealsCard';
+import { ModifyUserCard } from './cards/ModifyUserCard';
 
 @CSPage('tca-request-tasks')
 export class TCATasks extends CSBasePage {
@@ -32,13 +34,23 @@ export class TCATasks extends CSBasePage {
     public readonly backButton!: CSWebElement;
 
     @CSGetElement({ 
+        xpath: '//div[text()="Edit"]',
+        description: 'Edit Button',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+        
+    })
+    public readonly editButton!: CSWebElement;
+
+    @CSGetElement({ 
         xpath: '//button[@data-testid="next-button"]',
         description: 'Next Button',
         waitForVisible: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true,
         alternativeLocators: [
-            'css:.request-page-button button:last-of-type',
+            'css:.request-page-button button[data-testid="next-button"]',
         ]
     })
     public readonly nextButton!: CSWebElement;
@@ -51,6 +63,25 @@ export class TCATasks extends CSBasePage {
         selfHeal: true
     })
     public readonly expandAddCompany!: CSWebElement;
+
+    
+    @CSGetElement({
+        xpath: "//*[@aria-label='Expand Modify Company']",
+        description: 'Modify Company Toggle',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly expandModifyCompany!: CSWebElement;
+
+     @CSGetElement({
+        xpath: "//*[@aria-label='Expand Remove Company Deals']",
+        description: 'Remove Company Deals Toggle',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly expandRemoveCompanyDeals!: CSWebElement;
 
     @CSGetElement({
         xpath: "//*[@aria-label='Expand Add Company Deals']",
@@ -69,6 +100,19 @@ export class TCATasks extends CSBasePage {
         selfHeal: true
     })
     public readonly expandAddUsers!: CSWebElement;
+
+    @CSGetElement({
+        xpath: "//*[@aria-label='Expand Modify Users']",
+        description: 'Modify Users Toggle',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+        alternativeLocators: [
+            "xpath://div[normalize-space()='Modify Users']/preceding-sibling::*[1]",
+            "xpath://div[normalize-space()='Modify Users']/ancestor::*[self::button or self::div][1]"
+        ]
+    })
+    public readonly expandModifyUsers!: CSWebElement;
 
 	private readonly expandSectionRootBy: string = ".ctsjv-section:focus-within";
 
@@ -92,12 +136,16 @@ export class TCATasks extends CSBasePage {
         CSReporter.info('Navigated back to Select Tasks page after clicking Back on Tasks page');
     } 
 
+    
+
     /*** 
      * Clicks the Next buttonand navigates to the Review page
      * 
      * @returns an instance of the TCARequestReview page object for further interactions on that page
      */
     public async clickNextButton(): Promise<TCARequestReview> {
+        await this.page.waitForTimeout(1000); // TODO remove this Additional wait to ensure any dynamic content has loaded after navigation once we identify a better selector to verify page load
+        await this.nextButton.waitForVisible();
         await this.nextButton.click();
         // Wait for potential navigation or page update after clicking Next
         const newPage = new TCARequestReview();
@@ -120,6 +168,20 @@ export class TCATasks extends CSBasePage {
         return companyInfoCard;
     }
 
+    
+    /***    
+     * Expands the Modify Company section
+     * @returns an instance of the CompanyInfoCard page object for interactions with the card after expanding the section
+     */
+    public async clickExpandModifyCompany(): Promise<CompanyInfoCard>{
+        await this.expandModifyCompany.click();
+        CSReporter.info('Clicked on Expand Modify Company to expand the section');
+        const companyInfoCard = new CompanyInfoCard();
+        await companyInfoCard.waitForPageLoad();   
+        await companyInfoCard.waitForPageReady();
+        return companyInfoCard;
+    }
+
     /***    
      * Expands the Add Deals section
      * @returns an instance of the AddDealsCard page object for interactions with the card after expanding the section
@@ -134,6 +196,18 @@ export class TCATasks extends CSBasePage {
     }
 
     /***    
+     * Expands the Remove Deals section
+     * @returns an instance of the RemoveDealsCard page object for interactions with the card after expanding the section
+     */
+    public async clickExpandRemoveDeals(): Promise<RemoveDealsCard>{
+        await this.expandRemoveCompanyDeals.click();
+        CSReporter.info('Clicked on Expand Remove Company Deals to expand the section');
+        const removeDealsCard = new RemoveDealsCard();
+        await removeDealsCard.waitForPageLoad();   
+        return removeDealsCard;
+        }
+
+    /***    
      * Expands the Add Users section
      * @returns an instance of the AddUsersCard page object for interactions with the card after expanding the section
      */
@@ -144,5 +218,36 @@ export class TCATasks extends CSBasePage {
         await newCard.waitForPageLoad(); 
         await newCard.waitForPageReady();  
         return newCard;
+
     }
+
+    /***
+     * Expands the Modify Users section.
+     * @returns an instance of the ModifyUserCard page object for interactions with the card after expanding the section
+     */
+    public async clickExpandModifyUsers(): Promise<ModifyUserCard>{
+        await this.expandModifyUsers.click();
+        CSReporter.info('Clicked on Expand Modify Users to expand the section');
+        const newCard = new ModifyUserCard();
+        await newCard.waitForPageLoad();
+        return newCard;
+    }
+
+    /***    
+     * Expands the Edit Deals section
+     * @returns an instance of the AddDealsCard page object for interactions with the card after expanding the section
+     */
+
+     public async clickEditButtonOnDeals(): Promise<AddDealsCard> {
+        await this.editButton.click();
+        // Wait for potential navigation or page update after clicking Edit
+        const newPage = new AddDealsCard();
+        await newPage.waitForPageLoad();
+        await newPage.waitForPageReady();
+        CSReporter.debug('Navigated to Edit Deals section after clicking Edit on Tasks page');
+        return newPage;
+    }
+
+    
+   
 }

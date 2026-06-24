@@ -9,7 +9,7 @@ import { TCWHelpPage } from './TCWHelpPage';
 export class TCWHomePage extends CSBasePage {
 
     @CSGetElement({ 
-        css: '.tcon-www-header .logo-div .logo-img',
+        css: 'img[alt="Computershare Logo"]',
         description: 'Computershare Landing Logo',
         waitForVisible: true,
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000
@@ -17,7 +17,7 @@ export class TCWHomePage extends CSBasePage {
     public readonly cpuLogo!: CSWebElement;
 
     @CSGetElement({ 
-        css: '.trust-connect',
+        css: 'header[aria-label="TrustConnect"] span',
         description: 'TrustConnect Logo',
         waitForVisible: true,
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000

@@ -42,6 +42,16 @@ export class CompanyInfoCard extends CSBasePage {
     })
     public readonly accessAccountActivityToggleBy!: CSWebElement;
 
+    
+    @CSGetElement({
+        xpath: "//span[contains(text(),'OK')]/parent::button",
+        description: 'Confirmation OK Button',
+        waitForVisible: true,   
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly okButtonOnModal!: CSWebElement;
+
     @CSGetElement({
         xpath: "(//div[contains(text(),'Mortgage Document Custody emBTRUST')]/preceding-sibling::div/div/button)[1]",
         description: 'Access Mortgage Document Custody emBTRUST Toggle',
@@ -50,6 +60,24 @@ export class CompanyInfoCard extends CSBasePage {
         selfHeal: true
     })
     public readonly accessMortgageDocumentCustodyemBTRUSTBy!: CSWebElement;
+
+    @CSGetElement({
+        xpath: "(//div[contains(text(),'Asset Backed Document Custody emBTRUST')]/preceding-sibling::div/div/button)[1]",
+        description: 'Access Asset Backed Document Custody emBTRUST Toggle',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly accessAssetBackedDocumentCustodyemBTRUSTBy!: CSWebElement;
+
+    @CSGetElement({
+        xpath: "(//div[contains(text(),'CLO-ABL Direct')]/preceding-sibling::div/div/button)[1]",
+        description: 'Access CLO-ABL Direct Toggle',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly accessCLOABLDirectBy!: CSWebElement;
 
     @CSGetElement({
         xpath: "(//div[contains(text(),'Trade Settlement')]/preceding-sibling::div/div/button)[1]",
@@ -111,7 +139,7 @@ export class CompanyInfoCard extends CSBasePage {
 
     public async waitForPageReady(): Promise<void> {
         await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
-        await this.companyNameLabelBy.waitForVisible();
+        await this.companyNameLabelBy.first().waitForVisible();
         CSReporter.debug('The Company Info Card is ready for interaction');
     }
 
@@ -129,6 +157,14 @@ export class CompanyInfoCard extends CSBasePage {
 		await this.companyNameTextBoxBy.fill(name);
 		CSReporter.info("Entered the Company Name: "+ name);
 	}
+
+      /***
+     * Clicks the Clear Relationship Manager button and navigates back to the Request Information page
+     */
+    public async clearRelationshipManager(): Promise<void> {
+       await this.page.getByRole('button', { name: 'Clear Relationship Manager' }).click();
+        CSReporter.info('Clicked on Clear Relationship Manager button to clear the selected manager');
+    }
 
 	/***
 	 *  Relationship Manager get Text
@@ -149,6 +185,27 @@ export class CompanyInfoCard extends CSBasePage {
         await dropDown.waitForPageReady();
         return dropDown;
 	}
+
+    /***
+	 *  Relationship Manager get Text
+	 * @param input the manager to start searching for
+	 * @return a CTS_SearchDropdown to get the manager with
+	 */
+	public async selectRelationshipManagerFromDropDown() {
+    await this.page.locator('.ctsjv-autocomplete__list-item').first().click({delay: 2000});
+    CSReporter.info("Selected the first option from the Relationship Manager dropdown");
+    await this.relationshipManagerTextBoxBy.press("ArrowDown");
+    await this.page.keyboard.press("Enter");
+        }
+
+    /***    
+     * Click on okay button on the confirmation dialog after clicking removing the app access
+     */
+
+     public async clickOKButtonOnModal(): Promise<void> {
+        await this.okButtonOnModal.click();
+        CSReporter.info('Clicked on OK button on the confirmation dialog');
+    }
 
     /***
      * Toggles the Account Activity access
@@ -173,6 +230,32 @@ export class CompanyInfoCard extends CSBasePage {
         await this.accessMortgageDocumentCustodyemBTRUSTBy.click();
         CSReporter.info('Toggled Access Mortgage Document Custody emBTRUST');
         const postcheck = await this.accessMortgageDocumentCustodyemBTRUSTBy.getAttribute("class");
+        return postcheck !== precheck;
+    }
+ 
+    /***
+     * Toggles the Asset Backed Document Custody emBTRUST access
+     * @return True if it toggled
+     */
+    public async toggleAccessAssetBackedDocumentCustodyemBTRUST(): Promise<boolean> {
+        const precheck = await this.accessAssetBackedDocumentCustodyemBTRUSTBy.getAttribute("class");
+        await this.accessAssetBackedDocumentCustodyemBTRUSTBy.highlight();
+        await this.accessAssetBackedDocumentCustodyemBTRUSTBy.click();
+        CSReporter.info('Toggled Access Asset Backed Document Custody emBTRUST');
+        const postcheck = await this.accessAssetBackedDocumentCustodyemBTRUSTBy.getAttribute("class");
+        return postcheck !== precheck;
+    }
+
+     /***
+     * Toggles the CLO-ABL Direct access
+     * @return True if it toggled
+     */
+    public async toggleAccessCLOABLDirect(): Promise<boolean> {
+        const precheck = await this.accessCLOABLDirectBy.getAttribute("class");
+        await this.accessCLOABLDirectBy.highlight();
+        await this.accessCLOABLDirectBy.click();
+        CSReporter.info('Toggled Access CLO-ABL Direct');
+        const postcheck = await this.accessCLOABLDirectBy.getAttribute("class");
         return postcheck !== precheck;
     }
 

@@ -7,6 +7,15 @@ import { CTSDropDownUtility } from '../../utilities/CTS_DropDownUtility';
 export class AddDealsCard extends CSBasePage {
 
     @CSGetElement({ 
+        xpath: "//*[@aria-label='Collapse Add Company Deals']",
+        description: 'Collapsable Section for Adding Deals to a Company',
+        waitForVisible: true,
+        timeout: Number(process.env.NAVIGATION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly collapseSection!: CSWebElement;
+
+    @CSGetElement({ 
         name: 'Deal_Key',
         description: 'Deal Key Input',
         waitForVisible: true,
@@ -56,7 +65,8 @@ export class AddDealsCard extends CSBasePage {
     }
 
     public async waitForPageReady(){
-        await this.saveButton.waitForVisible();
+        await this.collapseSection.waitForVisible();
+        await this.page.locator(".ctsjv-expandable--expanded button").waitFor({ state: 'visible', timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
     }
 
     /***
