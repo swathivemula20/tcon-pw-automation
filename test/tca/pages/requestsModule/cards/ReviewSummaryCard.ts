@@ -37,7 +37,7 @@ export class ReviewSummaryCard extends CSBasePage {
     }
 
     private async waitForViewDetailsButton(detailContext?: string): Promise<any> {
-        let remainingWaitMs = Number(process.env.NAVIGATION_TIMEOUT) || Number(process.env.ACTION_TIMEOUT) || 10000;
+        let remainingWaitMs = Number(process.env.ACTION_TIMEOUT) || 10000;
         let emptyStateObserved = false;
 
         while (remainingWaitMs > 0) {
@@ -61,8 +61,8 @@ export class ReviewSummaryCard extends CSBasePage {
                 }
             }
 
-            await this.page.waitForTimeout(250);
-            remainingWaitMs -= 250;
+            await this.page.waitForTimeout(1000);
+            remainingWaitMs -= 1000;
         }
 
         throw new Error(detailContext
@@ -71,24 +71,32 @@ export class ReviewSummaryCard extends CSBasePage {
     }
 
     private async getViewDetailsButton(detailContext?: string): Promise<any> {
+        CSReporter.info('Looking for the View Details buttons.');
+        await this.sectionRoot.locator(this.viewDetailsButtonBy).first().waitFor({ state: 'visible', timeout: Number(process.env.EXPECT_TIMEOUT) || 10000 });
         const viewDetailsButtons = this.sectionRoot.locator(this.viewDetailsButtonBy);
+        
 
         if (!detailContext) {
+            CSReporter.info('Found the first View Details button!');
             return viewDetailsButtons.first();
         }
 
         const normalizedDetailContext = detailContext.trim().toLowerCase();
         const buttonCount = await viewDetailsButtons.count();
+        CSReporter.info(`Found ${buttonCount} view details buttons.`);
 
-        if (normalizedDetailContext === 'account activity' && buttonCount > 0) {
+        if (normalizedDetailContext.includes('account activity') && buttonCount > 0) {
+            CSReporter.info('Found the Account Activity View Details button.');
             return viewDetailsButtons.nth(0);
         }
 
-        if (normalizedDetailContext === 'account statements' && buttonCount > 1) {
+        if (normalizedDetailContext.includes('account statements') && buttonCount > 1) {
+            CSReporter.info('Found the Account Statements View Details button.');
             return viewDetailsButtons.nth(1);
         }
 
         for (let index = 0; index < buttonCount; index++) {
+            CSReporter.info(`Looking at the ${index} View Button`);
             const button = viewDetailsButtons.nth(index);
             const candidateTexts = await Promise.all([
                 button.innerText().catch(() => ''),
@@ -99,6 +107,7 @@ export class ReviewSummaryCard extends CSBasePage {
             ]);
 
             if (candidateTexts.some(text => text.toLowerCase().includes(normalizedDetailContext))) {
+                CSReporter.info('Finally found the View Details button.');
                 return button;
             }
         }
@@ -111,7 +120,7 @@ export class ReviewSummaryCard extends CSBasePage {
      * @param detailContext Optional text used to identify the specific View Details link to open within the card.
      */
     public async clickViewDetails(detailContext?: string): Promise<void> { // TODO return a popup object for the summary details card and update to allow to find specific view details links
-        const viewDetailsButton = await this.waitForViewDetailsButton(detailContext);
+        const viewDetailsButton = await this.waitForViewDetailsButton(detailContext);// TODO Need to simplify this method
         await viewDetailsButton.click();
 
         const detailsModal = this.page.locator(this.detailsModalBy).first();

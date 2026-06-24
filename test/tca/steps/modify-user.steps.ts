@@ -19,8 +19,8 @@ type ModifyUserTrustAccountAccess = {
 export class ModifyUserSteps {
     private static currentUserSnapshot?: UserSnapshot;
     private static selectedUserOption?: string;
-    private static readonly preferredModifyUsername = 'caldl887';
-    private static readonly preferredTrustAccountSearchQueries = [
+    private static readonly preferredModifyUsername = 'caldl887'; // TODO: See if we can not need a hard coded user name
+    private static readonly preferredTrustAccountSearchQueries = [ // TODO: Update so this is a faker object
         '49463902',
         '825',
         '997',
@@ -115,7 +115,7 @@ export class ModifyUserSteps {
     ): Promise<string> {
         for (const trustAccountToRemove of trustAccountsToRemove) {
             if (trustAccountToRemove === retainedTrustAccount) {
-                continue;
+                break;
             }
 
             if (await modifyUserCard.isTrustAccountAssigned(trustAccountToRemove, trustAccountAccess.sectionTestId)) {
@@ -525,17 +525,13 @@ export class ModifyUserSteps {
      * @param accessArea The application-access section that owns the trust-account assignments.
      */
     @CSBDDStepDef('I prepare the selected user by adding trust account {string} and removing trust account {string} under {string}')
-    async prepareSelectedUserWithSpecificTrustAccountPermutation(
-        trustAccountToAdd: string,
-        trustAccountToRemove: string,
-        accessArea: string
-    ): Promise<void> {
+    async prepareSelectedUserWithSpecificTrustAccountPermutation(trustAccountToAdd: string, trustAccountToRemove: string, accessArea: string): Promise<void> {
         const trustAccountAccess = this.resolveTrustAccountAccess(accessArea);
         const trustAccountsToAdd = this.getTrustAccountCandidates(
             trustAccountToAdd,
             ModifyUserSteps.preferredTrustAccountSearchQueries
-        );
-        const trustAccountsToRemove = this.getTrustAccountCandidates(trustAccountToRemove);
+        ); // TODO: update so the we have a random version of this
+        const trustAccountsToRemove = this.getTrustAccountCandidates(trustAccountToRemove); // TODO: Update so it gets a list of existing items without having the new one be an option
         const modifyUserCard = await this.getOpenModifyUserEditor();
         const candidateUser = ModifyUserSteps.selectedUserOption?.trim() || 'the selected user';
         const retainedTrustAccount = await this.addRequestedOrAvailableTrustAccount(

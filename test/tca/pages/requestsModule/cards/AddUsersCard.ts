@@ -1123,6 +1123,7 @@ export class AddUsersCard extends CSBasePage {
                 await addSelectedButton.click();
                 CSReporter.info(`Clicked Add Selected Accounts for ${trustAccountIdentifier}.`);
                 await this.waitForPageLoad();
+                await dropdown.dropdownRoot.waitForDetached();
 
                 const assignedAfterSelection = await this.getAssignedTrustAccountIdentifiers(sectionTestId);
                 const newlyAddedTrustAccount = assignedAfterSelection.find(identifier => !assignedBeforeSelection.includes(identifier));
