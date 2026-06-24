@@ -86,15 +86,6 @@ export class TCADealsPage extends CSBasePage {
         return this.tableUtility;
     }
    
-    
-
-    public getApplicationAccessStatus(): CSWebElement {
-        return this.page.locator("//tr[1]//td[2]").first();
-    }   
-
-    public async getCompanyDate(): Promise<string> {
-        return await this.page.locator("//tr[1]//td[3]").first().innerText();
-    }
 
     public async clickDealsTab() {
         CSReporter.info('Clicking on Deals Tab');
@@ -102,9 +93,9 @@ export class TCADealsPage extends CSBasePage {
         CSReporter.pass('Clicked on Deals Tab');
     }
 
-    public async getDealStatus(): Promise<string> {
+    public async getDealStatus(): Promise<string[]> {
         await this.page.locator("//tr[1]//td[7]").waitFor({ state: 'visible', timeout: Number(process.env.EXPECT_TIMEOUT) || 10000 });
-       const statuses = await this.page.locator("//tr[1]//td[7]").innerText();
+        const statuses = await this.tableUtility.getColumnData(7);
         console.log("Statuses in the Status column: " + statuses);
         return statuses;
     } 

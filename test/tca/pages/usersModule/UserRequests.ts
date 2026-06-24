@@ -101,9 +101,10 @@ export class UserRequests extends CSBasePage {
      * Gets the status of the user requests displayed in the table
      * @returns A string representing the status of the user requests
      */
-    public async getUserRequestStatus(): Promise<string> {
-        const status = await this.page.locator("//tr[1]//td[6]").innerText();
-        console.log("Status in the Status column: " + status);
-        return status;
+    public async getUserRequestStatus(): Promise<string[]> {
+        await this.page.locator("//tr[1]//td[6]").waitFor({ state: 'visible', timeout: Number(process.env.EXPECT_TIMEOUT) || 10000 });
+        const statuses = await this.tableUtility.getColumnData(6);
+        console.log("Statuses in the Status column: " + statuses);
+        return statuses;
     }
 }

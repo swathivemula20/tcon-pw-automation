@@ -350,15 +350,17 @@ export class UserDetails extends CSBasePage {
     // TODO - add method to navigate to the Authentication Profile, Deals, Trust Accounts, Requests, and Relationship Managers tabs
 
  // Method to get the application access status of the company from the search results
-    public async getUserApplicationAccessStatus(): Promise<string> {
+    public async getUserApplicationAccessStatus(): Promise<string[]> {
         await this.page.locator("//tr[1]//td[2]").waitFor({ state: 'visible', timeout: Number(process.env.EXPECT_TIMEOUT) || 10000 });
-        return await this.page.locator("//tr[1]//td[2]").innerText();
+        const columnData = await this.tableUtility.getColumnData(2);
+        return columnData; // Returning the entire column data
     } 
 
     // Method to get the company date from the search results
-    public async getUserGrantedDate(): Promise<string> {
+    public async getUserGrantedDate(): Promise<string[]> {
             await this.page.locator("//tr[1]//td[3]").waitFor({ state: 'visible', timeout: Number(process.env.EXPECT_TIMEOUT) || 10000 });
-        return await this.page.locator("//tr[1]//td[3]").innerText();
+            const columnData = await this.tableUtility.getColumnData(3);
+        return columnData; // Returning the entire column data
     }
 
 

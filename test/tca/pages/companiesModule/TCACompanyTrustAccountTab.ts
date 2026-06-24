@@ -83,9 +83,9 @@ export class TCACompanyTrustAccountTab extends CSBasePage {
     }
     
      //Getting the status of the trust accounts displayed in the table
-    public async getTrustAccountStatus(): Promise<string> {
+    public async getTrustAccountStatus(): Promise<string[]> {
         await this.page.locator("//tr[1]//td[4]").waitFor({ state: 'visible', timeout: Number(process.env.EXPECT_TIMEOUT) || 10000 });
-       const statuses = await this.page.locator("//tr[1]//td[4]").innerText();
+        const statuses = await this.tableUtility.getColumnData(4);
         console.log("Statuses in the Status column: " + statuses);
         return statuses;
     } 
@@ -94,9 +94,9 @@ export class TCACompanyTrustAccountTab extends CSBasePage {
     public async verifyInactiveTrustAccounts(): Promise<boolean> {  
         await this.inactiveTrustAccountsToggle.click();
         await this.page.waitForTimeout(2000); // Wait for 2 seconds to allow the table to refresh
-        const statuses = await this.page.locator("//tr").count();
+        const statuses = await this.tableUtility.getColumnData(4);
         console.log("Statuses in the Status column after turning on the Inactive Trust accounts toggle switch: " + statuses);
-        return statuses > 0;
+        return statuses.length > 0;
         
     }   
 

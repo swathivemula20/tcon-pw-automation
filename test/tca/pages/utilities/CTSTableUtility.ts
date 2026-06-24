@@ -77,6 +77,7 @@ export class CTSTableUtility extends CSBasePage {
     private readonly tableRoot: string = ".ctsjv-table";
     private readonly tableEmptyWarning: string = ".ctsjv-table__empty-data-message-content";
 
+
     private baseWebElementRoot: any; // This will be set to the root of the table if provided in the constructor, otherwise it will default to the page root
 
     /**
@@ -303,15 +304,12 @@ export class CTSTableUtility extends CSBasePage {
         throw new Error("Could not find the table pagination option: " + optionToSelect);
     }
     public  async getColumnData(columnNumber: number): Promise<string[]> {
-        const rows = await this.baseWebElementRoot.locator(this.tableRow).all();
-        const columnData = [];
-        for (const row of rows) {
-            const cells = await row.locator(this.tableRowCell).all();
-            if (columnNumber < cells.length) {
-                const text = await cells[columnNumber].innerText();
-                columnData.push(text.trim());
-            }
-        }
+        //const rows = await this.baseWebElementRoot.locator(this.tableRow).all();
+        const rows = await this.page.locator('table tbody tr').all();
+
+        const columnData = await Promise.all(rows.map(async (row: any) => {
+            return await row.locator(`td:nth-child(${columnNumber})`).innerText();
+        }));
         CSReporter.pass("Returning the column data: " + columnData);
         return columnData;
     }

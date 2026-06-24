@@ -386,21 +386,30 @@ export class UserSteps{
     @CSBDDStepDef("I verify that the user details are displayed correctly as {string}")
     async verifyUserDetailsInProgress(status: string) {
         CSReporter.info(`Verifying that the user details are displayed correctly as ${status}`);
-        expect.soft(await this.userDetailsPage.getUserApplicationAccessStatus()).toBe(status);
+        const userApplicationAccessStatus = await this.userDetailsPage.getUserApplicationAccessStatus();
+        for (const accessStatus of userApplicationAccessStatus) {
+            expect.soft(accessStatus).toBe(status);
+        }
         CSReporter.pass(`Verified that the user details are displayed correctly as ${status}`);
     }
 
     @CSBDDStepDef("I verify that the trust account is displayed in {string} status")
     async verifyTrustAccountStatus(status: string) {
         CSReporter.info(`Verifying that the trust account is displayed in ${status} status`);
-        expect.soft(await this.userTrustAccountsPage.getUserTrustAccountStatus()).toBe(status);
+         const trustAccountStatus = await this.userTrustAccountsPage.getUserTrustAccountStatus();
+        for (const tStatus of trustAccountStatus) {
+            expect.soft(tStatus).toBe(status);
+        }  
         CSReporter.pass(`Verified that the trust account is displayed in ${status} status`);
     }
 
     @CSBDDStepDef("I verify that the user request is displayed in {string} status")
     async verifyRequestStatus(status: string) {
         CSReporter.info(`Verifying that the user request is displayed in ${status} status`);
-        expect.soft(await this.userRequestsPage.getUserRequestStatus()).toBe(status);
+        const userRequestStatus = await this.userRequestsPage.getUserRequestStatus();
+        for (const rStatus of userRequestStatus) {
+            expect.soft(rStatus).toBe(status);
+        }
         CSReporter.pass(`Verified that the user request is displayed in ${status} status`);
 }
 }

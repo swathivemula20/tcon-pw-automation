@@ -157,9 +157,10 @@ export class TCACompaniesPage extends CSBasePage {
     } 
 
     // Method to get the company date from the search results
-    public async getCompanyDate(): Promise<string> {
+    public async getCompanyDate(): Promise<string[]> {
             await this.page.locator("//tr[1]//td[3]").waitFor({ state: 'visible', timeout: Number(process.env.EXPECT_TIMEOUT) || 10000 });
-        return await this.page.locator("//tr[1]//td[3]").innerText();
+            const columnData = await this.tableUtility.getColumnData(3);
+        return columnData; // Assuming you want the date from the first row
     }
 
 }

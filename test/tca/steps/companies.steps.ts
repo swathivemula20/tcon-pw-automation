@@ -90,20 +90,31 @@ export class CompanySteps{
         CSReporter.pass('Clicked on Company code to navigate to the company details page');
     }
 
-    @CSBDDStepDef("I verify that the company Application Access details are displayed correctly as {string}")
+    @CSBDDStepDef("I verify that the company Application Access  Status details are displayed correctly as {string}")
     async verifyCompanyDetails(status: string) {
-        CSReporter.info('Verifying that the company Application Access details are displayed correctly');
+        CSReporter.info('Verifying that the company Application Access  Status details are displayed correctly');
         // Add your verification logic here
-         expect.soft(await this.companiesPage.getApplicationAccessStatus());
-         
-        CSReporter.pass('Verified that the company Application Access details are displayed correctly');
-        //Genarate today's date in mm/dd/yy format and compare with the date displayed in the company details page
-        //const today = new Date();
-        //const formattedDate = `${today.getMonth() + 1}/${today.getDate()}/${today.getFullYear().toString().slice(-2)}`;
-        //console.log("Today's date in mm/dd/yy format: " + formattedDate);
-        //expect.soft(await this.companiesPage.getCompanyDate()).toBe(formattedDate);
+        const applicationAccessStatus = await this.companiesPage.getApplicationAccessStatus();
+        for (const accessStatus of applicationAccessStatus) {
+            expect.soft(accessStatus).toBe(status);
+        }   
+         CSReporter.pass('Verified that the company Application Access  Status details are displayed correctly');
+        
        
 }
+
+    @CSBDDStepDef("I verify that the company Application Access  created date are displayed correctly as {string}")
+    async verifyCompanyCreatedDate (status: string) {
+        CSReporter.info('Verifying that the company Application Access  created date are displayed correctly');
+        // Add your verification logic here
+        const companyDate = await this.companiesPage.getCompanyDate();
+    // Generate today's date in mm/dd/yy format and compare with the date displayed in the company details page
+        const today = new Date();
+        const formattedDate = `${today.getMonth() + 1}/${today.getDate()}/${today.getFullYear().toString().slice(-2)}`;
+        console.log("Today's date in mm/dd/yy format: " + formattedDate);
+        expect.soft(await this.companiesPage.getCompanyDate()).toBe(formattedDate);
+
+    }
      @CSBDDStepDef("I click on Deals Tab")
     async clickOnDealsTab() {
         CSReporter.info('Clicking on Deals Tab');
@@ -114,14 +125,20 @@ export class CompanySteps{
     @CSBDDStepDef("I verify that the deals are displayed in {string} status")
     async verifyDealsInStatus(status: string) {
         CSReporter.info(`Verifying that the deals are displayed in ${status} status`);
-        expect.soft(await this.dealsPage.getDealStatus()).toBe(status);
+        const dealStatus = await this.dealsPage.getDealStatus();
+        for (const dStatus of dealStatus) {
+            expect.soft(dStatus).toBe(status);
+        }   
         CSReporter.pass(`Verified that the deals are displayed in ${status} status`);
     }
 
     @CSBDDStepDef("I verify that the trust accounts are displayed with the correct application access and in {string} status")
     async verifyTrustAccountsInStatus(status: string) {
         CSReporter.info(`Verifying that the trust accounts are displayed with the correct application access and in ${status} status`);
-        expect.soft(await this.trustAccountsPage.getTrustAccountStatus()).toBe(status);
+        const trustAccountStatus = await this.trustAccountsPage.getTrustAccountStatus();
+        for (const tStatus of trustAccountStatus) {
+            expect.soft(tStatus).toBe(status);
+        }   
         CSReporter.pass(`Verified that the trust accounts are displayed with the correct application access and in ${status} status`);
         await this.trustAccountsPage.verifyInactiveTrustAccounts();
         CSReporter.pass(`Verified that the inactive trust accounts are displayed when the toggle switch is turned on`);
@@ -144,7 +161,10 @@ export class CompanySteps{
   @CSBDDStepDef("I verify that the users are displayed in {string} status")
     async verifyUsersInStatus(status: string) {
         CSReporter.info(`Verifying that the users are displayed in ${status} status`);
-        expect.soft(await this.usersPage.getUserStatus()).toBe(status);
+        const userStatus = await this.usersPage.getUserStatus();
+        for (const uStatus of userStatus) {
+            expect.soft(uStatus).toBe(status);
+        }   
         CSReporter.pass(`Verified that the users are displayed in ${status} status`);
     }   
 
@@ -158,7 +178,10 @@ export class CompanySteps{
     @CSBDDStepDef("I verify that the request is displayed in {string} status")
     async verifyRequestInStatus(status: string) {
         CSReporter.info(`Verifying that the request is displayed in ${status} status`);
-        expect.soft(await this.companiesRequestTab.getCompanyRequestStatus()).toBe(status);
+        const requestStatus = await this.companiesRequestTab.getCompanyRequestStatus();
+        for (const reqStatus of requestStatus) {
+            expect.soft(reqStatus).toBe(status);
+        }   
         CSReporter.pass(`Verified that the request is displayed in ${status} status`);
     }   
 }
