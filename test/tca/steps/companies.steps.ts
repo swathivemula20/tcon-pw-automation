@@ -103,8 +103,18 @@ export class CompanySteps{
        
 }
 
-    @CSBDDStepDef("I verify that the company Application Access  created date are displayed correctly as {string}")
-    async verifyCompanyCreatedDate (status: string) {
+
+ @CSBDDStepDef("I validate that the company Application Access details are displayed correctly")
+    async validateCompanyDetails() {
+        CSReporter.info('Verifying that the company Application Access details are displayed correctly');
+       const columnData = await this.companiesPage.getApplicationAccess();
+        expect(columnData).toEqual(RequestSteps.appAccesses);
+         CSReporter.pass('Verified that the company Application Access details are displayed correctly');
+    }
+        
+
+    @CSBDDStepDef("I verify that the company Application Access created date are displayed correctly")
+    async verifyCompanyCreatedDate () {
         CSReporter.info('Verifying that the company Application Access  created date are displayed correctly');
         // Add your verification logic here
         const companyDate = await this.companiesPage.getCompanyDate();
@@ -115,6 +125,7 @@ export class CompanySteps{
         expect.soft(await this.companiesPage.getCompanyDate()).toBe(formattedDate);
 
     }
+
      @CSBDDStepDef("I click on Deals Tab")
     async clickOnDealsTab() {
         CSReporter.info('Clicking on Deals Tab');

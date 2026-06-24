@@ -27,6 +27,7 @@ Scenario: Create a New Company with Deals and user request and check the status 
     And I search for the company created in the search bar
     And I verify that the company is displayed in "In Progress" status
     And I click on Company code to navigate to the company details page
+    And I validate that the company Application Access details are displayed correctly
     Then I verify that the company Application Access  Status details are displayed correctly as "In Progress" 
     And I click on Deals Tab 
     Then I verify that the deals are displayed in "In Progress" status
@@ -79,6 +80,7 @@ Scenario: Create a New Company with Deals and user request and check the status 
     And I verify that the company is displayed in "Active" status
     And I click on Company code to navigate to the company details page
     Then I verify that the company Application Access details are displayed correctly as "Active" 
+    And I verify that the company Application Access created date are displayed correctly
     And I click on Deals Tab 
     Then I verify that the deals are displayed in "Active" status
     And I click on Trust Accounts tab

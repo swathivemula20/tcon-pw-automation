@@ -2,6 +2,8 @@ import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwrig
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 import { CTSTableUtility } from '../utilities/CTSTableUtility';
+import { expect } from '@computershare.cct/cs-playwright-test-framework/dist/assertions/CSExpect.js';
+
 
 @CSPage('tca-companies')
 export class TCACompaniesPage extends CSBasePage {
@@ -157,10 +159,20 @@ export class TCACompaniesPage extends CSBasePage {
     } 
 
     // Method to get the company date from the search results
-    public async getCompanyDate(): Promise<string[]> {
-            await this.page.locator("//tr[1]//td[3]").waitFor({ state: 'visible', timeout: Number(process.env.EXPECT_TIMEOUT) || 10000 });
+    public async getCompanyDate(): Promise<string> {
+             await this.page.locator("//tr[1]//td[3]").waitFor({ state: 'visible', timeout: Number(process.env.EXPECT_TIMEOUT) || 10000 });
             const columnData = await this.tableUtility.getColumnData(3);
-        return columnData; // Assuming you want the date from the first row
+        return columnData[0];
     }
 
+	
+		 // Validating the application access of the company 
+    public async getApplicationAccess(): Promise<string[]> {
+        await this.page.locator("//tr[1]//td[1]").waitFor({ state: 'visible', timeout: Number(process.env.EXPECT_TIMEOUT) || 10000 });
+        const columnData = await this.tableUtility.getColumnData(1);
+        return columnData;
+    }
+   
 }
+        
+

@@ -65,7 +65,7 @@ export class RequestSteps{
     public newUserName: string = "";
     public static newBPMId: number = 0;
     public newDealKeys:string[] = []; 
-    public appAccesses:string[] = [];
+    public static appAccesses:string[] = [];
     public static newUserComparisonData: string[][] = [];
 
     private async overwriteNewUserComparisonData(oldData: string, newData: string){
@@ -297,8 +297,8 @@ export class RequestSteps{
 
     @CSBDDStepDef("I toggle the {string} access for the company")
     async toggleAccess(appAccess: string){
-        this.appAccesses = appAccess.split(',');
-        for(const dirtyAccess of this.appAccesses){
+        RequestSteps.appAccesses = appAccess.split(',');
+        for(const dirtyAccess of RequestSteps.appAccesses){
             const access = dirtyAccess.trim().trimStart();
             CSReporter.debug(`Toggling Access ${access}`);
             switch(access){
@@ -434,9 +434,9 @@ export class RequestSteps{
 
     @CSBDDStepDef("I add a user with the application access {string} and click save")
     async addUserToCompanyAndSave(access: string){
-        this.appAccesses = access.split(',');
+        RequestSteps.appAccesses = access.split(',');
         let userData: string[] = [];
-        CSReporter.debug(`Begun creating a user with the application access ${this.appAccesses}`);
+        CSReporter.debug(`Begun creating a user with the application access ${RequestSteps.appAccesses}`);
         await this.addUsersCard.firstNameTextbox.fill("QA user " + faker.string.numeric(5));
         const firstName = await this.addUsersCard.firstNameTextbox.getAttribute("value") || ""; 
         userData.push(firstName);
@@ -451,9 +451,9 @@ export class RequestSteps{
         userData.push(await this.addUsersCard.emailTextbox.getAttribute("value") || "");
         const username = await this.addUsersCard.genereateUserName();
         userData.push(`${firstName} ${lastName} | ${username}`);
-        userData = userData.concat(this.appAccesses.map(s => s.trimStart()));
+        userData = userData.concat(RequestSteps.appAccesses.map(s => s.trimStart()));
         CSReporter.debug("User data filled in with: " + userData);
-        for(const dirtyAccess of this.appAccesses){
+        for(const dirtyAccess of RequestSteps.appAccesses){
             const appAccess = dirtyAccess.trim().trimStart();   
             let table = new CTSTableUtility();
             CSReporter.debug(`Toggling Access ${appAccess} for the new user`);
@@ -766,7 +766,7 @@ export class RequestSteps{
             expect.soft(companyInfo).toContain(info);
         }
 
-        for(const access of this.appAccesses){
+        for(const access of RequestSteps.appAccesses){
             expect.soft(companyInfo).toContain(access.trimStart());
         }
         for(const deal of this.newDealKeys){
@@ -804,7 +804,7 @@ export class RequestSteps{
 
         console.log("BPM Instance ID on Review page: " + await this.requestReviewPage.getBPMInstanceId());
         expect.soft(await this.requestReviewPage.getBPMInstanceId()).toContain(RequestSteps.newBPMId.toString());
-      for(const access of this.appAccesses){
+      for(const access of RequestSteps.appAccesses){
             expect.soft(companyInfo).toContain(access.trimStart());
         }
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
@@ -870,7 +870,7 @@ export class RequestSteps{
             expect.soft(companyInfo).toContain(info);
         }
 
-        for(const access of this.appAccesses){
+        for(const access of RequestSteps.appAccesses){
             expect.soft(companyInfo).toContain(access.trimStart());
         }
 
@@ -945,7 +945,7 @@ export class RequestSteps{
             expect.soft(companyInfo).toContain(info);
         }
 
-        for(const access of this.appAccesses){
+        for(const access of RequestSteps.appAccesses){
             expect.soft(companyInfo).toContain(access.trimStart());
         }
 
@@ -966,7 +966,7 @@ export class RequestSteps{
         CSReporter.debug(`Started verifying that the company data lines up...`);
         await this.requestSummaryPage.bpmInstanceIDLabel.waitForVisible();
         expect.soft(await this.requestSummaryPage.bpmInstanceIDValue.innerText()).toContain(RequestSteps.newBPMId.toString());
-        for(const access of this.appAccesses){
+        for(const access of RequestSteps.appAccesses){
             expect.soft(companyInfo).toContain(access.trimStart());
         }
          expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
@@ -1035,7 +1035,7 @@ export class RequestSteps{
         const dealsInfo = (await dealsCard.getSummaryCardInfo()).sort();
         const userInfo = (await userCard.getSummaryCardInfo()).sort();
 
-        for(const access of this.appAccesses){
+        for(const access of RequestSteps.appAccesses){
             expect.soft(companyInfo).toContain(access.trimStart());
         }
 
