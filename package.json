@@ -4,6 +4,9 @@
   "description": "Trust Connect Playwright Automation Framework",
   "main": "index.js",
   "scripts": {
+    "test:email:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tca/features/unit/Outlook_Email_Unit.feature",
+    "debug:email:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit PWDEBUG=1 npx cs-playwright-test --feature=test/tca/features/unit/Outlook_Email_Unit.feature --inspect",
+
     "test:tcw:dev": "cross-env PROJECT=tcpw ENVIRONMENT=dev npx cs-playwright-test --feature=test/tcw/features",
     "test:tcw:sit": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tcw/features",
     "test:tcw:uat": "cross-env PROJECT=tcpw ENVIRONMENT=uat npx cs-playwright-test --feature=test/tcw/features",

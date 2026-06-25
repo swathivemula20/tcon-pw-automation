@@ -3,7 +3,7 @@ import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/el
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 
 @CSPage('outlook-email-utility')
-export class OutlookEmail extends CSBasePage {
+export class OutlookEmailPage extends CSBasePage {
 
     @CSGetElement({ 
         css: 'input[name="loginfmt"]',
@@ -23,6 +23,15 @@ export class OutlookEmail extends CSBasePage {
     })
     public readonly passwordInput!: CSWebElement;
 
+    @CSGetElement({
+        id: 'idA_PWD_ForgotPassword',
+        description: 'Forgot Password link',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly forgotPasswordLink!: CSWebElement;
+
     @CSGetElement({ 
         css: 'input[type="submit"]',
         description: 'Login Next Button',
@@ -31,6 +40,15 @@ export class OutlookEmail extends CSBasePage {
         selfHeal: true
     })
     public readonly loginNextButton!: CSWebElement;
+
+    @CSGetElement({ 
+        css: '#heading[data-bind*="errorTitle"]',
+        description: 'Switch Profile Header',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly switchProfileTitle!: CSWebElement;
 
     @CSGetElement({ 
         css: '#folderPanePinFavoritesFolderContainer div[id*="primaryMailboxRoot"]',
@@ -95,11 +113,14 @@ export class OutlookEmail extends CSBasePage {
         await this.usernameInput.waitForVisible();
         await this.usernameInput.type(username);
         await this.loginNextButton.click();
+        await this.forgotPasswordLink.waitForVisible(Number(process.env.NAVIGATION_TIMEOUT) || 10000);
         await this.passwordInput.waitForVisible();
-        await this.passwordInput.type(password);
+        const processedPassword = Buffer.from(password, 'base64').toString('utf-8');
+        await this.passwordInput.type(processedPassword.trim());
         await this.loginNextButton.click(); 
+        await this.loginNextButton.waitForDetached();
         await this.waitForPageLoad();
-        await this.inboxTitle.first().waitForVisible();
+        await this.inboxTitle.first().waitForVisible(Number(process.env.NAVIGATION_TIMEOUT) || 10000);
         CSReporter.info(`Logged into Outlook successfully!`);
     }
 

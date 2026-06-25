@@ -1,13 +1,13 @@
 import { CSBDDStepDef, Page, StepDefinitions } from "@computershare.cct/cs-playwright-test-framework";
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
-import { OutlookEmail } from "../pages/email/OutlookEmail";
+import { OutlookEmailPage } from "../pages/email/OutlookEmailPage";
 
 
 @StepDefinitions
 export class OutlookSteps{ 
     
-    @Page("outlook-email")
-    private readonly outlookEmail!: OutlookEmail;
+    @Page("outlook-email-utility")
+    private readonly outlookEmail!: OutlookEmailPage;
 
     public mfaCode: string = "";
 
