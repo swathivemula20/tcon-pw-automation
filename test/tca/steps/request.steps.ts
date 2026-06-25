@@ -753,6 +753,8 @@ export class RequestSteps{
         const dealsCard = await this.requestReviewPage.getReviewSummaryCard(`Add Company Deals`);
 
         const companyInfo = (await companyCard.getSummaryCardInfo()).sort();
+        RequestSteps.companyName = await this.requestReviewPage.getCompanyName();
+        console.log("Company Name on Summary page: " + RequestSteps.companyName);
         const dealsInfo = (await dealsCard.getSummaryCardInfo()).sort();
         
         CSReporter.info(`Started verifying that the company data lines up...`);

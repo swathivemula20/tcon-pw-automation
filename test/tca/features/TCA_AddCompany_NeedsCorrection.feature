@@ -21,6 +21,14 @@ Scenario: Create a New Company with Deals and Send back for Corrections
     And I click on Next to navigate to the Review page
     And I verify that the Request Details of the new company created are displayed correctly on the Review
     Then I submit the request
+    Then I click on Companies Module 
+    And I search for the company created in the search bar
+    And I verify that the company is displayed in "In Progress" status
+    And I click on Company code to navigate to the company details page
+    And I validate that the company Application Access details are displayed correctly
+    Then I verify that the company Application Access  Status details are displayed correctly as "In Progress" 
+    And I click on Deals Tab 
+    Then I verify that the deals are displayed in "In Progress" status
     And I log out of Trust Connect Admin  
     When I navigate to the TCA
     And I login to TCA with CPU user "<OpUsername>"

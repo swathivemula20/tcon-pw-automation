@@ -304,7 +304,9 @@ export class CTSTableUtility extends CSBasePage {
         throw new Error("Could not find the table pagination option: " + optionToSelect);
     }
     public  async getColumnData(columnNumber: number): Promise<string[]> {
-        //const rows = await this.baseWebElementRoot.locator(this.tableRow).all();
+       await this.page.locator('table tbody tr').first().waitFor({ state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 });
+       await this.page.waitForTimeout(1000); // Adding a small delay to ensure that the table has fully rendered before attempting to retrieve data
+      
         const rows = await this.page.locator('table tbody tr').all();
 
         const columnData = await Promise.all(rows.map(async (row: any) => {

@@ -64,7 +64,7 @@ export class TCARequestReview extends CSBasePage {
     
       @CSGetElement({ 
         xpath: '//div[text()="Company Name"]/following-sibling::div',
-        description: 'Request Information Label',
+        description: 'Company Name Value',
         waitForVisible: true,
         timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
         selfHeal: true
