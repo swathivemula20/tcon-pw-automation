@@ -3,6 +3,7 @@ import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/el
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 import { CTSDropDownUtility } from '../../utilities/CTS_DropDownUtility';
 import { CTSTableUtility } from '../../utilities/CTSTableUtility';
+import { error } from 'console';
 
 @CSPage('tca-add-users-card')
 export class AddUsersCard extends CSBasePage {
@@ -488,6 +489,15 @@ export class AddUsersCard extends CSBasePage {
     public readonly removeItemButton!: CSWebElement;
     
     @CSGetElement({
+        css: ".text-dark .ctsjv-expandable--expanded .ctsjv-row:last-of-type .ctsjv-button",
+        description: 'Remove All Link',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly removeAllButton!: CSWebElement;
+    
+    @CSGetElement({
         css: ".text-dark .ctsjv-expandable--expanded .ctsjv-table",
         description: 'App Access Table Root',
         waitForClickable: true,
@@ -543,30 +553,30 @@ export class AddUsersCard extends CSBasePage {
     
     @CSGetElement({
         css: ".text-dark .ctsjv-expandable--expanded div:nth-of-type(2) > .ctsjv-radio-button",
-        description: 'Submit Only radio button',
+        description: 'Submit Only / Hypo Access radio button',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true
     })
-    public readonly submitOnlyRadioButton!: CSWebElement;
+    public readonly submitOnlyHypoRadioButton!: CSWebElement;
     
     @CSGetElement({
         css: ".text-dark .ctsjv-expandable--expanded div:nth-of-type(2) > .ctsjv-radio-button label",
-        description: 'Submit Only radio button',
+        description: 'Submit Only / Hypo Access radio button',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true
     })
-    public readonly submitOnlyRadioLabel!: CSWebElement;
+    public readonly submitOnlyHypoRadioLabel!: CSWebElement;
     
     @CSGetElement({
         css: ".text-dark .ctsjv-expandable--expanded div:nth-of-type(2) > .ctsjv-radio-button + p",
-        description: 'Submit Only radio button',
+        description: 'Submit Only / Hypo Access radio button',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true
     })
-    public readonly submitOnlyRadioDescription!: CSWebElement;
+    public readonly submitOnlyHypoRadioDescription!: CSWebElement;
     
     @CSGetElement({
         css: ".text-dark .ctsjv-expandable--expanded div:nth-of-type(3) > .ctsjv-radio-button",
@@ -642,12 +652,39 @@ export class AddUsersCard extends CSBasePage {
     
     @CSGetElement({
         css: ".text-dark .ctsjv-expandable--expanded div:nth-of-type(5) > .ctsjv-radio-button + p",
-        description: 'Approve Only radio button',
+        description: 'Approve Only radio description',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true
     })
     public readonly approveOnlyRadioDescription!: CSWebElement;
+    
+    @CSGetElement({
+        css: ".text-dark .ctsjv-expandable--expanded .ctsjv-select .ctsjv-select__label",
+        description: 'Role Title',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly assignedRoleTitle!: CSWebElement;
+    
+    @CSGetElement({
+        css: ".text-dark .ctsjv-expandable--expanded .ctsjv-select .ctsjv-select__button",
+        description: 'Role Dropdown',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly assignedRoleDropdown!: CSWebElement;
+    
+    @CSGetElement({
+        css: ".text-dark .ctsjv-expandable--expanded .assign-role-btn",
+        description: 'Role Assign Button',
+        waitForClickable: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly assignRoleButton!: CSWebElement;
 
     // ----------------------------------------- Elements to close out the user-----------------------------------------
     @CSGetElement({
@@ -669,6 +706,16 @@ export class AddUsersCard extends CSBasePage {
     })
     public readonly editUserButton!: CSWebElement;
 
+    @CSGetElement({ 
+        css: '.ctsjv-section__body-content > div > div',
+        description: 'Edit User Listing',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+        
+    })
+    public readonly editUserListing!: CSWebElement;
+
     @CSGetElement({
         css: ".ctsjv-section > .ctsjv-expandable--expanded .ctsjv-button:first-of-type",
         description: 'Add User Button',
@@ -677,6 +724,37 @@ export class AddUsersCard extends CSBasePage {
         selfHeal: true
     })
     public readonly addUserButton!: CSWebElement;
+
+    // ------------------------------------------------ Modify User specific elements ------------------------------------------
+    
+
+    @CSGetElement({
+        xpath: "//label[normalize-space()='User(s)']/following::*[@role='combobox'][1]",
+        description: 'Select User Dropdown',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+        alternativeLocators: [
+            "xpath://label[normalize-space()='User(s)']/following::*[contains(@class,'select')][1]",
+            "xpath://button[@role='combobox' and .//*[contains(normalize-space(),'Select user')]][1]"
+        ]
+    })
+    public readonly selectModifyUserDropdown!: CSWebElement;
+
+    @CSGetElement({
+        xpath: "//label[normalize-space()='User(s)']/following::button[(normalize-space()='Modify' or .//*[normalize-space()='Modify'] or @aria-label='Modify') and not(@disabled) and (not(@aria-disabled) or @aria-disabled='false')][1]",
+        description: 'Modify User Button',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true,
+        alternativeLocators: [
+            "xpath://button[(normalize-space()='Modify' or .//*[normalize-space()='Modify'] or @aria-label='Modify') and not(@disabled) and (not(@aria-disabled) or @aria-disabled='false')][1]",
+            "xpath://*[normalize-space()='Modify']/ancestor::button[not(@disabled) and (not(@aria-disabled) or @aria-disabled='false')][1]"
+        ]
+    })
+    public readonly modifyUserButton!: CSWebElement;
+
+    private readonly editUserLabelBy: string = "div[class*='input-label']";
     
     protected initializeElements(): void {
         CSReporter.debug('Add Users Card elements initialized');
@@ -735,429 +813,79 @@ export class AddUsersCard extends CSBasePage {
         await this.saveButton.waitForDetached();
     }
 
-    private getAssignedTrustAccountRemoveButtons() {
-        return this.page.locator(".text-dark .ctsjv-expandable--expanded .remove-btn");
-    }
-
-    /**
-     * Reads the full row text for an already-assigned trust-account entry associated with a remove button.
-     * This is used to determine which assigned trust account a given remove action would affect.
-     *
-     * @param removeButton The remove-button locator for an assigned trust-account row.
-     * @returns The row text for the assigned trust-account entry, or an empty string if the row cannot be read.
+    /***
+     * Finds a random User to edit and opens the editor
      */
-    private async getAssignedTrustAccountRowText(removeButton: any): Promise<string> {
-        return removeButton
-            .locator("xpath=ancestor::*[contains(@class,'ctsjv-table__row')][1]")
-            .innerText()
-            .catch(() => '');
-    }
-
-    private normalizeTrustAccountText(rowText: string): string {
-        return rowText.replace(/\s+/g, ' ').trim();
-    }
-
-    private getTrustAccountIdentifier(rowText: string): string {
-        const normalizedRowText = this.normalizeTrustAccountText(rowText);
-        const accountMatch = normalizedRowText.match(/\b\d{4,}\b/);
-        return accountMatch?.[0] || normalizedRowText;
-    }
-
-    private isTrustAccountSearchResultRow(rowText: string): boolean {
-        return /\b\d{4,}\b/.test(this.normalizeTrustAccountText(rowText));
-    }
-
-    private getTrustAccountSearchTable(): CTSTableUtility {
-        return new CTSTableUtility(this.page.locator('.text-dark'));
-    }
-
-    private getLegacyTrustAccountSearchRows() {
-        return this.page.locator("xpath=(//div[contains(@class,'findby-trustaccount')]/following-sibling::div[contains(@class,'remove-deal-label')][1]//div[contains(@class,'ctsjv-checkbox') and .//span[contains(@class,'ctsjv-checkbox__label-text')]])");
-    }
-
-    private async getTrustAccountSearchOptionRows(searchTable: CTSTableUtility): Promise<any[]> {
-        const tableRows = await searchTable.getRows().catch(() => []);
-        const filteredTableRows: any[] = [];
-
-        for (const row of tableRows) {
-            const isVisible = await row.isVisible().catch(() => false);
-            const rowText = this.normalizeTrustAccountText(await row.innerText().catch(() => ''));
-            const upperRowText = rowText.toUpperCase();
-
-            if (!isVisible || !rowText) {
-                continue;
-            }
-
-            if (upperRowText.includes('REMOVE') || upperRowText.includes('VIEW ONLY') || upperRowText.includes('APPROVE ONLY')) {
-                continue;
-            }
-
-            filteredTableRows.push(row);
-        }
-
-        if (filteredTableRows.length > 0) {
-            return filteredTableRows;
-        }
-
-        return await this.getLegacyTrustAccountSearchRows().all();
-    }
-
-    private async searchTrustAccounts(searchValue: string, _dropdown: CTSDropDownUtility): Promise<any[]> {
-        await this.searchInputTextbox.waitForVisible();
-        await this.searchInputTextbox.clear();
-        await this.searchInputTextbox.fill(searchValue);
-        await this.searchInputTextbox.press('Enter');
-        CSReporter.info(`Searching for trust account ${searchValue}.`);
-
-        const searchTable = this.getTrustAccountSearchTable();
-        let optionRows = await this.getTrustAccountSearchOptionRows(searchTable);
-        let remainingWaitMs = Number(process.env.ACTION_TIMEOUT) || 10000;
-
-        while (remainingWaitMs > 0) {
-            const rowCount = optionRows.length;
-
-            if (rowCount > 0) {
-                break;
-            }
-
-            await this.page.waitForTimeout(250);
-            remainingWaitMs -= 250;
-            optionRows = await this.getTrustAccountSearchOptionRows(searchTable);
-        }
-        const visibleRows: any[] = [];
-
-        for (const row of optionRows) {
-            const isVisible = await row.isVisible().catch(() => false);
-            const rowText = this.normalizeTrustAccountText(await row.innerText().catch(() => ''));
-
-            if (!isVisible || !rowText) {
-                continue;
-            }
-
-            const upperRowText = rowText.toUpperCase();
-            if (upperRowText.includes('SELECT ALL USERS')
-                || upperRowText.includes('TRUST ACCOUNT(S)')
-                || upperRowText.includes('PREVIOUS PANEL')
-                || upperRowText.includes('NEXT PANEL')
-                || upperRowText.includes('REMOVE')
-                || upperRowText.includes('VIEW ONLY')
-                || upperRowText.includes('APPROVE ONLY')) {
-                continue;
-            }
-
-            if (!this.isTrustAccountSearchResultRow(rowText)) {
-                CSReporter.debug(`Skipping unexpected trust-account search row: ${rowText}`);
-                continue;
-            }
-
-            visibleRows.push(row);
-        }
-
-        return visibleRows;
-    }
-
-    /**
-     * Checks whether the currently selected user already has a trust account assigned that matches the provided text.
-     *
-     * @param searchValue The trust-account identifier or text fragment to look for in the assigned rows.
-     * @returns `true` when a matching assigned trust account is found; otherwise `false`.
-     */
-    private async hasAssignedTrustAccount(searchValue: string): Promise<boolean> {
-        const assignedRemoveButtons = this.getAssignedTrustAccountRemoveButtons();
-        const assignedCount = await assignedRemoveButtons.count();
-
-        for (let index = 0; index < assignedCount; index++) {
-            const assignedRowText = await this.getAssignedTrustAccountRowText(assignedRemoveButtons.nth(index));
-            if (assignedRowText.includes(searchValue)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private async getAssignedTrustAccountIdentifiers(): Promise<string[]> {
-        const assignedRemoveButtons = this.getAssignedTrustAccountRemoveButtons();
-        const assignedCount = await assignedRemoveButtons.count();
-        const identifiers: string[] = [];
-
-        for (let index = 0; index < assignedCount; index++) {
-            const assignedRowText = await this.getAssignedTrustAccountRowText(assignedRemoveButtons.nth(index));
-            const identifier = this.getTrustAccountIdentifier(assignedRowText);
-
-            if (identifier) {
-                identifiers.push(identifier);
-            }
-        }
-
-        return identifiers;
-    }
-
-    private getTrustAccountSearchAttempts(searchValue: string): string[] {
-        const normalizedSearchValue = searchValue.trim();
-
-        if (normalizedSearchValue.toUpperCase() === 'KKR-PCOP2') {
-            return ['KKR-PCOP2', '265'];
-        }
-
-        return [normalizedSearchValue];
-    }
-
-    /**
-     * Adds a specific trust account to the selected user by searching for the provided identifier,
-     * selecting the matching result row, and confirming the add action.
-     *
-     * @param searchValue The trust-account identifier or search text to add.
-     */
-    public async addSpecificTrustAccount(searchValue: string): Promise<void> {
-        if (await this.hasAssignedTrustAccount(searchValue)) {
-            CSReporter.info(`Trust account ${searchValue} is already assigned to the selected user.`);
-            return;
-        }
-
-        const dropdown = new CTSDropDownUtility();
-        let matchingRow: any | undefined;
-
-        for (const searchAttempt of this.getTrustAccountSearchAttempts(searchValue)) {
-            const resultRows = await this.searchTrustAccounts(searchAttempt, dropdown);
-
-            for (const row of resultRows) {
-                const rowText = this.normalizeTrustAccountText(await row.innerText().catch(() => ''));
-
-                if (rowText.toUpperCase().includes(searchValue.toUpperCase())) {
-                    matchingRow = row;
-                    break;
-                }
-            }
-
-            if (matchingRow) {
-                break;
-            }
-        }
-
-        if (matchingRow) {
-            await dropdown.selectMultiSelectOptionRow(matchingRow);
-        } else {
-            throw new Error(`Multi-select option not found: ${searchValue}`);
-        }
-        CSReporter.info(`Selected one trust account row for ${searchValue}.`);
-
-        await this.addSelectedButton.waitForVisible().catch(async () => {
-            if (await this.hasAssignedTrustAccount(searchValue)) {
-                CSReporter.info(`Trust account ${searchValue} is already assigned after search selection.`);
-                return;
-            }
-
-            throw new Error(`Add Selected Accounts did not become visible for trust account ${searchValue}.`);
-        });
-
-        if (!(await this.addSelectedButton.isVisible().catch(() => false))) {
-            return;
-        }
-
-        if (!(await this.addSelectedButton.isEnabled().catch(() => false))) {
-            if (await this.hasAssignedTrustAccount(searchValue)) {
-                CSReporter.info(`Trust account ${searchValue} is already assigned after search selection.`);
-                return;
-            }
-
-            throw new Error(`Add Selected Accounts did not become enabled for trust account ${searchValue}.`);
-        }
-
-        await this.addSelectedButton.click();
-        CSReporter.info(`Clicked Add Selected Accounts for ${searchValue}.`);
-        await this.waitForPageLoad();
-    }
-
-    /**
-     * Searches for an available trust account using the provided query values, adds the first result that
-     * produces a real change to the assigned list, and returns the identifier that was added.
-     *
-     * @param searchQueries The ordered search values to try when looking for an addable trust account.
-     * @returns The identifier of the trust account that was added.
-     */
-    public async addAvailableTrustAccount(searchQueries: string[]): Promise<string> {
-        let lastSeenTrustAccount: string | undefined;
-        const dropdown = new CTSDropDownUtility();
-
-        await this.searchInputTextbox.waitForVisible();
-
-        for (const searchQuery of searchQueries) {
-            const resultRows = await this.searchTrustAccounts(searchQuery, dropdown);
-            CSReporter.info(`Searching for an available trust account using query ${searchQuery}.`);
-
-            if (resultRows.length === 0) {
-                CSReporter.info(`No trust account rows were returned for query ${searchQuery}.`);
-            }
-
-            for (const row of resultRows) {
-                const rowText = this.normalizeTrustAccountText(await row.innerText().catch(() => ''));
-                const trustAccountIdentifier = this.getTrustAccountIdentifier(rowText);
-                const assignedBeforeSelection = await this.getAssignedTrustAccountIdentifiers();
-
-                lastSeenTrustAccount = trustAccountIdentifier;
-
-                await dropdown.selectMultiSelectOptionRow(row);
-                CSReporter.info(`Selected one available trust account row for ${trustAccountIdentifier}.`);
-
-                const addSelectedVisible = await this.addSelectedButton.waitForVisible()
-                    .then(() => true)
-                    .catch(() => false);
-
-                if (!addSelectedVisible) {
-                    CSReporter.info(`Add Selected Accounts did not become visible after selecting ${trustAccountIdentifier}. Continuing to the next result.`);
-                    continue;
-                }
-
-                const addSelectedEnabled = await this.addSelectedButton.isEnabled().catch(() => false);
-                if (!addSelectedEnabled) {
-                    CSReporter.info(`Add Selected Accounts did not become enabled after selecting ${trustAccountIdentifier}. Continuing to the next result.`);
-                    continue;
-                }
-
-                await this.addSelectedButton.click();
-                CSReporter.info(`Clicked Add Selected Accounts for ${trustAccountIdentifier}.`);
-                await this.waitForPageLoad();
-
-                const assignedAfterSelection = await this.getAssignedTrustAccountIdentifiers();
-                const newlyAddedTrustAccount = assignedAfterSelection.find(identifier => !assignedBeforeSelection.includes(identifier));
-
-                if (newlyAddedTrustAccount) {
-                    return newlyAddedTrustAccount;
-                }
-
-                if (assignedAfterSelection.length > assignedBeforeSelection.length) {
-                    return assignedAfterSelection[assignedAfterSelection.length - 1];
-                }
-
-                CSReporter.info(`Selecting ${trustAccountIdentifier} did not change the assigned trust-account list. Continuing to the next result.`);
-            }
-        }
-
-        const addAllFallbackTrustAccount = await this.addAllCompanyTrustAccountsFallback();
-        if (addAllFallbackTrustAccount) {
-            return addAllFallbackTrustAccount;
-        }
-
-        if (lastSeenTrustAccount) {
-            throw new Error(`No selectable trust account changed the assigned list for the selected user, and the Add All fallback did not add any new trust accounts. Last trust account tried: ${lastSeenTrustAccount}.`);
-        }
-
-        throw new Error('No available trust account results were found to add.');
-    }
-
-    /**
-     * Falls back to adding all available company trust accounts when targeted search results were visible but
-     * none of them produced a net change in the assigned list. The helper returns the first newly observed
-     * identifier when possible, or the last retained identifier if the assigned count grows without exposing a
-     * clearly distinct new identifier.
-     *
-     * @returns The identifier that was added or retained by the fallback flow, if the assigned list changes.
-     */
-    private async addAllCompanyTrustAccountsFallback(): Promise<string | undefined> {
-        const assignedBeforeAddAll = await this.getAssignedTrustAccountIdentifiers();
-        const addAllButtonVisible = await this.addAllButton.isVisible().catch(() => false);
-        const addAllButtonEnabled = addAllButtonVisible
-            ? await this.addAllButton.isEnabled().catch(() => false)
-            : false;
-
-        // Exit early when the UI does not expose a usable Add All action for the current user state.
-        if (!addAllButtonEnabled) {
-            return undefined;
-        }
-
-        CSReporter.info('Falling back to Add All Company Trust Accounts because no selectable search result added a trust account.');
-        await this.addAllButton.highlight();
-        await this.addAllButton.click();
-        await this.waitForPageLoad();
-
-        let remainingWaitMs = Number(process.env.ACTION_TIMEOUT) || 10000;
-        while (remainingWaitMs > 0) {
-            const assignedAfterAddAll = await this.getAssignedTrustAccountIdentifiers();
-            const newlyAddedTrustAccount = assignedAfterAddAll.find(identifier => !assignedBeforeAddAll.includes(identifier));
-
-            // Prefer the first identifier that is definitively new so downstream steps can preserve it explicitly.
-            if (newlyAddedTrustAccount) {
-                CSReporter.info(`Add All assigned trust account ${newlyAddedTrustAccount} after the targeted search exhausted available results.`);
-                return newlyAddedTrustAccount;
-            }
-
-            // Some refreshes only expose a larger assigned list, so retain the last visible identifier as the net change.
-            if (assignedAfterAddAll.length > assignedBeforeAddAll.length) {
-                const retainedTrustAccount = assignedAfterAddAll[assignedAfterAddAll.length - 1];
-                CSReporter.info(`Add All increased the assigned trust account count. Retaining ${retainedTrustAccount} while continuing the modify flow.`);
-                return retainedTrustAccount;
-            }
-
-            await this.page.waitForTimeout(250);
-            remainingWaitMs -= 250;
-        }
-
-        return undefined;
+    public async clickRandomUserToEdit(): Promise<void>{
+        const buttons = await this.editUserButton.all();
+        let count = buttons.length;
+        const randomSelect = Math.floor(Math.random() * count);
+        buttons[randomSelect].click();
+        this.waitForPageLoad();
+        this.editUserButton.first().waitForDetached();
     }
 
     /***
-     * Clicks the remove button to remove the first trust account and waits for the button to be detached from the DOM, indicating that the remove action has been processed
+     * Searches for a user to edit from the list and clicks the edit button
      */
-    private async removeFirstAssignedTrustAccount(): Promise<void> {
-        await this.removeItemButton.first().highlight();
-        await this.removeItemButton.first().click({ force: true });
-        CSReporter.info('Remove button clicked');
+    public async findUserToEdit(user: string): Promise<void> {
+        CSReporter.debug("Looking for a user to edit...")
+        let userData = await this.getUserDataFromEditList(user);
+        const selection = Number(userData[0]);
+        // Use data returned to click on the User's edit button
+        const buttons = await this.editUserButton.all();
+        await buttons[selection].click();
         await this.waitForPageLoad();
+        await this.editUserButton.first().waitForDetached();
+        CSReporter.pass(`Selected the user ${user} to edit on the card.`)
     }
 
-    /**
-     * Removes the first assigned trust account, optionally preserving any row whose text contains one of the
-     * provided identifiers. This allows the flow to retain a newly added or intentionally preserved trust
-     * account while still forcing a meaningful change to the assigned trust-account list.
-     *
-     * @param excludedText Optional text identifying trust accounts that should not be removed.
+    /***
+     * Goes through all the available editable users displayed on the screen and returns it's displayed data.
+     * @param user The user information to search for on the entry
+     * @returns a string[] containing the information. First entry is the row, followed by each entry on the listing.
      */
-    public async removeFirstTrustAccount(excludedText?: string | string[]): Promise<void> {
-        const excludedTexts = Array.isArray(excludedText)
-            ? excludedText.filter(Boolean)
-            : excludedText
-                ? [excludedText]
-                : [];
-        const removeButtons = this.getAssignedTrustAccountRemoveButtons();
-        const count = await removeButtons.count();
-
-        if (excludedTexts.length === 0) {
-            await this.removeFirstAssignedTrustAccount();
-            return;
-        }
-
-        if (count <= 1) {
-            throw new Error(`Cannot remove a trust account while preserving ${excludedTexts.join(', ')} because the selected user only has ${count} assigned trust account.`);
-        }
-
-        for (let index = 0; index < count; index++) {
-            const removeButton = removeButtons.nth(index);
-            const rowText = await this.getAssignedTrustAccountRowText(removeButton);
-
-            if (!excludedTexts.some(text => rowText.includes(text))) {
-                const countBeforeRemoval = await removeButtons.count();
-                await removeButton.highlight();
-                await removeButton.click({ force: true });
-                CSReporter.info(`Remove button clicked for trust account row: ${rowText}`);
-
-                let remainingWaitMs = Number(process.env.ACTION_TIMEOUT) || 10000;
-                while (remainingWaitMs > 0) {
-                    const countAfterRemoval = await this.getAssignedTrustAccountRemoveButtons().count().catch(() => countBeforeRemoval);
-
-                    if (countAfterRemoval < countBeforeRemoval) {
-                        break;
-                    }
-
-                    await this.page.waitForTimeout(250);
-                    remainingWaitMs -= 250;
+    public async getUserDataFromEditList(user:string): Promise<string[]>{ // TODO: Possibly replace with data object return later
+        CSReporter.debug(`Begun looking for ${user} among the list of editable selections on the card....`)
+        let userData:string[] = [];
+        
+        // Loop through the user data, find the user we need and return the info saved on the panel as well as which panel number it was.
+        const rows = await this.editUserListing.all();
+        const length = rows.length;
+        for(let iterator = 0; iterator < length; iterator++){
+            if(rows[iterator].innerText().includes(user)){
+                userData.push(iterator.toString());
+                const labels = await rows[iterator].locator(this.editUserLabelBy).all();
+                for(const label of labels){
+                    userData.push(await label.innerText().trim());
                 }
-
-                await this.waitForPageLoad();
-                return;
+                break;
             }
         }
-
-        throw new Error(`Unable to find a removable trust account that does not contain any of ${excludedTexts.join(', ')}.`);
+        if(userData.length<1){
+            throw new Error("Could not find an user entry to edit for: " + user);
+        }
+        CSReporter.info(`Returning the data found on ${user} on the list of editable users.`);
+        return userData;
     }
+
+	/***
+	 *  Relationship Manager get Text
+	 * @param input the manager to start searching for
+	 * @param clearFirst true to clean out the box first
+	 * @return a CTS_SearchDropdown to get the manager with
+	 */
+	public async inputAppAccessItemSearchText( name: string, clearFirst: boolean = false) {
+        await this.searchInputTextbox.highlight();		
+		if(clearFirst) {
+			await this.searchInputTextbox.clear();
+			CSReporter.debug("Cleared the textbox");
+		}
+		await this.searchInputTextbox.pressSequentially(name, {delay: 500, timeout: 30000}); // Will make sure the fill feature works with search fields
+		CSReporter.info("Entered the Search Text: "+ name);
+        await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });
+        const dropDown = new CTSDropDownUtility();
+        await dropDown.waitForPageReady();
+        return dropDown;
+	}
 }

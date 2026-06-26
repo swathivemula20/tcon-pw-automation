@@ -72,7 +72,8 @@ export class CTSTableUtility extends CSBasePage {
     // Locator strings
     private readonly tableRow: string = ".ctsjv-table__row";
     private readonly tableRowCell: string = ".ctsjv-table__cell";
-    private readonly clickObject: string = "a"; // TODO: Look into how to do split selectors in playwright when referencing child nodes
+    private readonly tableCheckbox: string = ".ctsjv-checkbox";
+    private readonly clickObject: string = "a, button"; // TODO: Look into how to do split selectors in playwright when referencing child nodes
     private readonly tablePaginationDisplayOptions: string = "//ul[@class='ctsjv-paginator__items-list']//li";
     private readonly tableRoot: string = ".ctsjv-table";
     private readonly tableEmptyWarning: string = ".ctsjv-table__empty-data-message-content";
@@ -150,7 +151,7 @@ export class CTSTableUtility extends CSBasePage {
             }
 
             if (attempt < attempts) {
-                CSReporter.info(`Could not find row with ${headerName}=${cellValue} on attempt ${attempt}/${attempts}. Retrying.`);
+                CSReporter.debug(`Could not find row with ${headerName}=${cellValue} on attempt ${attempt}/${attempts}. Retrying.`);
                 await this.page.waitForTimeout(retryDelay);
             }
         }
@@ -221,6 +222,18 @@ export class CTSTableUtility extends CSBasePage {
     public async clickOnCellContents(headerName: string, cellValue: string) {
         const row = await this.findMatchingRow(headerName, cellValue);
         await row.locator(this.clickObject).first().click();
+        CSReporter.pass("Clicked on the link tied to the value: " + cellValue);
+    }
+
+    /**
+     * Finds the row whose cell under the given header contains the requested value,
+     * then clicks the first anchor element in that row.
+     * @param headerName the header name of the column the cell is in
+     * @param cellValue The value of the cell to search for
+     */
+    public async selectCheckboxOnRow(headerName: string, cellValue: string) {
+        const row = await this.findMatchingRow(headerName, cellValue);
+        await row.locator(this.tableCheckbox).first().click();
         CSReporter.pass("Clicked on the link tied to the value: " + cellValue);
     }
 
