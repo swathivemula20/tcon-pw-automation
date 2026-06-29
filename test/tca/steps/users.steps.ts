@@ -98,7 +98,6 @@ export class UserSteps{
         await this.userDetailsPage.waitForPageLoad();
         await this.userDetailsPage.waitForPageReady();
         const userDetailsHeader = await this.userDetailsPage.usersPageHeader.innerText();
-        //expect(userDetailsHeader).toContain(data[0]);
         CSReporter.pass(`Clicked on ${value} link under ${columnName} column and navigated to the correct User Details page`);
     }
 

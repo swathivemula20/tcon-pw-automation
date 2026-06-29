@@ -128,7 +128,7 @@ export class AddUsersCard extends CSBasePage {
 
     @CSGetElement({ 
         css: 'form[data-testid="user-detail-form"] > div:nth-of-type(2) .ctsjv-row:nth-of-type(1) div[class*="ctsjv-col--desk"]:first-of-type label[for="txtinput"]',
-        description: 'First Name Label',
+        description: 'Email Label',
         waitForVisible: true,
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
         selfHeal: true
@@ -146,7 +146,7 @@ export class AddUsersCard extends CSBasePage {
 
     @CSGetElement({ 
         css: 'form[data-testid="user-detail-form"] > div:nth-of-type(2) .ctsjv-row:nth-of-type(1) div[class*="ctsjv-col--desk"]:last-of-type label[for="txtinput"]',
-        description: 'Last Name Label',
+        description: 'Username Label',
         waitForVisible: true,
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
         selfHeal: true
@@ -161,6 +161,15 @@ export class AddUsersCard extends CSBasePage {
         selfHeal: true
     })
     public readonly usernameTextbox!: CSWebElement;
+
+    @CSGetElement({
+        css: ".username-dd",
+        description: 'Username Display',
+        waitForVisible: true,
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly usernameDisplayLabel!: CSWebElement;
 
     @CSGetElement({
         xpath: "//span[contains(text(),'GENERATE USERNAME')]", // TODO Let devs know to update dataid on this button
@@ -823,6 +832,8 @@ export class AddUsersCard extends CSBasePage {
         buttons[randomSelect].click();
         this.waitForPageLoad();
         this.editUserButton.first().waitForDetached();
+        await this.waitForPageLoad();
+        await this.usernameLabel.waitForVisible();
     }
 
     /***
@@ -837,6 +848,8 @@ export class AddUsersCard extends CSBasePage {
         await buttons[selection].click();
         await this.waitForPageLoad();
         await this.editUserButton.first().waitForDetached();
+        await this.waitForPageLoad();
+        await this.lastNameTextbox.waitForVisible();
         CSReporter.pass(`Selected the user ${user} to edit on the card.`)
     }
 
@@ -850,22 +863,27 @@ export class AddUsersCard extends CSBasePage {
         let userData:string[] = [];
         
         // Loop through the user data, find the user we need and return the info saved on the panel as well as which panel number it was.
+        await this.editUserButton.first().waitForVisible();
         const rows = await this.editUserListing.all();
         const length = rows.length;
         for(let iterator = 0; iterator < length; iterator++){
-            if(rows[iterator].innerText().includes(user)){
+            let text: string = await rows[iterator].innerText();
+            CSReporter.debug(`Checking for ${text} against ${user}`);
+            if(text.trim().includes(user.trim())){
                 userData.push(iterator.toString());
                 const labels = await rows[iterator].locator(this.editUserLabelBy).all();
                 for(const label of labels){
-                    userData.push(await label.innerText().trim());
+                    let userText: string = await label.innerText();
+                    userData.push(userText.trim());
                 }
+                CSReporter.debug(`Found the user: ${userData}`);
                 break;
             }
         }
         if(userData.length<1){
             throw new Error("Could not find an user entry to edit for: " + user);
         }
-        CSReporter.info(`Returning the data found on ${user} on the list of editable users.`);
+        CSReporter.pass(`Returning the data found on ${user} on the list of editable users.`);
         return userData;
     }
 

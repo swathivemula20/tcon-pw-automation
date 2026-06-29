@@ -417,18 +417,33 @@ export class RequestSteps{
         CSReporter.pass(`Expanded the Modify Users card successfully.`);
     }
 
+    @CSBDDStepDef("I select a random user to modify in the request")
+    async selectAnyUserToEditInRequest(){
+        let option = "";
+        await this.addUsersCard.selectModifyUserDropdown.waitForVisible();
+        await this.addUsersCard.selectModifyUserDropdown.click();
+        const dropdown = new CTSDropDownUtility();
+        await dropdown.waitForPageLoad();
+        await dropdown.waitForPageReady();
+        let options = await dropdown.getListOfOptions();
+        option = options[Math.floor(Math.random() * options.length)];
+        await this.selectUserToEditInRequest(option);
+    }
+
     @CSBDDStepDef("I select the user {string} to edit in the request")
     async selectUserToEditInRequest(user: string){
         CSReporter.debug(`Selecting the user ${user} to edit`);
         let found = await this.addUsersCard.selectModifyUserDropdown.isVisible();
         if(found){
-            await this.addUsersCard.selectModifyUserDropdown.click();
             const dropdown = new CTSDropDownUtility();
-            dropdown.waitForPageLoad();
-            dropdown.waitForPageReady();
-            dropdown.selectMultiSelectOption(user);
+            if(!await dropdown.dropdownRoot.isVisible()){
+                await this.addUsersCard.selectModifyUserDropdown.click();
+            }
+            await dropdown.waitForPageLoad();
+            await dropdown.waitForPageReady();
+            await dropdown.selectOption(user);
             await this.addUsersCard.modifyUserButton.click();
-            dropdown.dropdownRoot.waitForDetached();
+            await dropdown.dropdownRoot.waitForDetached();
         }
         this.addUsersCard.findUserToEdit(user);
     }
@@ -438,10 +453,12 @@ export class RequestSteps{
         switch(appAccess){
             case "Account Activity":
                 // Expands the Account Activity Toggle and expands the details
-                await this.addUsersCard.accessAccountActivityToggle.click();
-                await this.addUsersCard.expandAccountActivityToggle.waitForVisible();
-                expect(await this.addUsersCard.accessAccountActivityToggle.getAttribute("class")).toContain("--on");
-                await this.addUsersCard.expandAccountActivityToggle.click();
+                if(!await this.addUsersCard.searchInputTextbox.isVisible()){
+                    await this.addUsersCard.accessAccountActivityToggle.click();
+                    await this.addUsersCard.expandAccountActivityToggle.waitForVisible();
+                    expect(await this.addUsersCard.accessAccountActivityToggle.getAttribute("class")).toContain("--on");
+                    await this.addUsersCard.expandAccountActivityToggle.click();
+                }
                 await this.addUsersCard.searchInputTextbox.waitForVisible();
                 break;
             case "Account Statements":
@@ -657,18 +674,23 @@ export class RequestSteps{
         RequestSteps.newUserComparisonData.push(userData);
     }
 
+    @CSBDDStepDef("I search for a random number in the active application access search field")
+    async randomItemInAppAccess(){
+        await this.searchItemInAppAccess(faker.string.numeric(3));
+    }
+
     @CSBDDStepDef("I search for the {string} in the active application access search field")
     async searchItemInAppAccess(item: string){
         CSReporter.debug(`Selecting ${item} for the active Application Access`);
+        let selection: string = "";
         const dropdown = await this.addUsersCard.inputAppAccessItemSearchText(item);
-        expect(dropdown).toBeTruthy();
-        dropdown.selectMultiSelectOption(item);
-        this.addUsersCard.addSelectedButton.click();
-        dropdown.dropdownRoot.waitForDetached();
+        selection = await dropdown.selectOption(item);
+        await this.addUsersCard.addSelectedButton.click();
+        await dropdown.dropdownRoot.waitForDetached();
         let table = await this.addUsersCard.getAccessTable();
-        table.getRowData("(s)", item);
-        this.newTrustAccounts.push(item);
-        CSReporter.pass(`Selected ${item} for the active Application Access`);
+        await table.getRowData("(s)", selection);
+        this.newTrustAccounts.push(selection);
+        CSReporter.pass(`Selected ${selection} for the active Application Access`);
     }
 
     @CSBDDStepDef("I change the role for {string} to {string} from the active application access")
@@ -678,12 +700,12 @@ export class RequestSteps{
         await table.selectCheckboxOnRow("(s)", item);
         await this.addUsersCard.assignedRoleDropdown.click();
         const dropdown = new CTSDropDownUtility();
-        dropdown.waitForPageLoad();
-        dropdown.waitForPageReady();
-        dropdown.selectOption(role);
+        await dropdown.waitForPageLoad();
+        await dropdown.waitForPageReady();
+        await dropdown.selectOption(role);
         await this.addUsersCard.assignRoleButton.click();
-        dropdown.dropdownRoot.waitForDetached();
-        table.waitForPageReady();
+        await dropdown.dropdownRoot.waitForDetached();
+        await table.waitForPageReady();
         expect((await this.addUsersCard.removeItemButton.all()).length).toBeLessThan(oldCount);
         CSReporter.pass(`Removed ${item} for the active Application Access`);
     }
@@ -702,31 +724,33 @@ export class RequestSteps{
     @CSBDDStepDef("I remove the first item from the active application access")
     async removeFirstItemFromAppAccess(){
         // remove a random selected account/deal from the app access
-        let oldCount = (await this.addUsersCard.removeItemButton.all()).length;
+        const table = await this.addUsersCard.getAccessTable();      
+        let oldCount = await table.tableMaxItemsDisplayedlabel.first().innerText();
         const button = this.addUsersCard.removeItemButton.first();
         await button.click();
-        await button.waitForDetached();
-        expect((await this.addUsersCard.removeItemButton.all()).length).toBeLessThan(oldCount);
+        expect(await table.tableMaxItemsDisplayedlabel.first().innerText()).not.toContain(oldCount);
         CSReporter.pass(`Removed the first item for the active Application Access`);
     }
 
     @CSBDDStepDef("I remove a random item from the active application access")
     async removeAnyItemFromAppAccess(){
         // remove a random selected account/deal from the app access
-        let oldCount = (await this.addUsersCard.removeItemButton.all()).length;
-        const button = this.addUsersCard.removeItemButton.nth(Math.floor(Math.random() * oldCount));
+        const table = await this.addUsersCard.getAccessTable();      
+        let oldCount = await table.tableMaxItemsDisplayedlabel.first().innerText();
+        const rowNumber = (await this.addUsersCard.removeItemButton.all()).length;
+        const button = this.addUsersCard.removeItemButton.nth(Math.floor(Math.random() * rowNumber));
         await button.click();
-        await button.waitForDetached();
-        expect((await this.addUsersCard.removeItemButton.all()).length).toBeLessThan(oldCount);
+        expect(await table.tableMaxItemsDisplayedlabel.first().innerText()).not.toContain(oldCount);
         CSReporter.pass(`Removed a random for the active Application Access`);
     }
 
     @CSBDDStepDef("I remove all items from the active application access")
     async removeAllFromAppAccess(){
         // remove a random selected account/deal from the app access
-        let oldCount = (await this.addUsersCard.removeItemButton.all()).length;
+        const table = await this.addUsersCard.getAccessTable();      
+        let oldCount = await table.tableMaxItemsDisplayedlabel.first().innerText();
         await this.addUsersCard.removeAllButton.click();
-        expect((await this.addUsersCard.removeItemButton.all()).length).toBeLessThan(oldCount);
+        expect(await table.tableMaxItemsDisplayedlabel.first().innerText()).not.toContain(oldCount);
         CSReporter.pass(`Removed the all items for the active Application Access`);
     }
     
@@ -787,6 +811,26 @@ export class RequestSteps{
         CSReporter.pass(`Disabled Access ${access} for the user`);
     }
 
+    @CSBDDStepDef("I randomly change the first name")
+    async changeFirstName(){
+        const oldFirstName = await this.addUsersCard.firstNameTextbox.getAttribute("value") || ""; 
+        const oldLastName = await this.addUsersCard.lastNameTextbox.getAttribute("value") || ""; 
+        let oldUsername = ""; 
+        try{
+            oldUsername = await this.addUsersCard.usernameTextbox.getAttribute("value") || ""; 
+        }catch{
+            oldUsername = await this.addUsersCard.usernameDisplayLabel.innerText() || ""; 
+        }
+        await this.addUsersCard.firstNameTextbox.clear();
+        await this.addUsersCard.firstNameTextbox.fill("QA user " + faker.string.numeric(5));      
+        const newFirstName = await this.addUsersCard.firstNameTextbox.getAttribute("value") || ""; 
+
+        // Update the user comparison data for validation in the review page
+        await this.overwriteNewUserComparisonData(oldFirstName, newFirstName);
+        await this.overwriteNewUserComparisonData(`${oldFirstName} ${oldLastName} | ${oldUsername}`, `${newFirstName} ${oldLastName} | ${oldUsername}`);
+        CSReporter.pass(`Changed user name.`);
+    }
+
     @CSBDDStepDef("Change user name and click on save") // TODO: change to "I randomly change the user name and click on save"
     async changeUserNameAndClickOnSave(){
         CSReporter.debug(`Changing user name and clicking on save`);
@@ -797,18 +841,9 @@ export class RequestSteps{
         await this.addUsersCard.editUserButton.click();
         CSReporter.pass(`Clicked on Edit User button to edit the user details.`);
         await this.addUsersCard.saveButton.waitForVisible();
-        const oldFirstName = await this.addUsersCard.firstNameTextbox.getAttribute("value") || ""; 
-        const oldLastName = await this.addUsersCard.lastNameTextbox.getAttribute("value") || ""; 
-        const oldUsername = await this.addUsersCard.usernameTextbox.getAttribute("value") || ""; 
-        await this.addUsersCard.firstNameTextbox.clear();
-        await this.addUsersCard.firstNameTextbox.fill("QA user " + faker.string.numeric(5));      
-        const newFirstName = await this.addUsersCard.firstNameTextbox.getAttribute("value") || ""; 
+        await this.changeFirstName()
         await this.saveUserInfo();
-
-        // Update the user comparison data for validation in the review page
-        await this.overwriteNewUserComparisonData(oldFirstName, newFirstName);
-        await this.overwriteNewUserComparisonData(`${oldFirstName} ${oldLastName} | ${oldUsername}`, `${newFirstName} ${oldLastName} | ${oldUsername}`);
-        CSReporter.pass(`Changed user name and removed first trust account, then clicked on save successfully.`);
+        CSReporter.pass(`Changed user name and clicked on save successfully.`);
     }
 
     @CSBDDStepDef("I save the user")
@@ -850,7 +885,7 @@ export class RequestSteps{
         await this.companyInfoCard.inputCompanyName(faker.company.name());
         this.newCompanyInfo.push(await this.companyInfoCard.companyNameTextBoxBy.inputValue());
         await this.companyInfoCard.clearRelationshipManager();
-            await this.companyInfoCard.relationshipManagerTextBoxBy.type(faker.string.alpha(1));
+        await this.companyInfoCard.relationshipManagerTextBoxBy.type(faker.string.alpha(1));
         await this.companyInfoCard.selectRelationshipManagerFromDropDown();
         await this.companyInfoCard.accessMortgageDocumentCustodyemBTRUSTBy.click();
         await this.companyInfoCard.clickSaveButton();
@@ -869,7 +904,7 @@ export class RequestSteps{
         await this.companyInfoCard.inputCompanyName(faker.company.name());
         this.newCompanyInfo.push(await this.companyInfoCard.companyNameTextBoxBy.inputValue());
         await this.companyInfoCard.clearRelationshipManager();
-            await this.companyInfoCard.relationshipManagerTextBoxBy.type(faker.string.alpha(1));
+        await this.companyInfoCard.relationshipManagerTextBoxBy.type(faker.string.alpha(1));
         await this.companyInfoCard.selectRelationshipManagerFromDropDown();
         await this.companyInfoCard.accessMortgageDocumentCustodyemBTRUSTBy.click();
         await this.companyInfoCard.companySaveButtonBy.click();
@@ -946,7 +981,7 @@ export class RequestSteps{
         await this.requestReviewPage.bpmInstanceIDLabel.waitForVisible();
         console.log("BPM Instance ID on Review page: " + await this.requestReviewPage.getBPMInstanceId());
         expect.soft(await this.requestReviewPage.getBPMInstanceId()).toContain(RequestSteps.newBPMId.toString());
-        expect.soft(await dealsInfo.length).toBeGreaterThan(0);
+        expect.soft(dealsInfo.length).toBeGreaterThan(0);
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Verified that the removed deals data was shown in the request review.');
     }
@@ -1002,6 +1037,32 @@ export class RequestSteps{
         expect.soft(await this.requestReviewPage.bpmInstanceIDValue.innerText()).toContain(RequestSteps.newBPMId.toString());
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Verified that the new user data was shown in the request review.');
+    }
+
+    /**
+     * Verifies that the modified user details are displayed correctly in the Modify Users review card on the Review page.
+     * Also validates that the BPM instance ID matches the request created during the scenario.
+     */
+    @CSBDDStepDef('I verify that the Request Details of the modified user are displayed correctly on the Review')
+    async verifyModifiedUserDetailsInReview(): Promise<void> {
+        const requestReviewPage = new TCARequestReview();
+        await requestReviewPage.waitForPageLoad();
+        await requestReviewPage.waitForPageReady();
+
+        const userCard = await this.requestReviewPage.getReviewSummaryCard(`Modify Users`);
+        const userInfo = (await userCard.getSummaryCardInfo()).sort();
+
+        await requestReviewPage.bpmInstanceIDLabel.waitForVisible();
+        expect.soft(await requestReviewPage.bpmInstanceIDValue.innerText()).toContain(RequestSteps.newBPMId.toString());
+
+        for (const modifiedUser of RequestSteps.newUserComparisonData) {
+            for (const userData of modifiedUser) {
+                expect.soft(userInfo).toContain(userData);
+            }
+        }
+
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('Verified that the modified user data is displayed correctly on the Review page.');
     }
     
     @CSBDDStepDef("I verify that the Request Details of the new company and users created are displayed correctly on the Review")
@@ -1172,7 +1233,7 @@ export class RequestSteps{
         (await this.requestReviewPage.getReviewSummaryCard(`Remove Company Deals`)).waitForPageReady();
         const dealsCard = await this.requestReviewPage.getReviewSummaryCard(`Remove Company Deals`);
         const dealsInfo = (await dealsCard.getSummaryCardInfo()).sort();
-        expect.soft(await dealsInfo.length).toBeGreaterThan(0);
+        expect.soft(dealsInfo.length).toBeGreaterThan(0);
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Verified that the removed deals data was shown in the request review.'); 
     }
@@ -1207,6 +1268,32 @@ export class RequestSteps{
         CSReporter.pass('Verified that the new company deals and user data was shown in the request.');
     }
 
+    /**
+     * Verifies that the modified user details are displayed correctly in the Modify Users review card on the summary page.
+     * Also validates that the BPM instance ID matches the request created during the scenario.
+     */
+    @CSBDDStepDef('I verify that the Request Details of the modified user are displayed correctly on the summary')
+    async verifyModifiedUserDetailsInSummary(): Promise<void> {
+        const requestSummaryPage = new TCARequestSummary();
+        await requestSummaryPage.waitForPageLoad();
+        await requestSummaryPage.waitForPageReady();
+
+        const userCard = await this.requestReviewPage.getReviewSummaryCard(`Modify Users`);
+        const userInfo = (await userCard.getSummaryCardInfo()).sort();
+
+        await requestSummaryPage.bpmInstanceIDLabel.waitForVisible();
+        expect.soft(await requestSummaryPage.bpmInstanceIDValue.innerText()).toContain(RequestSteps.newBPMId.toString());
+
+        for (const modifiedUser of RequestSteps.newUserComparisonData) {
+            for (const userData of modifiedUser) {
+                expect.soft(userInfo).toContain(userData);
+            }
+        }
+
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('Verified that the modified user data is displayed correctly on the summary page.');
+    }
+
     @CSBDDStepDef("I verify that the labels of the In Review summary are displayed correctly with a new company request")// TODO split this between the universal labels always found for checking in Review/Needs Review, and the application specific stuff
     async verifySummaryValidation(){
         CSReporter.debug(`Started verifying that the company data lines up...`);
@@ -1228,8 +1315,8 @@ export class RequestSteps{
         expect.soft(companyCard).toContain("Relationship Manager");
         expect.soft(companyCard).toContain("Application Access");
         expect.soft(dealsCard).toContain("Trust Accounts");
-        expect.soft(this.requestSummaryPage.backButton.isVisible()).toBeTruthy();
-        expect.soft(this.requestSummaryPage.updateStatusButton.isVisible()).toBeTruthy();
+        expect.soft(await this.requestSummaryPage.backButton.isVisible()).toBeTruthy();
+        expect.soft(await this.requestSummaryPage.updateStatusButton.isVisible()).toBeTruthy();
         
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Verified that the new company data was shown in the request.');
@@ -1425,10 +1512,10 @@ export class RequestSteps{
         expect.soft(await this.requestSummaryPage.submittedLabel.innerText()).toContain("Submitted");
 
         CSReporter.info("Checking updateStatusButton");
-        expect.soft(this.requestSummaryPage.updateStatusButton.isVisible()).toBeTruthy(); 
+        expect.soft(await this.requestSummaryPage.updateStatusButton.isVisible()).toBeTruthy(); 
         
         CSReporter.info("Checking BackButton");
-        expect.soft(this.requestSummaryPage.backButton.isVisible()).toBeTruthy();
+        expect.soft(await this.requestSummaryPage.backButton.isVisible()).toBeTruthy();
 
 
         CSReporter.info("Checking Card Information");

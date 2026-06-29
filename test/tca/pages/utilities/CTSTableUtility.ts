@@ -50,6 +50,15 @@ export class CTSTableUtility extends CSBasePage {
         selfHeal: true
     })
     private readonly tableItemsDisplayedDropdown!: CSWebElement;
+
+    @CSGetElement({
+        css: ".ctsjv-paginator__trigger-total-items",
+        description: "Max Items in table label",
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly tableMaxItemsDisplayedlabel!:CSWebElement;
     
     @CSGetElement({
         xpath: "//div[@class='main-body'][text()='Loading...']",
