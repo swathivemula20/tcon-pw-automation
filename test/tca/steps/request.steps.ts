@@ -802,6 +802,8 @@ export class RequestSteps{
         const companyCard = await this.requestReviewPage.getReviewSummaryCard(`Modify Company`);
         const companyInfo = (await companyCard.getSummaryCardInfo()).sort(); 
         CSReporter.info(`Started verifying that the company data lines up...`);
+        RequestSteps.companyName = await this.requestReviewPage.getCompanyName();
+        console.log("Company Name on Summary page: " + RequestSteps.companyName);
         await this.requestReviewPage.bpmInstanceIDLabel.waitForVisible();
 
         console.log("BPM Instance ID on Review page: " + await this.requestReviewPage.getBPMInstanceId());

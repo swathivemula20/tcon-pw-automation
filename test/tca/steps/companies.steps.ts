@@ -120,9 +120,22 @@ export class CompanySteps{
         const companyDate = await this.companiesPage.getCompanyDate();
     // Generate today's date in mm/dd/yy format and compare with the date displayed in the company details page
         const today = new Date();
-        const formattedDate = `${today.getMonth() + 1}/${today.getDate()}/${today.getFullYear().toString().slice(-2)}`;
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        const yy = String(today.getFullYear()).slice(-2);
+        const formattedDate = `${mm}/${dd}/${yy}`;
         console.log("Today's date in mm/dd/yy format: " + formattedDate);
         expect.soft(await this.companiesPage.getCompanyDate()).toBe(formattedDate);
+
+    }
+ @CSBDDStepDef("I verify that the removed deals is displayed in {string} status")
+    async verifyRemovedDealsInStatus(status: string) {
+        CSReporter.info(`Verifying that the removed deals are displayed in ${status} status`);
+        const dealStatus = await this.dealsPage.getDealStatus();
+        //verifying the removed deals status is inactive
+        const inactiveDeals = dealStatus.filter(value => value === status).length;
+        expect.soft(inactiveDeals).toBeGreaterThan(0);
+        CSReporter.pass(`Verified that the removed deals are displayed in ${status} status`);   
 
     }
 

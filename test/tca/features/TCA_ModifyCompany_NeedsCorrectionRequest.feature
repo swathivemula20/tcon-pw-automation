@@ -49,6 +49,12 @@ Scenario: Create a Modify Company request and modify the company details then ap
     And I verify that the Request Details of the Modify company created are displayed correctly on the summary
     Then I click on the Update Status button for the request
     And I approve the request and validate the request table shows the correct status
+    Then I click on Companies Module 
+    And I search for the company created in the search bar
+    And I verify that the company is displayed in "Active" status
+    And I click on Company code to navigate to the company details page
+    Then I verify that the company Application Access  Status details are displayed correctly as "Active" 
+    And I verify that the company Application Access created date are displayed correctly
     And I log out of Trust Connect Admin
 
 

@@ -303,6 +303,12 @@ export class CTSTableUtility extends CSBasePage {
         }
         throw new Error("Could not find the table pagination option: " + optionToSelect);
     }
+
+    /**
+     * Retrieves the data from a specific column in the table
+     * @param columnNumber The column number to retrieve data from (1-based index)
+     * @returns An array of strings containing the data from the specified column
+     **/
     public  async getColumnData(columnNumber: number): Promise<string[]> {
        await this.page.locator('table tbody tr').first().waitFor({ state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 });
        await this.page.waitForTimeout(1000); // Adding a small delay to ensure that the table has fully rendered before attempting to retrieve data

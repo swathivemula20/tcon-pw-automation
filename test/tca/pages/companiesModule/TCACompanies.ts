@@ -153,14 +153,12 @@ export class TCACompaniesPage extends CSBasePage {
     }   
     // Method to get the application access status of the company from the search results
     public async getApplicationAccessStatus(): Promise<string[]> {
-        //await this.page.locator("//tr[1]//td[2]").waitFor({ state: 'visible', timeout: Number(process.env.EXPECT_TIMEOUT) || 10000 });
         const columnData = await this.tableUtility.getColumnData(2);
         return columnData;
     } 
 
     // Method to get the company date from the search results
     public async getCompanyDate(): Promise<string> {
-             //await this.page.locator("//tr[1]//td[3]").waitFor({ state: 'visible', timeout: Number(process.env.EXPECT_TIMEOUT) || 10000 });
             const columnData = await this.tableUtility.getColumnData(3);
         return columnData[0];
     }
@@ -168,7 +166,6 @@ export class TCACompaniesPage extends CSBasePage {
 	
 		 // Validating the application access of the company 
     public async getApplicationAccess(): Promise<string[]> {
-        //await this.page.locator("//tr[1]//td[1]").waitFor({ state: 'visible', timeout: Number(process.env.EXPECT_TIMEOUT) || 10000 });
         const columnData = await this.tableUtility.getColumnData(1);
         return columnData;
     }

@@ -58,8 +58,6 @@ export class TCACompaniesRequestTab extends CSBasePage {
       
     // Method to get the status of the company from the search results
     public async getCompanyRequestStatus(): Promise<string[]> {
-       
-        
        const columnData = await this.tableUtility.getColumnData(6);
         console.log("Statuses in the Status column: " + columnData);
         return columnData;

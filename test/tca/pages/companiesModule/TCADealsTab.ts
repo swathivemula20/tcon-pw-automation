@@ -94,10 +94,10 @@ export class TCADealsPage extends CSBasePage {
     }
 
     public async getDealStatus(): Promise<string[]> {
-        await this.page.locator("//tr[1]//td[7]").waitFor({ state: 'visible', timeout: Number(process.env.EXPECT_TIMEOUT) || 10000 });
         const statuses = await this.tableUtility.getColumnData(7);
         console.log("Statuses in the Status column: " + statuses);
         return statuses;
     } 
 
+    
 }
