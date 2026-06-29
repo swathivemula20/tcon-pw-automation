@@ -49,7 +49,12 @@ Scenario: Create a Modify User request and update one user then send back for co
     Then I click on Modify Users
     And I search for the company "QA Automation Testing" and click Next
     Then I expand the Modify Users section
-    And I update one existing user in the Modify Users card by adding one available trust account with one checkbox selection and removing one trust account
+    And I select a random user to modify in the request
+    Then I randomly change the first name
+    And I expand the application access "Account Activity"
+    And I remove a random item from the active application access
+    Then I search for a random number in the active application access search field
+    And I save the user
     Then I click on Next to navigate to the Review page
     And I verify that the Request Details of the modified user are displayed correctly on the Review
     Then I submit the request
@@ -72,7 +77,12 @@ Scenario: Resubmit a Modify User request after corrections and approve the reque
     And I login to TCA with CPU user "<Username>"
     Then I click on Requests Module
     Then I search for the request created in the previous scenario in the table for edits and click on it
-    Then I update one existing user in the Modify Users card by adding one available trust account with one checkbox selection and removing one trust account
+    And I select a random user to modify in the request
+    Then I randomly change the first name
+    And I expand the application access "Account Activity"
+    And I remove a random item from the active application access
+    Then I search for a random number in the active application access search field
+    And I save the user
     Then I click on Next to navigate to the Review page
     And I verify that the Request Details of the modified user are displayed correctly on the Review
     Then I submit the request
@@ -101,7 +111,12 @@ Scenario: Create a Modify User request and update one user then cancel the reque
     Then I click on Modify Users
     And I search for the company "QA Automation Testing" and click Next
     Then I expand the Modify Users section
-    And I update one existing user in the Modify Users card by adding one available trust account with one checkbox selection and removing one trust account
+    And I select a random user to modify in the request
+    Then I randomly change the first name
+    And I expand the application access "Account Activity"
+    And I remove a random item from the active application access
+    Then I search for a random number in the active application access search field
+    And I save the user
     Then I click on Next to navigate to the Review page
     And I verify that the Request Details of the modified user are displayed correctly on the Review
     Then I submit the request
