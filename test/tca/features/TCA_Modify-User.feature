@@ -77,6 +77,7 @@ Scenario: Resubmit a Modify User request after corrections and approve the reque
     And I login to TCA with CPU user "<Username>"
     Then I click on Requests Module
     Then I search for the request created in the previous scenario in the table for edits and click on it
+    Then I expand the Modify Users section
     And I select a random user to modify in the request
     Then I randomly change the first name
     And I expand the application access "Account Activity"
