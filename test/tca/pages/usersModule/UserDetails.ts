@@ -5,6 +5,10 @@ import { CTSTableUtility } from '../utilities/CTSTableUtility';
 
 @CSPage('tca-user-details')
 export class UserDetails extends CSBasePage {
+    getUserTrustAccountStatus(): any {
+        throw new Error("Method not implemented.");
+    }
+    
     @CSGetElement({ 
         css: '.name-text',
         description: 'User Detail Page Header',
@@ -344,4 +348,22 @@ export class UserDetails extends CSBasePage {
     // TODO - add method to validate change company functionality
     // TODO - add method to navigate to the User Details Page from the tab button
     // TODO - add method to navigate to the Authentication Profile, Deals, Trust Accounts, Requests, and Relationship Managers tabs
+
+ // Method to get the application access status of the company from the search results
+    public async getUserApplicationAccessStatus(): Promise<string[]> {
+        const columnData = await this.tableUtility.getColumnData(2);
+        return columnData; // Returning the entire column data
+    } 
+
+    // Method to get the company date from the search results
+    public async getUserGrantedDate(): Promise<string[]> {
+            const columnData = await this.tableUtility.getColumnData(3);
+        return columnData; // Returning the entire column data
+    }
+
+
+
 }
+
+
+

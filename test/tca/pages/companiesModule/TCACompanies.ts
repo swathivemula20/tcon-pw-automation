@@ -2,6 +2,8 @@ import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwrig
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
 import { CTSTableUtility } from '../utilities/CTSTableUtility';
+import { expect } from '@computershare.cct/cs-playwright-test-framework/dist/assertions/CSExpect.js';
+
 
 @CSPage('tca-companies')
 export class TCACompaniesPage extends CSBasePage {
@@ -132,4 +134,44 @@ export class TCACompaniesPage extends CSBasePage {
         await this.tableUtility.waitForPageReady();
         return this.tableUtility;
     }
+    // Method to perform search for a company using the search bar
+    public async searchCompany(companyName: string): Promise<void> {
+        await this.searchCompanyField.fill(companyName);
+        await this.searchButton.click();
+        await this.tableUtility.waitForPageReady();
+    }   
+    // Method to get the status of the company from the search results
+    public async getCompanyStatus(): Promise<string> {
+       const statuses = await this.tableUtility.getColumnData(3);
+        console.log("Statuses in the Status column: " + statuses);
+        return statuses[0];
+    }   
+
+    // Method to click on the company code link in the search results to navigate to the company details page
+    public async clickOnCompanyCode(): Promise<void> {
+        await this.page.locator("//tr//td[1]//a").first().click();
+    }   
+
+
+    // Method to get the application access status of the company from the search results
+    public async getApplicationAccessStatus(): Promise<string[]> {
+        const columnData = await this.tableUtility.getColumnData(2);
+        return columnData;
+    } 
+
+    // Method to get the company date from the search results
+    public async getCompanyDate(): Promise<string> {
+            const columnData = await this.tableUtility.getColumnData(3);
+        return columnData[0];
+    }
+
+	
+		 // Validating the application access of the company 
+    public async getApplicationAccess(): Promise<string[]> {
+        const columnData = await this.tableUtility.getColumnData(1);
+        return columnData;
+    }
+   
 }
+        
+
