@@ -65,6 +65,7 @@ export class TCACompaniesRequestTab extends CSBasePage {
 
     // Method to click on the Request Tab
     public async clickRequestTab(): Promise<void> {
+        await this.requestTab.waitForVisible(this.config.getNumber('ACTION_TIMEOUT', 10000));
         await this.requestTab.click();
     }   
 

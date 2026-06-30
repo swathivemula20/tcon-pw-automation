@@ -78,6 +78,7 @@ export class TCACompanyTrustAccountTab extends CSBasePage {
     /* clicking on Trust Accounts Tab */
     public async clickTrustAccountsTab() {
         CSReporter.info('Clicking on Trust Accounts Tab');
+        await this.trustAccountsTab.waitForVisible(this.config.getNumber('ACTION_TIMEOUT', 10000));
         await this.trustAccountsTab.click();
         CSReporter.pass('Clicked on Trust Accounts Tab');
     }
@@ -92,7 +93,7 @@ export class TCACompanyTrustAccountTab extends CSBasePage {
     //Verify inactive trust accounts by turning on the Inactive Trust accounts toggle switch and then checking the status of the trust accounts displayed in the table  
     public async verifyInactiveTrustAccounts(): Promise<boolean> {  
         await this.inactiveTrustAccountsToggle.click();
-        await this.page.waitForTimeout(2000); // Wait for 2 seconds to allow the table to refresh
+        await this.waitForPageReady();
         const statuses = await this.tableUtility.getColumnData(4);
         console.log("Statuses in the Status column after turning on the Inactive Trust accounts toggle switch: " + statuses);
         return statuses.length > 0;

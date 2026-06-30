@@ -8,6 +8,7 @@ import { TCADealsPage } from "../pages/companiesModule/TCADealsTab";
 import { TCACompanyTrustAccountTab } from "../pages/companiesModule/TCACompanyTrustAccountTab";
 import { TCACompanyUserTab } from "../pages/companiesModule/TCAComapanyUserTab";
 import { TCACompaniesRequestTab } from "../pages/companiesModule/TCACompaniesRequestTab";
+import { CTSTableUtility } from "../pages/utilities/CTSTableUtility";
 
 
 
@@ -30,6 +31,8 @@ export class CompanySteps{
 
     @Page('tca-module-navigation')
     private readonly moduleNav!: TCAModuleNavigation;
+
+     private readonly tableUtility: CTSTableUtility = new CTSTableUtility();  
 
     @CSBDDStepDef("I click on Companies Module")
     async clickInCompaniesModule() {
@@ -118,17 +121,13 @@ export class CompanySteps{
         CSReporter.info('Verifying that the company Application Access  created date are displayed correctly');
         // Add your verification logic here
         const companyDate = await this.companiesPage.getCompanyDate();
+        
     // Generate today's date in mm/dd/yy format and compare with the date displayed in the company details page
-        const today = new Date();
-        const mm = String(today.getMonth() + 1).padStart(2, '0');
-        const dd = String(today.getDate()).padStart(2, '0');
-        const yy = String(today.getFullYear()).slice(-2);
-        const formattedDate = `${mm}/${dd}/${yy}`;
-        console.log("Today's date in mm/dd/yy format: " + formattedDate);
+        const formattedDate = await this.tableUtility.getTodaysDate();
         expect.soft(await this.companiesPage.getCompanyDate()).toBe(formattedDate);
-
     }
- @CSBDDStepDef("I verify that the removed deals is displayed in {string} status")
+
+    @CSBDDStepDef("I verify that the removed deals is displayed in {string} status")
     async verifyRemovedDealsInStatus(status: string) {
         CSReporter.info(`Verifying that the removed deals are displayed in ${status} status`);
         const dealStatus = await this.dealsPage.getDealStatus();

@@ -89,6 +89,7 @@ export class TCACompanyUserTab extends CSBasePage {
    
     public async clickUsersTab() {
         CSReporter.info('Clicking on Users Tab');
+        await this.usersTab.waitForVisible(this.config.getNumber('ACTION_TIMEOUT', 10000));
         await this.usersTab.click();
         CSReporter.pass('Clicked on Users Tab');
     }

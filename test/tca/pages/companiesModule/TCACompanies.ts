@@ -142,15 +142,17 @@ export class TCACompaniesPage extends CSBasePage {
     }   
     // Method to get the status of the company from the search results
     public async getCompanyStatus(): Promise<string> {
-       const statuses = await this.page.locator("//tr[1]//td[3]").innerText();
+       const statuses = await this.tableUtility.getColumnData(3);
         console.log("Statuses in the Status column: " + statuses);
-        return statuses;
+        return statuses[0];
     }   
 
     // Method to click on the company code link in the search results to navigate to the company details page
     public async clickOnCompanyCode(): Promise<void> {
         await this.page.locator("//tr//td[1]//a").first().click();
     }   
+
+
     // Method to get the application access status of the company from the search results
     public async getApplicationAccessStatus(): Promise<string[]> {
         const columnData = await this.tableUtility.getColumnData(2);

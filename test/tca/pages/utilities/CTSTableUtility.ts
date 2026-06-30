@@ -321,4 +321,16 @@ export class CTSTableUtility extends CSBasePage {
         CSReporter.pass("Returning the column data: " + columnData);
         return columnData;
     }
+/* Retrieves today's date in mm/dd/yy format
+     * @returns A string representing today's date in mm/dd/yy format
+     **/ 
+    public  async getTodaysDate(): Promise<string> {
+       const today = new Date();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        const yy = String(today.getFullYear()).slice(-2);
+        const formattedDate = `${mm}/${dd}/${yy}`;
+        console.log("Today's date in mm/dd/yy format: " + formattedDate);
+        return formattedDate;
+    }
 }

@@ -79,7 +79,7 @@ Scenario: Create a New Company with Deals and user request and approve the reque
     Then I verify that the user request is displayed in "In Review" status
      Then I click on Requests Module
     And I look for the last request created in the table for review and click on it
-    And I approve the request
+    And I approve the request and validate the request table shows the correct status
     Then I click on Companies Module 
     And I search for the company created in the search bar
     And I verify that the company is displayed in "Active" status

@@ -89,6 +89,7 @@ export class TCADealsPage extends CSBasePage {
 
     public async clickDealsTab() {
         CSReporter.info('Clicking on Deals Tab');
+        await this.dealsTab.waitForVisible(this.config.getNumber('ACTION_TIMEOUT', 10000));
         await this.dealsTab.click();
         CSReporter.pass('Clicked on Deals Tab');
     }
