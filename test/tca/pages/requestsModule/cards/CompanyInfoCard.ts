@@ -192,11 +192,11 @@ export class CompanyInfoCard extends CSBasePage {
 	 * @return a CTS_SearchDropdown to get the manager with
 	 */
 	public async selectRelationshipManagerFromDropDown() {
-    await this.page.locator('.ctsjv-autocomplete__list-item').first().click({delay: 2000});
-    CSReporter.info("Selected the first option from the Relationship Manager dropdown");
-    await this.relationshipManagerTextBoxBy.press("ArrowDown");
-    await this.page.keyboard.press("Enter");
-        }
+        await this.page.locator('.ctsjv-autocomplete__list-item').first().click({delay: 2000});
+        CSReporter.info("Selected the first option from the Relationship Manager dropdown");
+        await this.relationshipManagerTextBoxBy.press("ArrowDown");
+        await this.page.keyboard.press("Enter");
+    }
 
     /***    
      * Click on okay button on the confirmation dialog after clicking removing the app access

@@ -12,9 +12,8 @@
 
     "test:tca:sit": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tca/features",
     "test:tca:uat": "cross-env PROJECT=tcpw ENVIRONMENT=uat npx cs-playwright-test --feature=test/tca/features",
-    "test:tca:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tca/features/TCA_New_AddCompany_AddDeals_AddUser.feature",
-    "test:tca:modify-user": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tca/features/TCA_Modify-User.feature",
-    "debug:tca:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit PWDEBUG=1 npx cs-playwright-test --feature=test/tca/features/TCA_New_AddCompany_AddDeals_AddUser.feature --inspect"
+    "test:tca:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit npx cs-playwright-test --feature=test/tca/features/TCA_Modify-User.feature",
+    "debug:tca:feature": "cross-env PROJECT=tcpw ENVIRONMENT=sit PWDEBUG=1 npx cs-playwright-test --feature=test/tca/features/TCA_Modify-User.feature --inspect"
     
   },
   "keywords": [

@@ -47,7 +47,7 @@ Scenario: Create a New Company with Deals, Send back for Corrections and Resubmi
     Then I expand the Add Company Deals section
     And I select the "55317" deals and click save
     #Then I expand the Add Users section
-    And Add new trust accounts to the user and click on save
+    And Add all trust accounts to the user and click on save
     Then I click on Next to navigate to the Review page
     And  I verify that the Request Details of the new company and users created are displayed correctly on the Review
     Then I submit the request
