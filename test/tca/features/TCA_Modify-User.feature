@@ -43,7 +43,7 @@ Scenario: Create a Modify User request and add an application access and approve
     Then I click on Requests Module
     Then I click on New Request Button
     And I enter a BPM Instance ID and click Next
-    Then I click on Modify Users
+    And I click on Modify Users
     Then I search created company name and click next
     And I expand the Modify Users section
     And I select a random user to modify in the request
@@ -81,7 +81,7 @@ Scenario: Create a Modify User request and update one user then Approve the requ
     And I search for the company "QA Automation Testing" and click Next
     Then I expand the Modify Users section
     And I select a random user to modify in the request
-    Then I randomly change the first name
+    Then I randomly change the data for the user
     And I expand the application access "Account Activity"
     And I remove a random item from the active application access
     Then I search for a random number in the active application access search field
@@ -143,7 +143,7 @@ Scenario: Resubmit a Modify User request after corrections and approve the reque
     Then I search for the request created in the previous scenario in the table for edits and click on it
     Then I expand the Modify Users section
     And I select a random user to modify in the request
-    Then I randomly change the first name
+    Then I randomly change the data for the user
     And I expand the application access "Account Activity"
     And I remove a random item from the active application access
     Then I search for a random number in the active application access search field
