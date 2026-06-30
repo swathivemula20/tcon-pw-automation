@@ -251,38 +251,6 @@ Scenario: Create a Modify User request and update the role for one user then Can
 
 Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "Requests", "filter": "Username=cpuctotest01@americas.cshare.net"}
 
-@TCA @ModifyUser @create @approval @removeAll
-Scenario: Create a Modify User request and remove all the accounts for one application then Approve the request
-    Given I navigate to the TCA
-    And I login to TCA with CPU user "<Username>"
-    When I click on Requests Module
-    Then I click on New Request Button
-    And I enter a BPM Instance ID and click Next
-    Then I click on Modify Users
-    And I search for a random company and click Next
-    Then I expand the Modify Users section
-    And I select a random user to modify in the request
-    And I expand the application access "Account Activity"
-    Then I remove all items from the active application access
-    And I search for a random number in the active application access search field
-    Then I search for a random number in the active application access search field
-    And I save the user
-    Then I click on Next to navigate to the Review page
-    And I verify that the Request Details of the modified user are displayed correctly on the Review
-    Then I submit the request
-    And I log out of Trust Connect Admin  
-
-    When I navigate to the TCA
-    And I login to TCA with CPU user "<OpUsername>"
-    Then I click on Requests Module
-    And I look for the last request created in the table for review and click on it
-    And I verify that the Request Details of the modified user are displayed correctly on the summary
-    Then I click on the Update Status button for the request
-    And I approve the request and validate the request table shows the correct status
-    And I log out of Trust Connect Admin
-
-Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "Requests", "filter": "Username=cpuctotest01@americas.cshare.net"}
-
 @TCA @ModifyUser @create @needsCorrection
 Scenario: Create a Modify User request remove all the accounts for one application then send back for corrections
     Given I navigate to the TCA
@@ -297,7 +265,6 @@ Scenario: Create a Modify User request remove all the accounts for one applicati
     And I expand the application access "Account Activity"
     Then I remove all items from the active application access
     And I search for a random number in the active application access search field
-    Then I search for a random number in the active application access search field
     And I save the user
     Then I click on Next to navigate to the Review page
     And I verify that the Request Details of the modified user are displayed correctly on the Review
@@ -360,7 +327,6 @@ Scenario: Create a Modify User request and remove all the accounts for one appli
     And I expand the application access "Account Activity"
     Then I remove all items from the active application access
     And I search for a random number in the active application access search field
-    Then I search for a random number in the active application access search field
     And I save the user
     Then I click on Next to navigate to the Review page
     And I verify that the Request Details of the modified user are displayed correctly on the Review
