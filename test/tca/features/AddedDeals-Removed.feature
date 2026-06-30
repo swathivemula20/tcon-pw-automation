@@ -55,6 +55,14 @@ Scenario: Create a New Company with Deals, Send back for Corrections and Resubmi
    And I verify that the Request Details of the remove deals needs correction are displayed correctly on the summary
     Then I click on the Update Status button for the request
     And I approve the request
+    Then I click on Companies Module 
+    And I search for the company created in the search bar
+    And I verify that the company is displayed in "Active" status
+    And I click on Company code to navigate to the company details page
+    Then I verify that the company Application Access  Status details are displayed correctly as "Active" 
+    And I verify that the company Application Access created date are displayed correctly
+    And I click on Deals Tab 
+    Then I verify that the removed deals is displayed in "Inactive" status
     And I log out of Trust Connect Admin
 
 Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "Requests", "filter": "Username=cputest14@americas.cshare.net"}
