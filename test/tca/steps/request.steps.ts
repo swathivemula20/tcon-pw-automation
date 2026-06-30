@@ -221,7 +221,8 @@ export class RequestSteps{
         await search.waitForPageLoad();
         await search.waitForPageReady();
         let options = await search.getListOfOptions();
-        let option = options[Math.ceil(Math.random() * (options.length -1))];
+        options = options.slice(1);
+        let option = options[Math.floor(Math.random() * (options.length))];
         this.newCompanyInfo.push((await search.selectOption(option)).split('(')[0].trim());
         await search.dropdownRoot.waitForDetached();
         this.requestTasksPage = await this.selectTasksPage.clickNextButton();
@@ -440,7 +441,8 @@ export class RequestSteps{
         await dropdown.waitForPageLoad();
         await dropdown.waitForPageReady();
         let options = await dropdown.getListOfOptions();
-        option = options[Math.ceil(Math.random() * (options.length -1))];
+        options = options.slice(2);
+        option = options[Math.floor(Math.random() * (options.length))];
         await this.selectUserToEditInRequest(option);
     }
 
@@ -477,7 +479,6 @@ export class RequestSteps{
                 break;
             case "Account Statements":
                 // Expands the Account Statement Toggle and expands the details
-                //await this.addUsersCard.accessAccountStatementToggle.click();
                 await this.addUsersCard.expandAccountStatementToggle.waitForVisible();
                 expect(await this.addUsersCard.accessAccountStatementToggle.getAttribute("class")).toContain("--on");
                 await this.addUsersCard.expandAccountStatementToggle.click();
@@ -485,7 +486,6 @@ export class RequestSteps{
                 break;
             case "Trade Settlement":
                 // Expands the Trade Settlement Toggle and expands the details
-                //await this.addUsersCard.accessTradeSettlementToggle.click();
                 await this.addUsersCard.expandTradeSettlementToggle.waitForVisible();
                 expect(await this.addUsersCard.accessTradeSettlementToggle.getAttribute("class")).toContain("--on");
                 await this.addUsersCard.expandTradeSettlementToggle.click();
@@ -493,7 +493,6 @@ export class RequestSteps{
                 break;
             case "Cash Movement":
                 // Expands the Cash Movement Toggle and expands the details
-                //await this.addUsersCard.accessCashMovementToggle.click();
                 await this.addUsersCard.expandCashMovementToggle.waitForVisible();
                 expect(await this.addUsersCard.accessCashMovementToggle.getAttribute("class")).toContain("--on");
                 await this.addUsersCard.expandCashMovementToggle.click();
@@ -501,7 +500,6 @@ export class RequestSteps{
                 break;
             case "CLO-ABL Direct":
                 // Expands the CLO-ABL Direct Toggle and expands the details
-                //await this.addUsersCard.accessCLOABLToggle.click();
                 await this.addUsersCard.expandCLOABLToggle.waitForVisible();
                 expect(await this.addUsersCard.accessCLOABLToggle.getAttribute("class")).toContain("--on");
                 await this.addUsersCard.expandCLOABLToggle.click();
@@ -509,7 +507,6 @@ export class RequestSteps{
                 break;
             case "Mortgage Document Custody emBTRUST":
                 // Expands the Mortgage Document Custody embTrust Toggle and expands the details
-                //await this.addUsersCard.accessMortgageDocumentCustodyToggle.click();
                 await this.addUsersCard.expandMortgageDocumentCustodyToggle.waitForVisible();
                 expect(await this.addUsersCard.accessMortgageDocumentCustodyToggle.getAttribute("class")).toContain("--on");
                 await this.addUsersCard.expandMortgageDocumentCustodyToggle.click();
@@ -519,21 +516,18 @@ export class RequestSteps{
                 break;
             case "Asset Backed Document Custody emBTRUST":
                 // Expands the Asset Backed Document Custody embTrust Toggle and expands the details
-                //await this.addUsersCard.accessAssetBackedDocumentCustodyToggle.click();
                 await this.addUsersCard.expandAssetBackedDocumentCustodyToggle.waitForVisible();
                 expect(await this.addUsersCard.accessAssetBackedDocumentCustodyToggle.getAttribute("class")).toContain("--on");
                 await this.addUsersCard.expandAssetBackedDocumentCustodyToggle.click();
                 break;
             case "Future Module A no accounts":
                 // Expands the Future Module A Toggle and expands the details
-                //await this.addUsersCard.accessFutureAToggle.click();
                 await this.addUsersCard.expandFutureAToggle.waitForVisible();
                 expect(await this.addUsersCard.accessFutureAToggle.getAttribute("class")).toContain("--on");
                 await this.addUsersCard.expandFutureAToggle.click();
                 break;
             case "Future Module B with accounts":
                 // Expands the Future Module B Toggle and expands the details
-                //await this.addUsersCard.accessFutureBToggle.click();
                 await this.addUsersCard.expandFutureBToggle.waitForVisible();
                 expect(await this.addUsersCard.accessFutureBToggle.getAttribute("class")).toContain("--on");
                 await this.addUsersCard.expandFutureBToggle.click();
@@ -727,7 +721,7 @@ export class RequestSteps{
     @CSBDDStepDef("I change the role for a random item from the active application access")
     async changeRoleOnRandomItemFromAppAccess(){
         const table = await this.addUsersCard.getAccessTable();      
-        await table.selectRandomCheckbox();
+        const rowNumber = await table.selectRandomCheckbox();
         await this.addUsersCard.assignedRoleDropdown.click();
         const dropdown = new CTSDropDownUtility();
         await dropdown.waitForPageLoad();

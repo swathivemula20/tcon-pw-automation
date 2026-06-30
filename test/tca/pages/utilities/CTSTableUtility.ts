@@ -1,7 +1,7 @@
 import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwright-test-framework/core';
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
-import type { Locator } from '@playwright/test';
+import { expect, type Locator } from '@playwright/test';
 
 @CSPage('tca-table-utility')
 export class CTSTableUtility extends CSBasePage {
@@ -250,10 +250,20 @@ export class CTSTableUtility extends CSBasePage {
     /***
      * Finds a random checkbox on the table and selects it
      */
-    public async selectRandomCheckbox(){
+    public async selectRandomCheckbox(): Promise<number>{
         const rowNumber = (await this.baseWebElementRoot.locator(this.tableCheckbox).all()).length;
-        const button = (await this.baseWebElementRoot.locator(this.tableCheckbox)).nth(Math.floor(Math.random() * rowNumber));
+        const row = Math.floor(Math.random() * rowNumber);
+        const button = (await this.baseWebElementRoot.locator(this.tableCheckbox)).nth(row);
         button.click();
+        return row;
+    }
+
+    /***
+     * Finds a random checkbox on the table and selects it
+     */
+    public async isRowChecked(rowNumber: number): Promise<boolean>{
+        const button = (await this.baseWebElementRoot.locator(this.tableCheckbox)).nth(rowNumber);
+        return button.isChecked();
     }
 
     /***

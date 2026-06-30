@@ -746,7 +746,7 @@ export class AddUsersCard extends CSBasePage {
     
 
     @CSGetElement({
-        xpath: "//label[normalize-space()='User(s)']/following::*[@role='combobox'][1]",
+        css: "button[aria-owns='modifySelect-listbox']",
         description: 'Select User Dropdown',
         waitForVisible: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,

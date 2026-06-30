@@ -13,7 +13,7 @@ export class ReviewSummaryCard extends CSBasePage {
     private readonly detailsModalCloseButtonBy: string = "#ctsjv-modal-portal .ctsjv-message-box .ctsjv-panel__header button, #ctsjv-modal-portal .ctsjv-message-box button[aria-label='Close']";
     private readonly emptyStateMessageBy: string = "text=/No user modifications found\.?/i";
 
-    private readonly cardLabelsAndValuesBy: string = "div[class*='-card'] .rev-label, div[class*='-card'] .rev-value, div[class*='-card'] .ctsjv-table__cell";
+    private readonly cardLabelsAndValuesBy: string = "div[class*='-card'] .rev-label, div[class*='-card'] .rev-value, div[class*='-card'] .ctsjv-table__cell , p";
     private readonly cardHeadersBy: string = "div[class*='-card'] .ctsjv-table__header";
    
 
