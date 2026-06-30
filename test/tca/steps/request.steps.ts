@@ -213,6 +213,20 @@ export class RequestSteps{
         CSReporter.pass(`Navigated to the Request Tasks page successfully after clicking Add Company and Add Users.`);
     }
 
+    @CSBDDStepDef("I search for a random company and click Next")
+    async searchRandomCompanyInTasksAndClickNext(){
+        await this.selectTasksPage.searchCompanyTextbox.pressSequentially("QA Automation ");
+        const search = new CTSDropDownUtility();
+        await search.waitForPageLoad();
+        await search.waitForPageReady();
+        let options = await search.getListOfOptions();
+        let option = options[Math.floor(Math.random() * options.length-1)+1];
+        this.newCompanyInfo.push((await search.selectOption(option)).split('(')[0].trim());
+        await search.dropdownRoot.waitForDetached();
+        this.requestTasksPage = await this.selectTasksPage.clickNextButton();
+        expect(await this.requestTasksPage.activeStepIcon.isVisible()).toBeTruthy();
+        CSReporter.pass(`Navigated to the Request Tasks page successfully.`);
+    }
 
     @CSBDDStepDef("I search for the company {string} and click Next")
     async searchForCompanyInTasksAndClickNext(name: string){
@@ -426,7 +440,7 @@ export class RequestSteps{
         await dropdown.waitForPageLoad();
         await dropdown.waitForPageReady();
         let options = await dropdown.getListOfOptions();
-        option = options[Math.floor(Math.random() * options.length)];
+        option = options[Math.floor(Math.random() * options.length-1)+1];
         await this.selectUserToEditInRequest(option);
     }
 
@@ -445,7 +459,7 @@ export class RequestSteps{
             await this.addUsersCard.modifyUserButton.click();
             await dropdown.dropdownRoot.waitForDetached();
         }
-        this.addUsersCard.findUserToEdit(user);
+        await this.addUsersCard.findUserToEdit(user);
     }
 
     @CSBDDStepDef("I expand the application access {string}")
@@ -695,7 +709,6 @@ export class RequestSteps{
 
     @CSBDDStepDef("I change the role for {string} to {string} from the active application access")
     async changeRoleOnItemFromAppAccess(item: string, role: string){
-        let oldCount = (await this.addUsersCard.removeItemButton.all()).length;
         const table = await this.addUsersCard.getAccessTable();
         await table.selectCheckboxOnRow("(s)", item);
         await this.addUsersCard.assignedRoleDropdown.click();
@@ -706,8 +719,22 @@ export class RequestSteps{
         await this.addUsersCard.assignRoleButton.click();
         await dropdown.dropdownRoot.waitForDetached();
         await table.waitForPageReady();
-        expect((await this.addUsersCard.removeItemButton.all()).length).toBeLessThan(oldCount);
-        CSReporter.pass(`Removed ${item} for the active Application Access`);
+        CSReporter.pass(`Changed the role for ${item} to ${role} in the active Application Access`);
+    }
+
+    @CSBDDStepDef("I change the role for a random item from the active application access")
+    async changeRoleOnRandomItemFromAppAccess(){
+        const table = await this.addUsersCard.getAccessTable();      
+        await table.selectRandomCheckbox();
+        await this.addUsersCard.assignedRoleDropdown.click();
+        const dropdown = new CTSDropDownUtility();
+        await dropdown.waitForPageLoad();
+        await dropdown.waitForPageReady();
+        let role = await dropdown.selectRandomOption();
+        await this.addUsersCard.assignRoleButton.click();
+        await dropdown.dropdownRoot.waitForDetached();
+        await table.waitForPageReady();
+        CSReporter.pass(`Changed the role ${role} in the active Application Access`);
     }
 
     @CSBDDStepDef("I remove {string} from the active application access")

@@ -247,6 +247,15 @@ export class CTSTableUtility extends CSBasePage {
     }
 
     /***
+     * Finds a random checkbox on the table and selects it
+     */
+    public async selectRandomCheckbox(){
+        const rowNumber = (await this.baseWebElementRoot.locator(this.tableCheckbox).all()).length;
+        const button = (await this.baseWebElementRoot.locator(this.tableCheckbox)).nth(Math.floor(Math.random() * rowNumber));
+        button.click();
+    }
+
+    /***
      * Finds the contents of a cell based on the column header and the cell value, then returns the text of all cells in that row as an array
      * @param row the row number to get the data from, starting at 0 for the first row
      */

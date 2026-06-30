@@ -298,7 +298,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly accessFutureBToggle!: CSWebElement;
     
     @CSGetElement({
-        css: "div[data-testid='CTPR'] .ctsjv-button--simple",
+        css: "div[data-testid='CTPR'] .ctsjv-section__header > .ctsjv-button--simple",
         description: 'Expand Account Activity toggle',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -307,7 +307,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly expandAccountActivityToggle!: CSWebElement;
 
     @CSGetElement({
-        css: "div[data-testid='CTID'] .ctsjv-button--simple",
+        css: "div[data-testid='CTID'] .ctsjv-section__header > .ctsjv-button--simple",
         description: 'Expand Account Statement toggle',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -316,7 +316,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly expandAccountStatementToggle!: CSWebElement;
 
     @CSGetElement({
-        css: "div[data-testid='VLTNA'] .ctsjv-button--simple",
+        css: "div[data-testid='VLTNA'] .ctsjv-section__header > .ctsjv-button--simple",
         description: 'Expand CLO ABL toggle',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -325,7 +325,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly expandCLOABLToggle!: CSWebElement;
 
     @CSGetElement({
-        css: "div[data-testid='EMBTMDC'] .ctsjv-button--simple",
+        css: "div[data-testid='EMBTMDC'] .ctsjv-section__header > .ctsjv-button--simple",
         description: 'Expand Mortgage Document Custody toggle',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -334,7 +334,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly expandMortgageDocumentCustodyToggle!: CSWebElement;
 
     @CSGetElement({
-        css: "div[data-testid='EMBTABDC'] .ctsjv-button--simple",
+        css: "div[data-testid='EMBTABDC'] .ctsjv-section__header > .ctsjv-button--simple",
         description: 'Expand Asset-Backed Document Custody toggle',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -343,7 +343,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly expandAssetBackedDocumentCustodyToggle!: CSWebElement;
 
     @CSGetElement({
-        css: "div[data-testid='TCTD'] .ctsjv-button--simple",
+        css: "div[data-testid='TCTD'] .ctsjv-section__header > .ctsjv-button--simple",
         description: 'Expand Trade Entry toggle',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -352,7 +352,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly expandTradeSettlementToggle!: CSWebElement;
 
     @CSGetElement({
-        css: "div[data-testid='WIRES'] .ctsjv-button--simple",
+        css: "div[data-testid='WIRES'] .ctsjv-section__header > .ctsjv-button--simple",
         description: 'Expand Cash Movement toggle',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -361,7 +361,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly expandCashMovementToggle!: CSWebElement;
 
     @CSGetElement({
-        css: "div[data-testid='FANA'] .ctsjv-button--simple",
+        css: "div[data-testid='FANA'] .ctsjv-section__header > .ctsjv-button--simple",
         description: 'Expand Future A toggle',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -370,7 +370,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly expandFutureAToggle!: CSWebElement;
 
     @CSGetElement({
-        css: "div[data-testid='FBA'] .ctsjv-button--simple",
+        css: "div[data-testid='FBA'] .ctsjv-section__header > .ctsjv-button--simple",
         description: 'Expand Future B toggle',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -379,7 +379,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly expandFutureBToggle!: CSWebElement;
     
     @CSGetElement({
-        css: "div[data-testid='CTPR'] .ctsjv-toggleswitch + div",
+        css: "div[data-testid='CTPR'] .ctsjv-section__header > y.ctsjv-toggleswitch + div",
         description: 'Expand Account Activity toggle label',
         waitForClickable: true,
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
@@ -847,8 +847,6 @@ export class AddUsersCard extends CSBasePage {
         const buttons = await this.editUserButton.all();
         await buttons[selection].click();
         await this.waitForPageLoad();
-        await this.editUserButton.first().waitForDetached();
-        await this.waitForPageLoad();
         await this.lastNameTextbox.waitForVisible();
         CSReporter.pass(`Selected the user ${user} to edit on the card.`)
     }
@@ -863,6 +861,7 @@ export class AddUsersCard extends CSBasePage {
         let userData:string[] = [];
         
         // Loop through the user data, find the user we need and return the info saved on the panel as well as which panel number it was.
+        await this.waitOneSecond(); // TODO: Remove once we have a better idea what could force a better wait
         await this.editUserButton.first().waitForVisible();
         const rows = await this.editUserListing.all();
         const length = rows.length;
@@ -881,6 +880,7 @@ export class AddUsersCard extends CSBasePage {
             }
         }
         if(userData.length<1){
+            CSReporter.fail("Could not find an user entry to edit for: " + user);
             throw new Error("Could not find an user entry to edit for: " + user);
         }
         CSReporter.pass(`Returning the data found on ${user} on the list of editable users.`);

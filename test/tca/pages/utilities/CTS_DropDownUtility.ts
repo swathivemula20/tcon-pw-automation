@@ -33,10 +33,25 @@ export class CTSDropDownUtility extends CSBasePage {
     }
 
     /***
+     * Selects a random option from the drop-down based on the visible text.
+     */
+    public async selectRandomOption(): Promise<string> {
+        CSReporter.debug(`Selecting a random option`);
+        const options = await this.dropdownRoot.subLocator(this.dropdownOption).all();
+        const size = options.length; 
+        const selection = Math.floor(Math.random() * size);
+        const button = options[selection];
+        const text = await button.innerText();
+        await button.click();
+        CSReporter.info(`Selected option: ${text}`);
+        return text.trim();
+    }
+
+    /***
      * Selects an option from the drop-down based on the visible text.
      */
     public async selectOption(optionText: string): Promise<string> {
-        CSReporter.info(`Searching for option: ${optionText}`);
+        CSReporter.debug(`Searching for option: ${optionText}`);
         const options = await this.dropdownRoot.subLocator(this.dropdownOption).all();
         CSReporter.debug(`Discovered a list of options: ${options.length}`);
         for (const option of options) {
