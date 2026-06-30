@@ -734,6 +734,14 @@ export class AddUsersCard extends CSBasePage {
     })
     public readonly addUserButton!: CSWebElement;
 
+    @CSGetElement({
+        css: ".div[class*='ctsjv-waitmessage']",
+        description: 'Wait Spinner',
+        waitForVisible: true,
+        timeout: Number(process.env.NAVIGATION_TIMEOUT) || 10000
+    })
+    public readonly waitSpinner!: CSWebElement;
+
     // ------------------------------------------------ Modify User specific elements ------------------------------------------
     
 
@@ -841,6 +849,10 @@ export class AddUsersCard extends CSBasePage {
      */
     public async findUserToEdit(user: string): Promise<void> {
         CSReporter.debug("Looking for a user to edit...")
+        await this.waitOneSecond();
+        if(await this.waitSpinner.isVisible()){
+            await this.waitSpinner.waitForDetached();
+        }
         let userData = await this.getUserDataFromEditList(user);
         const selection = Number(userData[0]);
         // Use data returned to click on the User's edit button

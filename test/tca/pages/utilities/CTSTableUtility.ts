@@ -87,6 +87,7 @@ export class CTSTableUtility extends CSBasePage {
     private readonly tableRoot: string = ".ctsjv-table";
     private readonly tableEmptyWarning: string = ".ctsjv-table__empty-data-message-content";
 
+
     private baseWebElementRoot: any; // This will be set to the root of the table if provided in the constructor, otherwise it will default to the page root
 
     /**
@@ -332,5 +333,35 @@ export class CTSTableUtility extends CSBasePage {
             }
         }
         throw new Error("Could not find the table pagination option: " + optionToSelect);
+    }
+
+    /**
+     * Retrieves the data from a specific column in the table
+     * @param columnNumber The column number to retrieve data from (1-based index)
+     * @returns An array of strings containing the data from the specified column
+     **/
+    public  async getColumnData(columnNumber: number): Promise<string[]> {
+       await this.page.locator('table tbody tr').first().waitFor({ state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 });
+       await this.page.waitForTimeout(1000); // Adding a small delay to ensure that the table has fully rendered before attempting to retrieve data
+      
+        const rows = await this.page.locator('table tbody tr').all();
+
+        const columnData = await Promise.all(rows.map(async (row: any) => {
+            return await row.locator(`td:nth-child(${columnNumber})`).innerText();
+        }));
+        CSReporter.pass("Returning the column data: " + columnData);
+        return columnData;
+    }
+/* Retrieves today's date in mm/dd/yy format
+     * @returns A string representing today's date in mm/dd/yy format
+     **/ 
+    public  async getTodaysDate(): Promise<string> {
+       const today = new Date();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        const yy = String(today.getFullYear()).slice(-2);
+        const formattedDate = `${mm}/${dd}/${yy}`;
+        console.log("Today's date in mm/dd/yy format: " + formattedDate);
+        return formattedDate;
     }
 }

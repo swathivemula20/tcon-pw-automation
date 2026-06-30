@@ -68,6 +68,7 @@ export class RequestSteps{
     public newTrustAccounts:string[] = []; 
     public removedTrustAccounts:string[] = []; 
     public appAccesses:string[] = [];
+    public static appAccesses:string[] = [];
     public static newUserComparisonData: string[][] = [];
 
     private async overwriteNewUserComparisonData(oldData: string, newData: string){
@@ -234,7 +235,22 @@ export class RequestSteps{
         const search = new CTSDropDownUtility();
         await search.waitForPageLoad();
         await search.waitForPageReady();
-        this.newCompanyInfo.push((await search.selectOption(name)).split('(')[0].trim());
+        RequestSteps.companyName = (await search.selectOption(name)).split('(')[0].trim();
+        this.newCompanyInfo.push(RequestSteps.companyName);
+        await search.dropdownRoot.waitForDetached();
+        this.requestTasksPage = await this.selectTasksPage.clickNextButton();
+        expect(await this.requestTasksPage.activeStepIcon.isVisible()).toBeTruthy();
+        CSReporter.pass(`Navigated to the Request Tasks page successfully.`);
+    }
+    
+    @CSBDDStepDef("I search created company name and click next")
+    async searchCreatedCompanyName(){
+        await this.selectTasksPage.searchCompanyTextbox.pressSequentially(RequestSteps.companyName);
+        console.log("Company name used for search: " + RequestSteps.companyName);
+        const search = new CTSDropDownUtility();
+        await search.waitForPageLoad();
+        await search.waitForPageReady();
+        this.newCompanyInfo.push((await search.selectOption(RequestSteps.companyName)).split('(')[0].trim());
         await search.dropdownRoot.waitForDetached();
         this.requestTasksPage = await this.selectTasksPage.clickNextButton();
         expect(await this.requestTasksPage.activeStepIcon.isVisible()).toBeTruthy();
@@ -274,23 +290,7 @@ export class RequestSteps{
         await this.companyInfoCard.inputCompanyName(companyName, true);
         CSReporter.pass(`Entered ${companyName} as the Company Name successfully.`);
     }
-
-    
-    @CSBDDStepDef("I search created company name and click next")
-    async searchCreatedCompanyName(){
-        await this.selectTasksPage.searchCompanyTextbox.pressSequentially(RequestSteps.companyName);
-        console.log("Company name used for search: " + RequestSteps.companyName);
-        const search = new CTSDropDownUtility();
-        await search.waitForPageLoad();
-        await search.waitForPageReady();
-        this.newCompanyInfo.push((await search.selectOption(RequestSteps.companyName)).split('(')[0].trim());
-        await search.dropdownRoot.waitForDetached();
-        this.requestTasksPage = await this.selectTasksPage.clickNextButton();
-        expect(await this.requestTasksPage.activeStepIcon.isVisible()).toBeTruthy();
-        CSReporter.pass(`Navigated to the Request Tasks page successfully.`);
-    }
-
-    
+  
 
     @CSBDDStepDef("I select {string} as the Relationship Manager")
     async selectRelationshipManager(relationshipManager: string){
@@ -304,8 +304,8 @@ export class RequestSteps{
 
     @CSBDDStepDef("I toggle the {string} access for the company")
     async toggleAccess(appAccess: string){
-        this.appAccesses = appAccess.split(',');
-        for(const dirtyAccess of this.appAccesses){
+        RequestSteps.appAccesses = appAccess.split(',');
+        for(const dirtyAccess of RequestSteps.appAccesses){
             const access = dirtyAccess.trim().trimStart();
             CSReporter.debug(`Toggling Access ${access}`);
             switch(access){
@@ -554,9 +554,9 @@ export class RequestSteps{
 
     @CSBDDStepDef("I add a user with the application access {string} and click save")
     async addUserToCompanyAndSave(access: string){
-        this.appAccesses = access.split(',');
+        RequestSteps.appAccesses = access.split(',');
         let userData: string[] = [];
-        CSReporter.debug(`Begun creating a user with the application access ${this.appAccesses}`);
+        CSReporter.debug(`Begun creating a user with the application access ${RequestSteps.appAccesses}`);
         await this.addUsersCard.firstNameTextbox.fill("QA user " + faker.string.numeric(5));
         const firstName = await this.addUsersCard.firstNameTextbox.getAttribute("value") || ""; 
         userData.push(firstName);
@@ -571,9 +571,9 @@ export class RequestSteps{
         userData.push(await this.addUsersCard.emailTextbox.getAttribute("value") || "");
         const username = await this.addUsersCard.genereateUserName();
         userData.push(`${firstName} ${lastName} | ${username}`);
-        userData = userData.concat(this.appAccesses.map(s => s.trimStart()));
+        userData = userData.concat(RequestSteps.appAccesses.map(s => s.trimStart()));
         CSReporter.debug("User data filled in with: " + userData);
-        for(const dirtyAccess of this.appAccesses){
+        for(const dirtyAccess of RequestSteps.appAccesses){
             const appAccess = dirtyAccess.trim().trimStart();   
             let table = new CTSTableUtility();
             CSReporter.debug(`Toggling Access ${appAccess} for the new user`);
@@ -840,6 +840,47 @@ export class RequestSteps{
         CSReporter.pass(`Disabled Access ${access} for the user`);
     }
 
+    @CSBDDStepDef("I randomly change the data for the user")
+    async changeUserDataOnUserCard(){
+        CSReporter.debug(`Begun updating a user to have different user data`);
+        
+        let userData: string[] = [];
+        const oldFirstName = await this.addUsersCard.firstNameTextbox.getAttribute("value") || ""; 
+        const oldLastName = await this.addUsersCard.lastNameTextbox.getAttribute("value") || ""; 
+        let oldUsername = ""; 
+        try{
+            oldUsername = await this.addUsersCard.usernameTextbox.getAttribute("value") || ""; 
+        }catch{
+            oldUsername = await this.addUsersCard.usernameDisplayLabel.innerText() || ""; 
+        }    
+        
+        await this.addUsersCard.firstNameTextbox.clear();
+        await this.addUsersCard.firstNameTextbox.fill("QA user " + faker.string.numeric(5));
+        const firstName = await this.addUsersCard.firstNameTextbox.getAttribute("value") || ""; 
+        const newFirstName = firstName; 
+        userData.push(firstName);
+        await this.addUsersCard.lastNameTextbox.clear();
+        await this.addUsersCard.lastNameTextbox.fill("Automation Testing " + faker.string.numeric(5));
+        const lastName = await this.addUsersCard.lastNameTextbox.getAttribute("value") || "";
+        userData.push(lastName);
+        await this.addUsersCard.primaryPhoneTextbox.clear()
+        await this.addUsersCard.primaryPhoneTextbox.fill(faker.phone.number());
+        userData.push(await this.addUsersCard.primaryPhoneTextbox.getAttribute("value") || "");
+        await this.addUsersCard.secondaryPhoneTextbox.clear();
+        await this.addUsersCard.secondaryPhoneTextbox.fill(faker.phone.number());
+        userData.push(await this.addUsersCard.secondaryPhoneTextbox.getAttribute("value") || "");
+        await this.addUsersCard.emailTextbox.clear();
+        await this.addUsersCard.emailTextbox.fill(faker.internet.email());
+        userData.push(await this.addUsersCard.emailTextbox.getAttribute("value") || "");
+
+        // Update the user comparison data for validation in the review page
+        await this.overwriteNewUserComparisonData(oldFirstName, newFirstName);
+        await this.overwriteNewUserComparisonData(`${oldFirstName} ${oldLastName} | ${oldUsername}`, `${newFirstName} ${oldLastName} | ${oldUsername}`);
+        
+        RequestSteps.newUserComparisonData.push(userData);
+        CSReporter.pass(`Changed first name, last name and other user data.`);
+    }
+
     @CSBDDStepDef("I randomly change the first name")
     async changeFirstName(){
         const oldFirstName = await this.addUsersCard.firstNameTextbox.getAttribute("value") || ""; 
@@ -964,7 +1005,6 @@ export class RequestSteps{
         await this.addUsersCard.getAccessTable();
         await this.addUsersCard.clickSaveButton();
         CSReporter.pass(`Added new trust accounts to the user and clicked on save successfully.`);
-      
     }
 
     @CSBDDStepDef("I verify that the Request Details of the new company created are displayed correctly on the Review")
@@ -975,6 +1015,8 @@ export class RequestSteps{
         const dealsCard = await this.requestReviewPage.getReviewSummaryCard(`Add Company Deals`);
 
         const companyInfo = (await companyCard.getSummaryCardInfo()).sort();
+        RequestSteps.companyName = await this.requestReviewPage.getCompanyName();
+        console.log("Company Name on Summary page: " + RequestSteps.companyName);
         const dealsInfo = (await dealsCard.getSummaryCardInfo()).sort();
         
         CSReporter.info(`Started verifying that the company data lines up...`);
@@ -988,7 +1030,7 @@ export class RequestSteps{
             expect.soft(companyInfo).toContain(info);
         }
 
-        for(const access of this.appAccesses){
+        for(const access of RequestSteps.appAccesses){
             expect.soft(companyInfo).toContain(access.trimStart());
         }
         for(const deal of this.newDealKeys){
@@ -1022,11 +1064,13 @@ export class RequestSteps{
         const companyCard = await this.requestReviewPage.getReviewSummaryCard(`Modify Company`);
         const companyInfo = (await companyCard.getSummaryCardInfo()).sort(); 
         CSReporter.info(`Started verifying that the company data lines up...`);
+        RequestSteps.companyName = await this.requestReviewPage.getCompanyName();
+        console.log("Company Name on Summary page: " + RequestSteps.companyName);
         await this.requestReviewPage.bpmInstanceIDLabel.waitForVisible();
 
         console.log("BPM Instance ID on Review page: " + await this.requestReviewPage.getBPMInstanceId());
         expect.soft(await this.requestReviewPage.getBPMInstanceId()).toContain(RequestSteps.newBPMId.toString());
-      for(const access of this.appAccesses){
+      for(const access of RequestSteps.appAccesses){
             expect.soft(companyInfo).toContain(access.trimStart());
         }
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
@@ -1080,6 +1124,7 @@ export class RequestSteps{
 
         const userCard = await this.requestReviewPage.getReviewSummaryCard(`Modify Users`);
         const userInfo = (await userCard.getSummaryCardInfo()).sort();
+        CSReporter.info("User info to compare is: "+userInfo);
 
         await requestReviewPage.bpmInstanceIDLabel.waitForVisible();
         expect.soft(await requestReviewPage.bpmInstanceIDValue.innerText()).toContain(RequestSteps.newBPMId.toString());
@@ -1105,6 +1150,8 @@ export class RequestSteps{
         
 
         const companyInfo = (await companyCard.getSummaryCardInfo()).sort();
+        RequestSteps.companyName = await this.requestReviewPage.getCompanyName();
+        console.log("Company Name on Summary page: " + RequestSteps.companyName); 
         const dealsInfo = (await dealsCard.getSummaryCardInfo()).sort();
         const userInfo = (await userCard.getSummaryCardInfo()).sort();
 
@@ -1116,7 +1163,7 @@ export class RequestSteps{
             expect.soft(companyInfo).toContain(info);
         }
 
-        for(const access of this.appAccesses){
+        for(const access of RequestSteps.appAccesses){
             expect.soft(companyInfo).toContain(access.trimStart());
         }
 
@@ -1191,7 +1238,7 @@ export class RequestSteps{
             expect.soft(companyInfo).toContain(info);
         }
 
-        for(const access of this.appAccesses){
+        for(const access of RequestSteps.appAccesses){
             expect.soft(companyInfo).toContain(access.trimStart());
         }
 
@@ -1212,7 +1259,7 @@ export class RequestSteps{
         CSReporter.debug(`Started verifying that the company data lines up...`);
         await this.requestSummaryPage.bpmInstanceIDLabel.waitForVisible();
         expect.soft(await this.requestSummaryPage.bpmInstanceIDValue.innerText()).toContain(RequestSteps.newBPMId.toString());
-        for(const access of this.appAccesses){
+        for(const access of RequestSteps.appAccesses){
             expect.soft(companyInfo).toContain(access.trimStart());
         }
          expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
@@ -1276,10 +1323,12 @@ export class RequestSteps{
         const userCard = await this.requestSummaryPage.getReviewSummaryCard(`Add Users`);
 
         const companyInfo = (await companyCard.getSummaryCardInfo()).sort();
+        RequestSteps.companyName = await this.requestSummaryPage.getCompanyName();
+        console.log("Company Name on Summary page: " + RequestSteps.companyName); 
         const dealsInfo = (await dealsCard.getSummaryCardInfo()).sort();
         const userInfo = (await userCard.getSummaryCardInfo()).sort();
 
-        for(const access of this.appAccesses){
+        for(const access of RequestSteps.appAccesses){
             expect.soft(companyInfo).toContain(access.trimStart());
         }
 
@@ -1740,5 +1789,13 @@ export class RequestSteps{
 
         }        
     }
+
+    @CSBDDStepDef("I click back to the Requests Module")
+    async clickBackToRequestsModule(){
+        await this.requestSummaryPage.clickBackToRequestsModule();  
+        CSReporter.pass("Navigated back to the Requests Module after clicking on the Back button.");        
+    }
+
+    
 
 }

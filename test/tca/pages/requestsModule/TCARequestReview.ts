@@ -61,6 +61,16 @@ export class TCARequestReview extends CSBasePage {
     })
     public readonly bpmInstanceIDValue!: CSWebElement;
 
+    
+      @CSGetElement({ 
+        xpath: '//div[text()="Company Name"]/following-sibling::div',
+        description: 'Company Name Value',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECTED_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly companyName!: CSWebElement;
+
     @CSGetElement({
         css: ".tc-accordion-section:nth-of-type(2) .rev-row:last-of-type .rev-label",
         description: 'Business Key Label',
@@ -213,6 +223,17 @@ export class TCARequestReview extends CSBasePage {
         const bpmInstanceId = await this.bpmInstanceIDValue.innerText();
         CSReporter.info(`BPM Instance ID: ${bpmInstanceId}`);
         return bpmInstanceId;
+    }
+
+    
+      /***
+     * Gets the Company Name 
+     */
+    public async getCompanyName(): Promise<string>{
+        const companyNameText = await this.companyName.first().innerText();
+        console.log("Company Name text content: " + companyNameText);
+        CSReporter.debug(`Company name on Review Summary Card: ${companyNameText}`);
+        return companyNameText ? companyNameText.trim() : "";
     }
 }
 
