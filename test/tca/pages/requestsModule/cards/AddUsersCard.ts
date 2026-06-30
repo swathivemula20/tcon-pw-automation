@@ -849,6 +849,7 @@ export class AddUsersCard extends CSBasePage {
      */
     public async findUserToEdit(user: string): Promise<void> {
         CSReporter.debug("Looking for a user to edit...")
+        await this.waitOneSecond();
         if(await this.waitSpinner.isVisible()){
             await this.waitSpinner.waitForDetached();
         }

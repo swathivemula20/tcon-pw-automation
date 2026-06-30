@@ -1095,6 +1095,7 @@ export class RequestSteps{
 
         const userCard = await this.requestReviewPage.getReviewSummaryCard(`Modify Users`);
         const userInfo = (await userCard.getSummaryCardInfo()).sort();
+        CSReporter.info("User info to compare is: "+userInfo);
 
         await requestReviewPage.bpmInstanceIDLabel.waitForVisible();
         expect.soft(await requestReviewPage.bpmInstanceIDValue.innerText()).toContain(RequestSteps.newBPMId.toString());
