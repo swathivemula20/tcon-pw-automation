@@ -849,7 +849,9 @@ export class AddUsersCard extends CSBasePage {
      */
     public async findUserToEdit(user: string): Promise<void> {
         CSReporter.debug("Looking for a user to edit...")
-        await this.waitSpinner.waitForDetached();
+        if(await this.waitSpinner.isVisible()){
+            await this.waitSpinner.waitForDetached();
+        }
         let userData = await this.getUserDataFromEditList(user);
         const selection = Number(userData[0]);
         // Use data returned to click on the User's edit button
