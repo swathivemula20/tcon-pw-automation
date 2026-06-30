@@ -445,7 +445,7 @@ export class RequestSteps{
             await this.addUsersCard.modifyUserButton.click();
             await dropdown.dropdownRoot.waitForDetached();
         }
-        this.addUsersCard.findUserToEdit(user);
+        await this.addUsersCard.findUserToEdit(user);
     }
 
     @CSBDDStepDef("I expand the application access {string}")
