@@ -143,9 +143,7 @@ export class TCATasks extends CSBasePage {
         await selectTasks.waitForPageLoad();
         await selectTasks.waitForPageReady();
         CSReporter.info('Navigated back to Select Tasks page after clicking Back on Tasks page');
-    } 
-
-    
+    }     
 
     /*** 
      * Clicks the Next buttonand navigates to the Review page

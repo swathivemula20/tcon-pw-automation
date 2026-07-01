@@ -26,7 +26,7 @@ export class CTSDropDownUtility extends CSBasePage {
         do{ // Sometimes the drop down takes a moment to populate the options after becoming visible, so we wait in a loop until we see options or timeout occurs.
             await this.waitOneSecond();
             timeout -= 1000;
-            length = (await this.dropdownRoot.subLocator(this.dropdownOption).all()).length;
+            try{length = (await this.dropdownRoot.subLocator(this.dropdownOption).all()).length;}catch{}; // If the root fails we need to wait a second and try again.
             CSReporter.debug('Drop down options count: ' + length);
         } while((length === undefined ||length <= 0) && timeout > 0)
         CSReporter.pass('The drop down was opened and is ready for interaction');

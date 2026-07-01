@@ -175,6 +175,7 @@ export class CTSTableUtility extends CSBasePage {
      * @returns The column number it is on the table
      */
     public async isColumnNameInHeader(columnName: string): Promise<number> {
+        await this.tableHeaderCell.first().waitForVisible();
         const headerLocator = (await this.tableHeaderCell.getLocatorInfo()).selectorValue;
         const headerElements = await this.baseWebElementRoot.locator(headerLocator).all();  
         
