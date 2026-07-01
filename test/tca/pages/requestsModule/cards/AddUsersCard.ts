@@ -690,7 +690,7 @@ export class AddUsersCard extends CSBasePage {
         css: ".text-dark .ctsjv-expandable--expanded .assign-role-btn",
         description: 'Role Assign Button',
         waitForClickable: true,
-        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        timeout: Number(process.env.NAVIGATION_TIMEOUT) || 10000,
         selfHeal: true
     })
     public readonly assignRoleButton!: CSWebElement;
@@ -841,7 +841,7 @@ export class AddUsersCard extends CSBasePage {
         this.waitForPageLoad();
         this.editUserButton.first().waitForDetached();
         await this.waitForPageLoad();
-        await this.usernameLabel.waitForVisible();
+        await this.primaryPhoneLabel.waitForVisible();
     }
 
     /***

@@ -255,7 +255,7 @@ export class CTSTableUtility extends CSBasePage {
         const rowNumber = (await this.baseWebElementRoot.locator(this.tableCheckbox).all()).length;
         const row = Math.floor(Math.random() * rowNumber);
         const button = (await this.baseWebElementRoot.locator(this.tableCheckbox)).nth(row);
-        button.click();
+        await button.click();
         return row;
     }
 

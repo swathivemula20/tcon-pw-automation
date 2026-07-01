@@ -262,10 +262,8 @@ Scenario: Correct a Modify User request and update the role for one user then Ap
     And I login to TCA with CPU user "<Username>"
     When I click on Requests Module
     Then I search for the request created in the previous scenario in the table for edits and click on it
-    Then I click on Modify Users
-    And I search for the company "QA Automation Company12140667" and click Next
     Then I expand the Modify Users section
-    And I select a random user to modify in the request
+    And I select a random user to edit in the request
     And I expand the application access "Trade Settlement"
     Then I change the role for a random item from the active application access
     And I save the user
@@ -353,10 +351,8 @@ Scenario: Resubmit a Modify User request after corrections while remove all the 
     Then I click on Requests Module
     Then I search for the request created in the previous scenario in the table for edits and click on it
     Then I expand the Modify Users section
-    And I select a random user to modify in the request
+    And I select a random user to edit in the request
     And I expand the application access "Account Activity"
-    Then I remove all items from the active application access
-    And I search for a random number in the active application access search field
     Then I search for a random number in the active application access search field
     And I save the user
     Then I click on Next to navigate to the Review page

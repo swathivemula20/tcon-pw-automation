@@ -437,6 +437,7 @@ export class RequestSteps{
         let option = "";
         await this.addUsersCard.selectModifyUserDropdown.waitForVisible();
         await this.addUsersCard.selectModifyUserDropdown.click();
+        await this.addUsersCard.waitOneSecond(); // Added for now to slow things down so the utility can find the root
         const dropdown = new CTSDropDownUtility();
         await dropdown.waitForPageLoad();
         await dropdown.waitForPageReady();
@@ -444,6 +445,12 @@ export class RequestSteps{
         options = options.slice(2);
         option = options[Math.floor(Math.random() * (options.length))];
         await this.selectUserToEditInRequest(option);
+    }
+
+    @CSBDDStepDef("I select a random user to edit in the request")
+    async selectFirstUserToEditInRequest(){
+        CSReporter.debug(`Selecting a random user to edit`);
+        await this.addUsersCard.clickRandomUserToEdit();
     }
 
     @CSBDDStepDef("I select the user {string} to edit in the request")
@@ -762,6 +769,7 @@ export class RequestSteps{
         let oldCount = await table.tableMaxItemsDisplayedlabel.first().innerText();
         const rowNumber = (await this.addUsersCard.removeItemButton.all()).length;
         const button = this.addUsersCard.removeItemButton.nth(Math.floor(Math.random() * rowNumber));
+        await button.scrollIntoViewIfNeeded();
         await button.click();
         expect(await table.tableMaxItemsDisplayedlabel.first().innerText()).not.toContain(oldCount);
         CSReporter.pass(`Removed a random for the active Application Access`);
@@ -771,6 +779,7 @@ export class RequestSteps{
     async removeAllFromAppAccess(){
         // remove a random selected account/deal from the app access
         const table = await this.addUsersCard.getAccessTable();      
+        await table.tableMaxItemsDisplayedlabel.first().scrollIntoViewIfNeeded();
         let oldCount = await table.tableMaxItemsDisplayedlabel.first().innerText();
         await this.addUsersCard.removeAllButton.click();
         expect(await table.tableMaxItemsDisplayedlabel.first().innerText()).not.toContain(oldCount);
