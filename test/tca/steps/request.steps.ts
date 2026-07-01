@@ -783,7 +783,21 @@ export class RequestSteps{
         let oldCount = await table.tableMaxItemsDisplayedlabel.first().innerText();
         await this.addUsersCard.removeAllButton.click();
         expect(await table.tableMaxItemsDisplayedlabel.first().innerText()).not.toContain(oldCount);
+        expect(await this.addUsersCard.trustAccountAccessErrorMessageBy.innerText()).toContain("Trust Account is required in: ");
         CSReporter.pass(`Removed the all items for the active Application Access`);
+    }
+
+    @CSBDDStepDef("I add all items to the active application access")
+    async addAllItemsToAppAccess(){
+        const table = await this.addUsersCard.getAccessTable();      
+        await table.tableMaxItemsDisplayedlabel.first().scrollIntoViewIfNeeded();
+        let oldCount = await table.tableMaxItemsDisplayedlabel.first().innerText();
+        
+        await this.addUsersCard.addAllButton.click();
+        await this.addUsersCard.getAccessTable();
+
+        expect(await table.tableMaxItemsDisplayedlabel.first().innerText()).not.toContain(oldCount);
+        CSReporter.pass(`Added the all items for the active Application Access`);
     }
     
     @CSBDDStepDef("I disable the {string} access for the company")
