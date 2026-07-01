@@ -696,7 +696,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly assignRoleButton!: CSWebElement;
 
     @CSGetElement({
-        css: " .font-application-access .text-danger",
+        className: "text-danger",
         description: 'Trust Account Access Error Message',
         waitForVisible: true,
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,

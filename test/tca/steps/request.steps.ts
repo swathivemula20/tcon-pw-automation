@@ -783,7 +783,7 @@ export class RequestSteps{
         let oldCount = await table.tableMaxItemsDisplayedlabel.first().innerText();
         await this.addUsersCard.removeAllButton.click();
         expect(await table.tableMaxItemsDisplayedlabel.first().innerText()).not.toContain(oldCount);
-        expect(await this.addUsersCard.trustAccountAccessErrorMessageBy.innerText()).toContain("Trust Account is required in: ");
+        expect(await this.addUsersCard.trustAccountAccessErrorMessageBy.first().innerText()).toContain("Trust Account is required in: ");
         CSReporter.pass(`Removed the all items for the active Application Access`);
     }
 
