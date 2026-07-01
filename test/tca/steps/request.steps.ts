@@ -77,6 +77,7 @@ export class RequestSteps{
             if(index !== -1){
                 newUserData[index] = newData;
             }
+            CSReporter.debug(`Overwriting ${oldData} with ${newData} in newUserComparisonData: ${RequestSteps.newUserComparisonData}`);
         }
     }
 
@@ -918,9 +919,9 @@ export class RequestSteps{
         CSReporter.pass(`Changed user name.`);
     }
 
-    @CSBDDStepDef("Change user name and click on save") // TODO: change to "I randomly change the user name and click on save"
-    async changeUserNameAndClickOnSave(){
-        CSReporter.debug(`Changing user name and clicking on save`);
+    @CSBDDStepDef("Change first name and click on save") // TODO: change to "I randomly change the first name and click on save"
+    async changeFirstNameAndClickOnSave(){
+        CSReporter.debug(`Changing first name and clicking on save`);
         await this.requestTasksPage.expandAddUsers.click();
         this.addUsersCard = new AddUsersCard();
         await this.addUsersCard.waitForPageLoad(); 
@@ -930,7 +931,7 @@ export class RequestSteps{
         await this.addUsersCard.saveButton.waitForVisible();
         await this.changeFirstName()
         await this.saveUserInfo();
-        CSReporter.pass(`Changed user name and clicked on save successfully.`);
+        CSReporter.pass(`Changed first name and clicked on save successfully.`);
     }
 
     @CSBDDStepDef("I save the user")
@@ -1148,7 +1149,7 @@ export class RequestSteps{
 
         for (const modifiedUser of RequestSteps.newUserComparisonData) {
             for (const userData of modifiedUser) {
-                expect.soft(userInfo).toContain(userData);
+                expect.soft(userInfo).toContain(userData.trimStart());
             }
         }
 

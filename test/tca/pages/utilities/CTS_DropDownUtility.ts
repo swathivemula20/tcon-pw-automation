@@ -16,8 +16,6 @@ export class CTSDropDownUtility extends CSBasePage {
 
     private readonly dropdownOption: string = "ul[role='listbox'] li[role='option'], span[role='checkbox']";
 
-    public rootElement: CSWebElement = this.dropdownRoot;
-
     protected initializeElements(): void {
         CSReporter.debug('CTS Drop Down elements initialized');
     }
@@ -25,16 +23,10 @@ export class CTSDropDownUtility extends CSBasePage {
     public async waitForPageReady(): Promise<void> {
         let timeout: number = Number(process.env.ACTION_TIMEOUT) || 10000;
         let length: number = -1;
-        if(await this.dropdownRoot.isVisible() === false){
-            await this.waitOneSecond();
-            await this.dropdownRoot.waitForVisible();
-            this.rootElement = this.dropdownRoot;
-            CSReporter.info('Waited for the drop down to become visible');
-        }
-        do{ // Sometimes the drop down takes a moment to populate the options after becoming visible, so we wait in a loop until we see options or timeout occurs.
+        do{ // Sometimes the drop down takes a moment to populate the options after becoming visible, so we wait in a loop until we see options or timeout occurs.   
             await this.waitOneSecond();
             timeout -= 1000;
-            try{length = (await this.rootElement.subLocator(this.dropdownOption).all()).length;}catch{}; // If the root fails we need to wait a second and try again.
+            try{length = (await this.dropdownRoot.subLocator(this.dropdownOption).all()).length;}catch{}; // If the root fails we need to wait a second and try again.
             CSReporter.debug('Drop down options count: ' + length);
         } while((length === undefined ||length <= 0) && timeout > 0)
         CSReporter.pass('The drop down was opened and is ready for interaction');
@@ -45,7 +37,7 @@ export class CTSDropDownUtility extends CSBasePage {
      */
     public async selectRandomOption(): Promise<string> {
         CSReporter.debug(`Selecting a random option`);
-        const options = await this.rootElement.subLocator(this.dropdownOption).all();
+        const options = await this.dropdownRoot.subLocator(this.dropdownOption).all();
         await options[0].waitFor({timeout: Number(process.env.ACTION_TIMEOUT) || 10000});
         const size = options.length; 
         CSReporter.info(`Total options available: ${size}`);
@@ -63,7 +55,7 @@ export class CTSDropDownUtility extends CSBasePage {
      */
     public async selectOption(optionText: string): Promise<string> {
         CSReporter.debug(`Searching for option: ${optionText}`);
-        const options = await this.rootElement.subLocator(this.dropdownOption).all();
+        const options = await this.dropdownRoot.subLocator(this.dropdownOption).all();
         CSReporter.debug(`Discovered a list of options: ${options.length}`);
         for (const option of options) {
             const text = await option.innerText();
@@ -81,7 +73,7 @@ export class CTSDropDownUtility extends CSBasePage {
      * Retrieves the list of all available options in the drop-down.
      */
     public async getListOfOptions(): Promise<string[]> {
-        const options = await this.rootElement.subLocator(this.dropdownOption).all();
+        const options = await this.dropdownRoot.subLocator(this.dropdownOption).all();
         const optionTexts: string[] = [];
         for (const option of options) {
             const text = await option.innerText();

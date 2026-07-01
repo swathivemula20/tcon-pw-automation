@@ -105,6 +105,7 @@ export class ReviewSummaryCard extends CSBasePage {
      */
     public async clickViewDetails(detailContext?: string): Promise<void> { // TODO return a popup object for the summary details card and update to allow to find specific view details links
         const viewDetailsButton = await this.waitForViewDetailsButton(detailContext);
+        await viewDetailsButton.scrollIntoViewIfNeeded();
         await viewDetailsButton.click();
 
         const detailsModal = this.page.locator(this.detailsModalBy).first();
@@ -148,6 +149,7 @@ export class ReviewSummaryCard extends CSBasePage {
             const text = await element.innerText();
             texts.push(text);
         }
+        await this.sectionRoot.locator(this.cardLabelsAndValuesBy).first().scrollIntoViewIfNeeded();
 
         CSReporter.debug(`Pulled the labels and Text on Review Summary Card: ${texts}`);
         return texts;
