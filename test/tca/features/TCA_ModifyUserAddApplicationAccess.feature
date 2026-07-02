@@ -14,7 +14,7 @@ Scenario: Create a Modify User request and remove an application access then App
     Then I click on New Request Button
     And I enter a BPM Instance ID and click Next
     Then I click on Modify Users
-    And I search for the company "QA Automation Testing" and click Next
+    And I search for the company "QA Automation Testing 1016170" and click Next
     Then I expand the Modify Users section
     And I select a random user to modify in the request
     Then I randomly change the first name
@@ -46,7 +46,7 @@ Scenario: Create a Modify User request and add an application access and approve
     And I click on Modify Users
     Then I search created company name and click next
     And I expand the Modify Users section
-    And I select a random user to modify in the request
+    And I search for the company "QA Automation Testing 1016170" and click Next
     Then I randomly change the first name
     And I expand the application access "Account Activity"
     And I remove a random item from the active application access
@@ -78,7 +78,7 @@ Scenario: Create a Modify User request and update one user then Approve the requ
     Then I click on New Request Button
     And I enter a BPM Instance ID and click Next
     Then I click on Modify Users
-    And I search for a random company and click Next
+    And I search for the company "QA Automation Company55778872" and click Next
     Then I expand the Modify Users section
     And I select a random user to modify in the request
     Then I randomly change the data for the user
@@ -111,7 +111,7 @@ Scenario: Create a Modify User request and update one user then send back for co
     Then I click on New Request Button
     And I enter a BPM Instance ID and click Next
     Then I click on Modify Users
-    And I search for the company "QA Automation Testing" and click Next
+    And I search for the company "QA Automation Company55778872" and click Next
     Then I expand the Modify Users section
     And I select a random user to modify in the request
     Then I randomly change the first name
@@ -174,7 +174,7 @@ Scenario: Create a Modify User request and update one user then cancel the reque
     Then I click on New Request Button
     And I enter a BPM Instance ID and click Next
     Then I click on Modify Users
-    And I search for a random company and click Next
+    And I search for the company "QA Automation Company55778872" and click Next
     Then I expand the Modify Users section
     And I select a random user to modify in the request
     Then I randomly change the first name

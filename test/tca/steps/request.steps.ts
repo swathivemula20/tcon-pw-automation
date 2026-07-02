@@ -71,13 +71,13 @@ export class RequestSteps{
     public static appAccesses:string[] = [];
     public static newUserComparisonData: string[][] = [];
 
-    private async overwriteNewUserComparisonData(oldData: string, newData: string){
+    private overwriteNewUserComparisonData(oldData: string, newData: string){
         for(const newUserData of RequestSteps.newUserComparisonData){
             const index = newUserData.indexOf(oldData);
-            if(index !== -1){
+            if(index > -1){
                 newUserData[index] = newData;
             }
-            CSReporter.debug(`Overwriting ${oldData} with ${newData} in newUserComparisonData: ${RequestSteps.newUserComparisonData}`);
+            CSReporter.info(`Overwriting ${oldData} with ${newData} in newUserComparisonData: ${newUserData}`);
         }
     }
 
@@ -875,7 +875,7 @@ export class RequestSteps{
         await this.addUsersCard.firstNameTextbox.clear();
         await this.addUsersCard.firstNameTextbox.fill("QA user " + faker.string.numeric(5));
         const firstName = await this.addUsersCard.firstNameTextbox.getAttribute("value") || ""; 
-        const newFirstName = firstName; 
+        const newFirstName = firstName.trimStart().trimEnd(); 
         userData.push(firstName);
         await this.addUsersCard.lastNameTextbox.clear();
         await this.addUsersCard.lastNameTextbox.fill("Automation Testing " + faker.string.numeric(5));
@@ -914,9 +914,9 @@ export class RequestSteps{
         const newFirstName = await this.addUsersCard.firstNameTextbox.getAttribute("value") || ""; 
 
         // Update the user comparison data for validation in the review page
-        await this.overwriteNewUserComparisonData(oldFirstName, newFirstName);
-        await this.overwriteNewUserComparisonData(`${oldFirstName} ${oldLastName} | ${oldUsername}`, `${newFirstName} ${oldLastName} | ${oldUsername}`);
-        CSReporter.pass(`Changed user name.`);
+        this.overwriteNewUserComparisonData(oldFirstName, newFirstName);
+        this.overwriteNewUserComparisonData(`${oldFirstName} ${oldLastName} | ${oldUsername}`, `${newFirstName} ${oldLastName} | ${oldUsername}`);
+        CSReporter.pass(`Changed first name.`);
     }
 
     @CSBDDStepDef("Change first name and click on save") // TODO: change to "I randomly change the first name and click on save"
