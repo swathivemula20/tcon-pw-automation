@@ -424,6 +424,7 @@ export class RequestSteps{
         CSReporter.debug("Expanding the Add Users via the toggle");
         this.addUsersCard = await this.requestTasksPage.clickExpandAddUsers();
         CSReporter.pass(`Expanded the Add Users card successfully.`);
+        RequestSteps.newUserComparisonData = [];
     }
 
     @CSBDDStepDef("I expand the Modify Users section")
@@ -431,6 +432,7 @@ export class RequestSteps{
         CSReporter.debug("Expanding the Modify Users via the toggle");
         this.addUsersCard = await this.requestTasksPage.clickExpandModifyUsers();
         CSReporter.pass(`Expanded the Modify Users card successfully.`);
+        RequestSteps.newUserComparisonData = [];
     }
 
     @CSBDDStepDef("I select a random user to modify in the request")
@@ -873,28 +875,26 @@ export class RequestSteps{
         }    
         
         await this.addUsersCard.firstNameTextbox.clear();
-        await this.addUsersCard.firstNameTextbox.fill("QA user " + faker.string.numeric(5));
-        const firstName = await this.addUsersCard.firstNameTextbox.getAttribute("value") || ""; 
-        const newFirstName = firstName.trimStart().trimEnd(); 
+        const firstName = "QA user " + faker.string.numeric(5);
+        await this.addUsersCard.firstNameTextbox.fill(firstName);
         userData.push(firstName);
+        const lastName = "Automation Testing " + faker.string.numeric(5);
         await this.addUsersCard.lastNameTextbox.clear();
-        await this.addUsersCard.lastNameTextbox.fill("Automation Testing " + faker.string.numeric(5));
-        const lastName = await this.addUsersCard.lastNameTextbox.getAttribute("value") || "";
+        await this.addUsersCard.lastNameTextbox.fill(lastName);
         userData.push(lastName);
+        const phoneOne = faker.phone.number();
         await this.addUsersCard.primaryPhoneTextbox.clear()
-        await this.addUsersCard.primaryPhoneTextbox.fill(faker.phone.number());
+        await this.addUsersCard.primaryPhoneTextbox.fill(phoneOne);
         userData.push(await this.addUsersCard.primaryPhoneTextbox.getAttribute("value") || "");
+        const phoneTwo = faker.phone.number();
         await this.addUsersCard.secondaryPhoneTextbox.clear();
-        await this.addUsersCard.secondaryPhoneTextbox.fill(faker.phone.number());
+        await this.addUsersCard.secondaryPhoneTextbox.fill(phoneTwo);
         userData.push(await this.addUsersCard.secondaryPhoneTextbox.getAttribute("value") || "");
+        const email = faker.internet.email();
         await this.addUsersCard.emailTextbox.clear();
-        await this.addUsersCard.emailTextbox.fill(faker.internet.email());
-        userData.push(await this.addUsersCard.emailTextbox.getAttribute("value") || "");
+        await this.addUsersCard.emailTextbox.fill(email);
+        userData.push(email);
 
-        // Update the user comparison data for validation in the review page
-        await this.overwriteNewUserComparisonData(oldFirstName, newFirstName);
-        await this.overwriteNewUserComparisonData(`${oldFirstName} ${oldLastName} | ${oldUsername}`, `${newFirstName} ${oldLastName} | ${oldUsername}`);
-        
         RequestSteps.newUserComparisonData.push(userData);
         CSReporter.pass(`Changed first name, last name and other user data.`);
     }
@@ -909,9 +909,10 @@ export class RequestSteps{
         }catch{
             oldUsername = await this.addUsersCard.usernameDisplayLabel.innerText() || ""; 
         }
+
+        const newFirstName = "QA user " + faker.string.numeric(5); 
         await this.addUsersCard.firstNameTextbox.clear();
-        await this.addUsersCard.firstNameTextbox.fill("QA user " + faker.string.numeric(5));      
-        const newFirstName = await this.addUsersCard.firstNameTextbox.getAttribute("value") || ""; 
+        await this.addUsersCard.firstNameTextbox.fill(newFirstName);
 
         // Update the user comparison data for validation in the review page
         this.overwriteNewUserComparisonData(oldFirstName, newFirstName);
