@@ -92,6 +92,7 @@ export class TCATasks extends CSBasePage {
     })
     public readonly expandAddDeals!: CSWebElement;
 
+   
     @CSGetElement({
         xpath: "//*[@aria-label='Expand Add Users']",
         description: 'Add Users Toggle',
