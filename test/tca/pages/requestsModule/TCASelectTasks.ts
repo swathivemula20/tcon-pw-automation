@@ -31,7 +31,7 @@ export class TCASelectTasks extends CSBasePage {
     @CSGetElement({ 
         xpath: '//button[@data-testid="back-button"]',
         description: 'Back Button',
-        waitForVisible: true,
+        waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true,
         alternativeLocators: [
@@ -43,7 +43,7 @@ export class TCASelectTasks extends CSBasePage {
     @CSGetElement({ 
         xpath: '//button[@data-testid="next-button"]',
         description: 'Next Button',
-        waitForVisible: true,
+        waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true,
         alternativeLocators: [
@@ -55,7 +55,7 @@ export class TCASelectTasks extends CSBasePage {
     @CSGetElement({
         xpath: "//span[@aria-label='Add Company']",
         description: 'Add Company checkbox',
-        waitForVisible: true,
+        waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true
     })
@@ -64,7 +64,7 @@ export class TCASelectTasks extends CSBasePage {
     @CSGetElement({
         xpath: "//span[@aria-label='Add Deals']",
         description: 'Add Deals checkbox',
-        waitForVisible: true,
+        waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true
     })
@@ -73,7 +73,7 @@ export class TCASelectTasks extends CSBasePage {
     @CSGetElement({
         xpath: "//span[@aria-label='Add Users']",
         description: 'Add Users checkbox',
-        waitForVisible: true,
+        waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true
     })
@@ -82,7 +82,7 @@ export class TCASelectTasks extends CSBasePage {
     @CSGetElement({
         xpath: "//span[@aria-label='Add Documents']",
         description: 'Add Documents checkbox',
-        waitForVisible: true,
+        waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true
     })
@@ -91,7 +91,7 @@ export class TCASelectTasks extends CSBasePage {
     @CSGetElement({
         xpath: "//span[@aria-label='Modify Users']",
         description: 'Modify Users checkbox',
-        waitForVisible: true,
+        waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true
     })
@@ -100,7 +100,7 @@ export class TCASelectTasks extends CSBasePage {
     @CSGetElement({
         xpath: "//span[@aria-label='Modify Company']",
         description: 'Modify Company checkbox',
-        waitForVisible: true,
+        waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true
     })
@@ -109,7 +109,7 @@ export class TCASelectTasks extends CSBasePage {
     @CSGetElement({
         xpath: "//span[@aria-label='Disable Company']",
         description: 'Disable Company checkbox',
-        waitForVisible: true,
+        waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true
     })
@@ -118,7 +118,7 @@ export class TCASelectTasks extends CSBasePage {
     @CSGetElement({
         xpath: "//span[@aria-label='Manage Company Approvals']",
         description: 'Manage Company Approvals checkbox',
-        waitForVisible: true,
+        waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true
     })
@@ -127,7 +127,7 @@ export class TCASelectTasks extends CSBasePage {
     @CSGetElement({
         xpath: "//span[@aria-label='Remove Company Deals']",
         description: 'Remove Company Deals checkbox',
-        waitForVisible: true,
+        waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true
     })
@@ -136,7 +136,7 @@ export class TCASelectTasks extends CSBasePage {
     @CSGetElement({
         xpath: "//span[@aria-label='Disable Users']",
         description: 'Disable Users checkbox',
-        waitForVisible: true,
+        waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true
     })
@@ -164,7 +164,8 @@ export class TCASelectTasks extends CSBasePage {
      * @param The Web Element to interact with
      */
     private async clickCheckbox(element: CSWebElement) {
-        CSReporter.info(`Clicking on the checkbox`);
+        CSReporter.debug(`Clicking on the checkbox`);
+        await element.waitForVisible();
         await element.click();
         CSReporter.info(element.innerText + ` checkbox clicked`);
         await this.page.waitForLoadState('networkidle', { timeout: this.config.getNumber('NAVIGATION_TIMEOUT', 10000) });

@@ -22,6 +22,15 @@ export class TCATasks extends CSBasePage {
     public readonly activeStepIcon!: CSWebElement;
 
     @CSGetElement({ 
+        css: '.ctsjv-section__icon-toggle',
+        description: 'Checking if an expand exists',
+        waitForVisible: true,
+        timeout: Number(process.env.NAVIGATION_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly anyExpand!: CSWebElement;
+
+    @CSGetElement({ 
         xpath: '//button[@data-testid="back-button"]',
         description: 'Back Button',
         waitForVisible: true,
@@ -121,7 +130,7 @@ export class TCATasks extends CSBasePage {
     }
 
     public async waitForPageReady(){
-        await this.activeStepIcon.waitForVisible();
+        await this.anyExpand.first().waitForVisible();
     }
     
     /***
@@ -134,9 +143,7 @@ export class TCATasks extends CSBasePage {
         await selectTasks.waitForPageLoad();
         await selectTasks.waitForPageReady();
         CSReporter.info('Navigated back to Select Tasks page after clicking Back on Tasks page');
-    } 
-
-    
+    }     
 
     /*** 
      * Clicks the Next buttonand navigates to the Review page

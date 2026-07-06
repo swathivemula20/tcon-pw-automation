@@ -1,7 +1,7 @@
 import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwright-test-framework/core';
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
-import type { Locator } from '@playwright/test';
+import { expect, type Locator } from '@playwright/test';
 
 @CSPage('tca-table-utility')
 export class CTSTableUtility extends CSBasePage {
@@ -175,6 +175,7 @@ export class CTSTableUtility extends CSBasePage {
      * @returns The column number it is on the table
      */
     public async isColumnNameInHeader(columnName: string): Promise<number> {
+        await this.tableHeaderCell.first().waitForVisible();
         const headerLocator = (await this.tableHeaderCell.getLocatorInfo()).selectorValue;
         const headerElements = await this.baseWebElementRoot.locator(headerLocator).all();  
         
@@ -245,6 +246,25 @@ export class CTSTableUtility extends CSBasePage {
         const row = await this.findMatchingRow(headerName, cellValue);
         await row.locator(this.tableCheckbox).first().click();
         CSReporter.pass("Clicked on the link tied to the value: " + cellValue);
+    }
+
+    /***
+     * Finds a random checkbox on the table and selects it
+     */
+    public async selectRandomCheckbox(): Promise<number>{
+        const rowNumber = (await this.baseWebElementRoot.locator(this.tableCheckbox).all()).length;
+        const row = Math.floor(Math.random() * rowNumber);
+        const button = (await this.baseWebElementRoot.locator(this.tableCheckbox)).nth(row);
+        await button.click();
+        return row;
+    }
+
+    /***
+     * Finds a random checkbox on the table and selects it
+     */
+    public async isRowChecked(rowNumber: number): Promise<boolean>{
+        const button = (await this.baseWebElementRoot.locator(this.tableCheckbox)).nth(rowNumber);
+        return button.isChecked();
     }
 
     /***
