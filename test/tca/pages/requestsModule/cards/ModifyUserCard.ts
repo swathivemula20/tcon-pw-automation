@@ -2,7 +2,6 @@ import { CSGetElement, CSPage } from '@computershare.cct/cs-playwright-test-fram
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { AddUsersCard } from './AddUsersCard';
 import { UserSnapshot } from './UserSnapshot';
-import { CTSDropDownUtility } from '../../utilities/CTS_DropDownUtility';
 
 @CSPage('tca-modify-user-card')
 export class ModifyUserCard extends AddUsersCard {
@@ -10,7 +9,7 @@ export class ModifyUserCard extends AddUsersCard {
     @CSGetElement({
         xpath: "//label[normalize-space()='User(s)']/following::*[@role='combobox'][1]",
         description: 'Select User Dropdown',
-        waitForVisible: true,
+        waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true,
         alternativeLocators: [
@@ -32,6 +31,10 @@ export class ModifyUserCard extends AddUsersCard {
         ]
     })
     public readonly modifyUserButton!: CSWebElement;
+
+    public async waitForPageReady(){
+        await this.selectUserDropdown.waitForVisible();
+    }
 
     /**
      * Captures the current user values from the open Modify Users editor.

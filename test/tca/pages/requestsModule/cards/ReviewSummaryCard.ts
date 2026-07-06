@@ -13,7 +13,7 @@ export class ReviewSummaryCard extends CSBasePage {
     private readonly detailsModalCloseButtonBy: string = "#ctsjv-modal-portal .ctsjv-message-box .ctsjv-panel__header button, #ctsjv-modal-portal .ctsjv-message-box button[aria-label='Close']";
     private readonly emptyStateMessageBy: string = "text=/No user modifications found\.?/i";
 
-    private readonly cardLabelsAndValuesBy: string = "div[class*='-card'] .rev-label, div[class*='-card'] .rev-value, div[class*='-card'] .ctsjv-table__cell";
+    private readonly cardLabelsAndValuesBy: string = "div[class*='-card'] .rev-label, div[class*='-card'] .rev-value, div[class*='-card'] .ctsjv-table__cell , p";
     private readonly cardHeadersBy: string = "div[class*='-card'] .ctsjv-table__header";
    
 
@@ -105,6 +105,7 @@ export class ReviewSummaryCard extends CSBasePage {
      */
     public async clickViewDetails(detailContext?: string): Promise<void> { // TODO return a popup object for the summary details card and update to allow to find specific view details links
         const viewDetailsButton = await this.waitForViewDetailsButton(detailContext);
+        await viewDetailsButton.scrollIntoViewIfNeeded();
         await viewDetailsButton.click();
 
         const detailsModal = this.page.locator(this.detailsModalBy).first();
@@ -148,6 +149,7 @@ export class ReviewSummaryCard extends CSBasePage {
             const text = await element.innerText();
             texts.push(text);
         }
+        await this.sectionRoot.locator(this.cardLabelsAndValuesBy).first().scrollIntoViewIfNeeded();
 
         CSReporter.debug(`Pulled the labels and Text on Review Summary Card: ${texts}`);
         return texts;

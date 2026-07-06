@@ -14,10 +14,9 @@ Scenario: Create a Modify User request and remove an application access then App
     Then I click on New Request Button
     And I enter a BPM Instance ID and click Next
     Then I click on Modify Users
-    And I search for the company "QA Automation Testing" and click Next
+    And I search for the company "QA Automation Company62108173" and click Next
     Then I expand the Modify Users section
     And I select a random user to modify in the request
-    Then I randomly change the first name
     And I disable the "Account Activity" access for the company
     And I save the user
     Then I click on Next to navigate to the Review page
@@ -44,10 +43,9 @@ Scenario: Create a Modify User request and add an application access and approve
     Then I click on New Request Button
     And I enter a BPM Instance ID and click Next
     And I click on Modify Users
-    Then I search created company name and click next
-    And I expand the Modify Users section
+    And I search for the company "QA Automation Company62108173" and click Next
+    Then I expand the Modify Users section
     And I select a random user to modify in the request
-    Then I randomly change the first name
     And I expand the application access "Account Activity"
     And I remove a random item from the active application access
     Then I search for a random number in the active application access search field
@@ -78,7 +76,7 @@ Scenario: Create a Modify User request and update one user then Approve the requ
     Then I click on New Request Button
     And I enter a BPM Instance ID and click Next
     Then I click on Modify Users
-    And I search for the company "QA Automation Testing" and click Next
+    And I search for the company "QA Automation Company55778872" and click Next
     Then I expand the Modify Users section
     And I select a random user to modify in the request
     Then I randomly change the data for the user
@@ -111,10 +109,10 @@ Scenario: Create a Modify User request and update one user then send back for co
     Then I click on New Request Button
     And I enter a BPM Instance ID and click Next
     Then I click on Modify Users
-    And I search for the company "QA Automation Testing" and click Next
+    And I search for the company "QA Automation Company55778872" and click Next
     Then I expand the Modify Users section
     And I select a random user to modify in the request
-    Then I randomly change the first name
+    Then I randomly change the data for the user
     And I expand the application access "Account Activity"
     And I remove a random item from the active application access
     Then I search for a random number in the active application access search field
@@ -142,8 +140,7 @@ Scenario: Resubmit a Modify User request after corrections and approve the reque
     Then I click on Requests Module
     Then I search for the request created in the previous scenario in the table for edits and click on it
     Then I expand the Modify Users section
-    And I select a random user to modify in the request
-    Then I randomly change the data for the user
+    And I select a random user to edit in the request
     And I expand the application access "Account Activity"
     And I remove a random item from the active application access
     Then I search for a random number in the active application access search field
@@ -174,10 +171,10 @@ Scenario: Create a Modify User request and update one user then cancel the reque
     Then I click on New Request Button
     And I enter a BPM Instance ID and click Next
     Then I click on Modify Users
-    And I search for the company "QA Automation Testing" and click Next
+    And I search for the company "QA Automation Company55778872" and click Next
     Then I expand the Modify Users section
     And I select a random user to modify in the request
-    Then I randomly change the first name
+    Then I randomly change the data for the user
     And I expand the application access "Account Activity"
     And I remove a random item from the active application access
     Then I search for a random number in the active application access search field
@@ -194,6 +191,5 @@ Scenario: Create a Modify User request and update one user then cancel the reque
     Then I click on the Update Status button for the request
     And I cancel the request
     And I log out of Trust Connect Admin
-
 
 Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "Requests", "filter": "Username=cpuctotest01@americas.cshare.net"}

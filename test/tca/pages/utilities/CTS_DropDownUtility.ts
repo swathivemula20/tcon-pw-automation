@@ -23,20 +23,38 @@ export class CTSDropDownUtility extends CSBasePage {
     public async waitForPageReady(): Promise<void> {
         let timeout: number = Number(process.env.ACTION_TIMEOUT) || 10000;
         let length: number = -1;
-        do{ // Sometimes the drop down takes a moment to populate the options after becoming visible, so we wait in a loop until we see options or timeout occurs.
+        do{ // Sometimes the drop down takes a moment to populate the options after becoming visible, so we wait in a loop until we see options or timeout occurs.   
             await this.waitOneSecond();
             timeout -= 1000;
-            length = (await this.dropdownRoot.subLocator(this.dropdownOption).all()).length;
+            try{length = (await this.dropdownRoot.subLocator(this.dropdownOption).all()).length;}catch{}; // If the root fails we need to wait a second and try again.
             CSReporter.debug('Drop down options count: ' + length);
         } while((length === undefined ||length <= 0) && timeout > 0)
         CSReporter.pass('The drop down was opened and is ready for interaction');
     }
 
     /***
+     * Selects a random option from the drop-down based on the visible text.
+     */
+    public async selectRandomOption(): Promise<string> {
+        CSReporter.debug(`Selecting a random option`);
+        const options = await this.dropdownRoot.subLocator(this.dropdownOption).all();
+        await options[0].waitFor({timeout: Number(process.env.ACTION_TIMEOUT) || 10000});
+        const size = options.length; 
+        CSReporter.info(`Total options available: ${size}`);
+        let selection = Math.floor(Math.random() * size);
+        if(selection < 1) selection = 1; // Avoid selecting the first option which is usually a placeholder.
+        const button = options[selection];
+        const text = await button.innerText();
+        await button.click();
+        CSReporter.info(`Selected option: ${text}`);
+        return text.trim();
+    }
+
+    /***
      * Selects an option from the drop-down based on the visible text.
      */
     public async selectOption(optionText: string): Promise<string> {
-        CSReporter.info(`Searching for option: ${optionText}`);
+        CSReporter.debug(`Searching for option: ${optionText}`);
         const options = await this.dropdownRoot.subLocator(this.dropdownOption).all();
         CSReporter.debug(`Discovered a list of options: ${options.length}`);
         for (const option of options) {
