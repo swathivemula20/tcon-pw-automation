@@ -65,9 +65,9 @@ export class RequestSteps{
     public newUserName: string = "";
     public static newBPMId: number = 0;
     public newDealKeys:string[] = []; 
+    public removedDealKeys:string[] = []; 
     public newTrustAccounts:string[] = []; 
     public removedTrustAccounts:string[] = []; 
-    public appAccesses:string[] = [];
     public static appAccesses:string[] = [];
     public static newUserComparisonData: string[][] = [];
 
@@ -388,6 +388,7 @@ export class RequestSteps{
         await this.removeDealsCard.clickExistingDealCheckbox(deal); // clicks the specified deal to remove
         CSReporter.info(`Clicked on the Remove Deal checkbox to remove the deal from the company.`);
         await this.removeDealsCard.clickSaveButton();
+        this.removedDealKeys.push(deal);
         CSReporter.debug(`Saved the removed deal successfully.`);
     }
 
@@ -1149,6 +1150,18 @@ export class RequestSteps{
         CSReporter.pass('Verified that the new company and user data was shown in the request review.');
     }
 
+    @CSBDDStepDef("I click on the first available View Details for the {string} card and verify the contents")
+    async clickFirstAvailableViewDetailsForCard(cardName: string){
+        // Open the popup and get the data
+        const companyCard = await this.requestReviewPage.getReviewSummaryCard(cardName);
+        const viewDetails = await companyCard.clickViewDetails();
+        let headerData = await viewDetails.getDetailHeaderInfo();
+        const table = await viewDetails.getDetailsTable();
+        
+        // Verify that the header data is displayed correctly
+
+        // Verify that the table data is displayed correctly
+    }
 
     @CSBDDStepDef("I submit the request")
     async clickSubmitButton(){

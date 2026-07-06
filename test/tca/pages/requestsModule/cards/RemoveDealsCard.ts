@@ -1,8 +1,6 @@
 import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwright-test-framework/core';
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
-import { CTSDropDownUtility } from '../../utilities/CTS_DropDownUtility';
-import { expect } from '@computershare.cct/cs-playwright-test-framework/dist/assertions/CSExpect.js';
 
 
 @CSPage('tca-remove-deals-card')
