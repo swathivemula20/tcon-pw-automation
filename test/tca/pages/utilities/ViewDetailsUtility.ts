@@ -15,7 +15,7 @@ export class ViewDetailsUtility extends CSBasePage {
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
         selfHeal: true
     })
-    private readonly viewDetailsUtilityHeader!: CSWebElement;
+    public readonly viewDetailsUtilityHeader!: CSWebElement;
 
     @CSGetElement({
         className: 'dialog',
@@ -23,7 +23,7 @@ export class ViewDetailsUtility extends CSBasePage {
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true
     })
-    private readonly viewDetailsCloseIcon!: CSWebElement;
+    public readonly viewDetailsCloseIcon!: CSWebElement;
 
     //==================================Dependent Header Elements==================================
 

@@ -726,13 +726,16 @@ export class RequestSteps{
         await this.addUsersCard.assignRoleButton.click();
         await dropdown.dropdownRoot.waitForDetached();
         await table.waitForPageReady();
+        this.newTrustAccounts.push(`${item} | ${role}`);
         CSReporter.pass(`Changed the role for ${item} to ${role} in the active Application Access`);
     }
 
     @CSBDDStepDef("I change the role for a random item from the active application access")
     async changeRoleOnRandomItemFromAppAccess(){
-        const table = await this.addUsersCard.getAccessTable();      
+        const table = await this.addUsersCard.getAccessTable(); 
+        const columnNumber = await table.isColumnNameInHeader("(s)");     
         const rowNumber = await table.selectRandomCheckbox();
+        const data = await table.getSpecificRowData(rowNumber);
         await this.addUsersCard.assignedRoleDropdown.click();
         const dropdown = new CTSDropDownUtility();
         await dropdown.waitForPageLoad();
@@ -741,7 +744,8 @@ export class RequestSteps{
         await this.addUsersCard.assignRoleButton.click();
         await dropdown.dropdownRoot.waitForDetached();
         await table.waitForPageReady();
-        CSReporter.pass(`Changed the role ${role} in the active Application Access`);
+        this.newTrustAccounts.push(`${data[columnNumber]} | ${role}`);
+        CSReporter.pass(`Changed the role ${role}  ${data[columnNumber]} in the active Application Access`);
     }
 
     @CSBDDStepDef("I remove {string} from the active application access")
@@ -759,24 +763,30 @@ export class RequestSteps{
     async removeFirstItemFromAppAccess(){
         // remove a random selected account/deal from the app access
         const table = await this.addUsersCard.getAccessTable();      
+        const columnNumber = await table.isColumnNameInHeader("(s)"); 
+        const data = await table.getSpecificRowData(0);    
         let oldCount = await table.tableMaxItemsDisplayedlabel.first().innerText();
         const button = this.addUsersCard.removeItemButton.first();
         await button.click();
         expect(await table.tableMaxItemsDisplayedlabel.first().innerText()).not.toContain(oldCount);
-        CSReporter.pass(`Removed the first item for the active Application Access`);
+        this.removedTrustAccounts.push(`${data[columnNumber]}`);
+        CSReporter.pass(`Removed ${data[columnNumber]} for the active Application Access`);
     }
 
     @CSBDDStepDef("I remove a random item from the active application access")
     async removeAnyItemFromAppAccess(){
         // remove a random selected account/deal from the app access
         const table = await this.addUsersCard.getAccessTable();      
+        const columnNumber = await table.isColumnNameInHeader("(s)"); 
         let oldCount = await table.tableMaxItemsDisplayedlabel.first().innerText();
         const rowNumber = (await this.addUsersCard.removeItemButton.all()).length;
+        const data = await table.getSpecificRowData(rowNumber);
         const button = this.addUsersCard.removeItemButton.nth(Math.floor(Math.random() * rowNumber));
         await button.scrollIntoViewIfNeeded();
         await button.click();
         expect(await table.tableMaxItemsDisplayedlabel.first().innerText()).not.toContain(oldCount);
-        CSReporter.pass(`Removed a random for the active Application Access`);
+        this.removedTrustAccounts.push(`${data[columnNumber]}`);
+        CSReporter.pass(`Removed ${data[columnNumber]} for the active Application Access`);
     }
 
     @CSBDDStepDef("I remove all items from the active application access")
@@ -1198,8 +1208,8 @@ export class RequestSteps{
         CSReporter.pass('Verified that the new company and user data was shown in the request review.');
     }
 
-    @CSBDDStepDef("I click on the first available View Details for the {string} card and verify the contents")
-    async clickFirstAvailableViewDetailsForCard(cardName: string){
+    @CSBDDStepDef("I click on the first available View Details for Add Users and verify the contents")
+    async clickFirstAvailableViewDetailsForCard(cardName: string = "Add Users", appOption: string = "Account Activity") {
         // Open the popup and get the data
         const companyCard = await this.requestReviewPage.getReviewSummaryCard(cardName);
         const viewDetails = await companyCard.clickViewDetails();
@@ -1207,8 +1217,27 @@ export class RequestSteps{
         const table = await viewDetails.getDetailsTable();
         
         // Verify that the header data is displayed correctly
+        expect.soft(headerData).toContain("Summary of Changes to Trust Accounts");
+        expect.soft(viewDetails.viewDetailsUtilityHeader.innerText()).toContain(appOption);
+        expect.soft(headerData).toContain("Added Trust Accounts: " + this.newTrustAccounts.length);
+        expect.soft(headerData).toContain("Removed Trust Accounts: " + this.removedTrustAccounts.length);
+        expect.soft(headerData).toContain("Total Trust Accounts: " + (this.newTrustAccounts.length - this.removedTrustAccounts.length));
 
         // Verify that the table data is displayed correctly
+        for (const trustAccount of this.newTrustAccounts) {
+            const rowData = await table.getRowData("Trust Accounts", trustAccount);
+            expect.soft(rowData).toContain(trustAccount);
+            expect.soft(rowData).toContain("Added");
+        }
+        for (const trustAccount of this.removedTrustAccounts) {
+            const rowData = await table.getRowData("Trust Accounts", trustAccount);
+            expect.soft(rowData).toContain(trustAccount);
+            expect.soft(rowData).toContain("Removed");
+        }
+
+        viewDetails.viewDetailsCloseIcon.click();
+        viewDetails.viewDetailsCloseIcon.waitForDetached();
+        CSReporter.pass(`Verified the contents of the View Details for ${cardName} - ${appOption} successfully.`);
     }
 
     @CSBDDStepDef("I submit the request")

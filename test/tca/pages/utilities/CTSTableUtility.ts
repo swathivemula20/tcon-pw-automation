@@ -52,7 +52,16 @@ export class CTSTableUtility extends CSBasePage {
     private readonly tableItemsDisplayedDropdown!: CSWebElement;
 
     @CSGetElement({
-        css: ".ctsjv-paginator__trigger-total-items",
+        className: "ctsjv-paginator__trigger-current-items",
+        description: "Current Items in table label",
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        selfHeal: true
+    })
+    public readonly tableCurrentItemsDisplayedlabel!:CSWebElement;
+
+    @CSGetElement({
+        className: "ctsjv-paginator__trigger-total-items",
         description: "Max Items in table label",
         waitForVisible: true,
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
@@ -144,12 +153,10 @@ export class CTSTableUtility extends CSBasePage {
             throw new Error("Could not find the header with the name: " + headerName);
         }
 
-        const attempts = 3;
-        const retryDelay = 1000;
+        await this.baseWebElementRoot.locator(this.tableRow).first().waitFor({ state: 'visible', timeout: Number(process.env.EXPECT_TIMEOUT) || 10000 });
+        const rows = await this.baseWebElementRoot.locator(this.tableRow).all();
 
-        for (let attempt = 1; attempt <= attempts; attempt++) {
-            const rows = await this.baseWebElementRoot.locator(this.tableRow).all();
-
+        do{
             for (const row of rows) {
                 const cells = await row.locator(this.tableRowCell).all();
                 if (cells.length > headerIndex) {
@@ -159,12 +166,8 @@ export class CTSTableUtility extends CSBasePage {
                     }
                 }
             }
-
-            if (attempt < attempts) {
-                CSReporter.debug(`Could not find row with ${headerName}=${cellValue} on attempt ${attempt}/${attempts}. Retrying.`);
-                await this.page.waitForTimeout(retryDelay);
-            }
-        }
+            await this.clickNextPage();
+        }while(!(await this.tableMaxItemsDisplayedlabel.innerText()).includes((await this.tableCurrentItemsDisplayedlabel.innerText()).split("to ")[1].trim())) // Should loop until the current items displayed is equal to the max items displayed, which means we are on the last page of the table
 
         throw new Error(`Could not find the cell with the value: ${cellValue} in the column with header name: ${headerName}`);
     }
@@ -288,10 +291,16 @@ export class CTSTableUtility extends CSBasePage {
      * @param headerName the header name of the column the cell is in
      * @param cellValue The value of the cell to search for
      */
-    public  async getRowData(headerName: string, cellValue: string): Promise<string[]> {
-        const row = await this.findMatchingRow(headerName, cellValue);
-        const cells = await row.locator(this.tableRowCell).all();
+    public async getRowData(headerName: string, cellValue: string): Promise<string[]> {
         const rowData = [];
+        let row: Locator;
+        try{
+            row = await this.findMatchingRow(headerName, cellValue);
+        }catch{
+            return [];
+        }
+        const cells = await row.locator(this.tableRowCell).all();
+        
         for (const cell of cells) {
             const text = await cell.innerText();
             rowData.push(text.trim());
