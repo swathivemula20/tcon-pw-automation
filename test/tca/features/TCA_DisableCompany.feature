@@ -9,6 +9,8 @@ Scenario: Create a New User for a company and Send back for Corrections
     And I login to TCA with CPU user "<Username>"
     When I click on Requests Module
     Then I click on New Request Button
+    When I click on Requests Module
+    Then I click on New Request Button
     And I enter a BPM Instance ID and click Next
     Then I click on Disable Company
     And I search for the company "QA Automation Testing" to disable and click Next

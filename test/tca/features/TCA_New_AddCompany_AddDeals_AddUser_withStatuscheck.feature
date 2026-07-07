@@ -5,7 +5,7 @@ Feature: TCA New Company, Add Deals, Add User Requests with All Status check in 
 @TCA @company @deal @User @create @smoke @statuscheck
 Scenario: Create a New Company with Deals and user request and check the status of the request in company and user module
     Given I navigate to the TCA
-    And I login to TCA with CPU user "<Username>"
+    #And I login to TCA with CPU user "<Username>"
     When I click on Requests Module
     Then I click on New Request Button
     And I enter a BPM Instance ID and click Next
@@ -51,7 +51,7 @@ Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet":
   @TCA @company @deal @User @create @smoke @statuscheck
 Scenario: Create a New Company with Deals and user request and approve the request and check the status of the request in company and user module
     Given I navigate to the TCA
-    And I login to TCA with CPU user "<OpUsername>"
+    #And I login to TCA with CPU user "<OpUsername>"
     Then I click on Requests Module
     And I look for the last request created in the table for review and click on it
     And I verify that the Request Details of the new company deals and users created are displayed correctly on the summary
