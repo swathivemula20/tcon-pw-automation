@@ -1042,9 +1042,7 @@ export class RequestSteps{
         this.requestId = await this.requestReviewPage.getRequestId();
         (await this.requestReviewPage.getReviewSummaryCard(`Disable Company`)).waitForPageReady();
         const companyCard = await this.requestReviewPage.getReviewSummaryCard(`Disable Company`);
-       
-
-        const companyInfo = (await companyCard.getSummaryCardInfo()).sort();
+       const companyInfo = (await companyCard.getSummaryCardInfo()).sort();
         RequestSteps.companyName = await this.requestReviewPage.getCompanyName();
         console.log("Company Name on Summary page: " + RequestSteps.companyName);
         
