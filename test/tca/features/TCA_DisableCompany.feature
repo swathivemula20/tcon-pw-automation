@@ -4,7 +4,7 @@ Feature: TCA Disable Company Requests
 and then submit the request for approval so that I can validate that the disable company flow is working as expected.
 
 @TCA @DisableCompany @create @smoke
-Scenario: Create a New User for a company and Send back for Corrections
+Scenario: Create a disable company request and approve the request
     Given I navigate to the TCA
     And I login to TCA with CPU user "<Username>"
     When I click on Requests Module
@@ -30,7 +30,7 @@ Scenario: Create a New User for a company and Send back for Corrections
 Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "Requests", "filter": "Username=cpuctotest01@americas.cshare.net"}
 
 @TCA @DisableCompany @cancel @smoke
-Scenario: Create a New User for a company and Send back for Corrections
+Scenario: Create a disable company request and cancel the request
     Given I navigate to the TCA
     And I login to TCA with CPU user "<Username>"
     When I click on Requests Module
