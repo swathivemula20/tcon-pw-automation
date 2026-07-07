@@ -395,9 +395,10 @@ export class UserSteps{
     @CSBDDStepDef("I verify that the trust account is displayed in {string} status")
     async verifyTrustAccountStatus(status: string) {
         CSReporter.info(`Verifying that the trust account is displayed in ${status} status`);
-         const trustAccountStatus = await this.userTrustAccountsPage.getUserTrustAccountStatus();
+        const trustAccountStatus = await this.userTrustAccountsPage.getUserTrustAccountStatus();
         for (const tStatus of trustAccountStatus) {
-            expect.soft(tStatus).toBe(status);
+            CSReporter.debug(`verifying that ${status} is found}`);
+            await expect.soft(tStatus).toBe(status);
         }  
         CSReporter.pass(`Verified that the trust account is displayed in ${status} status`);
     }
@@ -407,6 +408,7 @@ export class UserSteps{
         CSReporter.info(`Verifying that the user request is displayed in ${status} status`);
         const userRequestStatus = await this.userRequestsPage.getUserRequestStatus();
         for (const rStatus of userRequestStatus) {
+            CSReporter.debug(`verifying that ${status} is found}`);
             expect.soft(rStatus).toBe(status);
         }
         CSReporter.pass(`Verified that the user request is displayed in ${status} status`);

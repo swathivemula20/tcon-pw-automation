@@ -103,7 +103,6 @@ export class UserRequests extends CSBasePage {
      */
     public async getUserRequestStatus(): Promise<string[]> {
         const statuses = await this.tableUtility.getColumnData(6, true);
-        console.log("Statuses in the Status column: " + statuses);
         return statuses;
     }
 }
