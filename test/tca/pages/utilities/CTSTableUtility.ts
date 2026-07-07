@@ -311,7 +311,7 @@ export class CTSTableUtility extends CSBasePage {
      */
     public async getSpecificRowData(row: number): Promise<string[]> {        
         const rows = await this.baseWebElementRoot.locator(this.tableRow).all();
-        CSReporter.info(`${rows.length} found when getting specific data`);
+        CSReporter.info(`${rows.length} found when getting specific data for row number ${row}`);
         const cells = await rows[row].locator(this.tableRowCell).all();
         const rowData = [];
         for (const cell of cells) {

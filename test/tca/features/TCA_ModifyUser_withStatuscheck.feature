@@ -19,15 +19,44 @@ Scenario: Modify user request and check the status of the request in user module
     Then I search for a random number in the active application access search field
     And I save the user
     And I click on Next to navigate to the Review page
-    And I verify that the Request Details of the new company and users created are displayed correctly on the Review
+    And I verify that the Request Details of the modified user are displayed correctly on the Review
     Then I submit the request
     And I click on Users Module
     And I click on the previous user in the User Table
     And I click on the Trust Accounts tab link in the User Details page
-    Then I verify that the trust account is displayed in "In Progress" status
+    Then I verify that the trust account is displayed in "Active" status
     And I click on the Requests tab link in the User Details page
     Then I verify that the user request is displayed in "Needs Review" status
     And I log out of Trust Connect Admin 
    
 Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "Requests", "filter": "Username=cputest14@americas.cshare.net"}
 
+
+  
+  @TCA @company @deal @User @create @smoke @statuscheck
+Scenario: Modify user request and approve the request and check the status of the request in user module
+    Given I navigate to the TCA
+    And I login to TCA with CPU user "<OpUsername>"
+    Then I click on Requests Module
+    And I look for the last request created in the table for review and click on it
+    And I verify that the Request Details of the modified user are displayed correctly on the summary
+    Then I click on the Update Status button for the request
+    And I click back to the Requests Module
+    And I click on Users Module
+    And I click on the previous user in the User Table
+    And I click on the Trust Accounts tab link in the User Details page
+    Then I verify that the trust account is displayed in "Active" status
+    And I click on the Requests tab link in the User Details page
+    Then I verify that the user request is displayed in "In Review" status
+     Then I click on Requests Module
+    And I look for the last request created in the table for review and click on it
+    And I approve the request and validate the request table shows the correct status
+    And I click on Users Module
+    And I click on the previous user in the User Table
+    And I click on the Trust Accounts tab link in the User Details page
+    Then I verify that the trust account is displayed in "Active" status
+    And I click on the Requests tab link in the User Details page
+    Then I verify that the user request is displayed in "Approved" status
+    And I log out of Trust Connect Admin
+
+Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "Requests", "filter": "Username=cputest14@americas.cshare.net"}

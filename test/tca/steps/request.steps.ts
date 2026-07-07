@@ -754,7 +754,7 @@ export class RequestSteps{
         const table = await this.addUsersCard.getAccessTable();      
         const columnNumber = await table.isColumnNameInHeader("(s)"); 
         let oldCount = await table.tableMaxItemsDisplayedlabel.first().innerText();
-        const rowNumber = (await this.addUsersCard.removeItemButton.all()).length;
+        const rowNumber = (await this.addUsersCard.removeItemButton.all()).length - 1;
         const data = await table.getSpecificRowData(rowNumber);
         const button = this.addUsersCard.removeItemButton.nth(Math.floor(Math.random() * rowNumber));
         await button.scrollIntoViewIfNeeded();
@@ -854,13 +854,7 @@ export class RequestSteps{
         
         let userData: string[] = [];
         const oldFirstName = await this.addUsersCard.firstNameTextbox.getAttribute("value") || ""; 
-        const oldLastName = await this.addUsersCard.lastNameTextbox.getAttribute("value") || ""; 
-        let oldUsername = ""; 
-        try{
-            oldUsername = await this.addUsersCard.usernameTextbox.getAttribute("value") || ""; 
-        }catch{
-            oldUsername = await this.addUsersCard.usernameDisplayLabel.innerText() || ""; 
-        }    
+        const oldLastName = await this.addUsersCard.lastNameTextbox.getAttribute("value") || "";  
         
         await this.addUsersCard.firstNameTextbox.clear();
         const firstName = "QA user " + faker.string.numeric(5);
@@ -882,6 +876,13 @@ export class RequestSteps{
         await this.addUsersCard.emailTextbox.clear();
         await this.addUsersCard.emailTextbox.fill(email);
         userData.push(email);
+        let oldUsername = ""; 
+        try{
+            oldUsername = await this.addUsersCard.usernameTextbox.getAttribute("value") || ""; 
+        }catch{
+            oldUsername = await this.addUsersCard.usernameDisplayLabel.innerText() || ""; 
+        }    
+        userData.push(`${oldFirstName} ${oldLastName} | ${oldUsername}`);
 
         RequestSteps.newUserComparisonData.push(userData);
         CSReporter.pass(`Changed first name, last name and other user data.`);
