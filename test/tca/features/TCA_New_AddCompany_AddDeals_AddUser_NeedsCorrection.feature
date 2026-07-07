@@ -23,6 +23,7 @@ Scenario: Create a New Company with Deals and Send back for Corrections
     And I add "1" random users with the application access "Account Activity,Account Statements" and click save
     And I click on Next to navigate to the Review page
     And I verify that the Request Details of the new company and users created are displayed correctly on the Review
+    And I click on the first available View Details for Add Users and verify the contents
     Then I submit the request
     And I log out of Trust Connect Admin  
     When I navigate to the TCA
@@ -30,6 +31,7 @@ Scenario: Create a New Company with Deals and Send back for Corrections
     Then I click on Requests Module
     And I look for the last request created in the table for review and click on it
     And I verify that the Request Details of the new company deals and users created are displayed correctly on the summary
+    And I click on the first available View Details for Add Users and verify the contents
     Then I click on the Update Status button for the request
     And I send the request back for corrections
     And I log out of Trust Connect Admin
@@ -50,6 +52,7 @@ Scenario: Create a New Company with Deals, Send back for Corrections and Resubmi
     And Add all trust accounts to the user and click on save
     Then I click on Next to navigate to the Review page
     And  I verify that the Request Details of the new company and users created are displayed correctly on the Review
+    And I click on the first available View Details for Add Users and verify the contents
     Then I submit the request
     And I log out of Trust Connect Admin  
     When I navigate to the TCA
@@ -57,6 +60,7 @@ Scenario: Create a New Company with Deals, Send back for Corrections and Resubmi
     Then I click on Requests Module
     And I look for the last request created in the table for review and click on it
     And  I verify that the Request Details of the new company deals and users created are displayed correctly on the summary
+    And I click on the first available View Details for Add Users and verify the contents
     Then I click on the Update Status button for the request
     And I approve the request
     Then I click on Users Module

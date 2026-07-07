@@ -3,7 +3,7 @@ Feature: TCA New Company, Add Deals, Add User Request
     As a Superuser I need to be able to create a new company, add deals and users to that company.
 
 @TCA @company @deal @User @create @smoke
-Scenario: Create a New Company with Deals and Approve
+Scenario: Create a New Company with Deals and Users then Approve
     Given I navigate to the TCA
     And I login to TCA with CPU user "<Username>"
     When I click on Requests Module
@@ -40,7 +40,7 @@ Scenario: Create a New Company with Deals and Approve
 Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "NewUser", "filter": "Username=cpuctotest01@americas.cshare.net"}
 
 @TCA @ModifyCompany @create @cancel
-Scenario: Create a New Company with Deals then cancel the request
+Scenario: Create a New Company with Deals and Users then cancel the request
     Given I navigate to the TCA
     And I login to TCA with CPU user "<Username>"
     When I click on Requests Module
@@ -59,6 +59,7 @@ Scenario: Create a New Company with Deals then cancel the request
     And I add "1" random users with the application access "<ApplicationAccess>" and click save
     And I click on Next to navigate to the Review page
     And I verify that the Request Details of the new company and users created are displayed correctly on the Review
+    And I click on the first available View Details for Add Users and verify the contents
     Then I submit the request
     And I log out of Trust Connect Admin  
     When I navigate to the TCA

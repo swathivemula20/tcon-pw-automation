@@ -1,7 +1,6 @@
 import { CSBasePage, CSPage, CSGetElement } from '@computershare.cct/cs-playwright-test-framework/core';
 import { CSWebElement } from '@computershare.cct/cs-playwright-test-framework/element';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
-import type { Locator } from '@playwright/test';
 import { CTSTableUtility } from './CTSTableUtility';
 
 @CSPage('view-details-utility')
@@ -10,7 +9,7 @@ export class ViewDetailsUtility extends CSBasePage {
     //==================================View Details Popup Universal Elements==================================
 
     @CSGetElement({
-        className: 'ctsjv-panel__title',
+        css: '.ctsjv-panel__title',
         waitForClickable: true,
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
         selfHeal: true
@@ -18,7 +17,7 @@ export class ViewDetailsUtility extends CSBasePage {
     public readonly viewDetailsUtilityHeader!: CSWebElement;
 
     @CSGetElement({
-        className: 'dialog',
+        css: '.ctsjv-panel__close-icon',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
         selfHeal: true
@@ -26,6 +25,13 @@ export class ViewDetailsUtility extends CSBasePage {
     public readonly viewDetailsCloseIcon!: CSWebElement;
 
     //==================================Dependent Header Elements==================================
+
+    @CSGetElement({
+        css: '.d-block .mb-2',
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000
+    })
+    public readonly summaryDetailsLabel!: CSWebElement;
 
     @CSGetElement({
         css: '.trustaccounts-modal-content .text-overflow-wrap',
@@ -39,12 +45,12 @@ export class ViewDetailsUtility extends CSBasePage {
         waitForVisible: true,
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000
     })
-    private readonly tableTotalEntriesText!: CSWebElement;
+    public readonly tableTotalEntriesText!: CSWebElement;
 
     //==================================Root Elements==================================
 
     @CSGetElement({
-        className: 'ctsjv-modal__content',
+        css: '.ctsjv-modal__content',
         waitForVisible: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000
     })
@@ -64,7 +70,8 @@ export class ViewDetailsUtility extends CSBasePage {
      * returns {CTSTableUtility} An instance of the CTSTableUtility class that represents the table, allowing for interactions such as retrieving data, clicking on headers, and navigating through pages within the table.
      */
     public async getDetailsTable(): Promise<CTSTableUtility> {
-        const accessTable = new CTSTableUtility(this.viewDetailsTableRoot);
+        const root = this.page.locator((await this.viewDetailsTableRoot.getLocatorInfo()).selectorValue);
+        const accessTable = new CTSTableUtility(root);
         await accessTable.waitForPageLoad();
         await accessTable.waitForPageReady();
         return accessTable;

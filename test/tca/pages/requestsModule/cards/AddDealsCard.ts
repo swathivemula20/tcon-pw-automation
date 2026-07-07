@@ -109,7 +109,7 @@ export class AddDealsCard extends CSBasePage {
     public async getTrustAccountListTexts(): Promise<string[]> {
 
         const locatorValue = (await this.trustAccountListItem.getLocatorInfo()).selectorValue;
-        const elements = await this.page.locator(locatorValue).all();
+        const elements = await this.page.locator(locatorValue).filter({visible: true}).all();
         const texts: string[] = [];
         for (const element of elements) {
             const txt = (await element.innerText()).trim();
