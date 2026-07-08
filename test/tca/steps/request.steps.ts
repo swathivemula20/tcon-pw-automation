@@ -172,6 +172,15 @@ export class RequestSteps{
         expect(await this.requestTasksPage.expandAddCompany.isVisible()).toBeTruthy();
         CSReporter.pass(`Navigated to the Request Tasks page successfully after clicking Add Company.`);
     }
+    
+    @CSBDDStepDef("I click on Disable Company")
+    async clickDisableCompanyAndClickNext(){
+        CSReporter.info(`Clicking on Disable Company and clicking Next`);
+        await this.selectTasksPage.clickDisableCompanyCheckbox();
+        expect(await this.selectTasksPage.disableCompanyCheckbox.isChecked()).toBeTruthy();
+        CSReporter.pass(`Navigated to the Request Tasks page successfully after clicking Disable Company.`);
+    }
+
 
     @CSBDDStepDef("I click on Add Users")
     async clickAddUsersTasks(){
@@ -244,6 +253,21 @@ export class RequestSteps{
         expect(await this.requestTasksPage.activeStepIcon.isVisible()).toBeTruthy();
         CSReporter.pass(`Navigated to the Request Tasks page successfully.`);
     }
+
+      @CSBDDStepDef("I search for the company {string} to disable and click Next")
+    async searchForCompanyInTasksToDisableAndClickNext(name: string){
+        await this.selectTasksPage.searchCompanyTextbox.pressSequentially(name);
+        const search = new CTSDropDownUtility();
+        await search.waitForPageLoad();
+        await search.waitForPageReady();
+        RequestSteps.companyName = (await search.selectOption(name)).split('(')[0].trim();
+        this.newCompanyInfo.push(RequestSteps.companyName);
+        await search.dropdownRoot.waitForDetached();
+        await this.selectTasksPage.clickNextButton();
+        await this.requestReviewPage.waitForPageLoad();
+        CSReporter.pass(`Navigated to the Request Review page successfully.`);
+    }
+
     
     @CSBDDStepDef("I search created company name and click next")
     async searchCreatedCompanyName(){
@@ -1061,6 +1085,33 @@ export class RequestSteps{
         CSReporter.pass('Verified that the new company data was shown in the request review.');
     }
 
+    @CSBDDStepDef("I verify that the Request Details of the Disable company are displayed correctly on the Review page")
+    async verifyDisableCompanyDetailsInReview(){
+        this.requestId = await this.requestReviewPage.getRequestId();
+        (await this.requestReviewPage.getReviewSummaryCard(`Disable Company`)).waitForPageReady();
+        const companyCard = await this.requestReviewPage.getReviewSummaryCard(`Disable Company`);
+       const companyInfo = (await companyCard.getSummaryCardInfo()).sort();
+        RequestSteps.companyName = await this.requestReviewPage.getCompanyName();
+        
+        CSReporter.info(`Started verifying that the company data lines up...`);
+        await this.requestReviewPage.bpmInstanceIDLabel.waitForVisible();
+
+        console.log("BPM Instance ID on Review page: " + await this.requestReviewPage.getBPMInstanceId());
+        expect.soft(await this.requestReviewPage.getBPMInstanceId()).toContain(RequestSteps.newBPMId.toString());
+       
+        console.log("Company Info on Review page: " + companyInfo);
+        for(const info of this.newCompanyInfo){
+            expect.soft(companyInfo).toContain(info);
+        }
+
+        for(const access of RequestSteps.appAccesses){
+            expect.soft(companyInfo).toContain(access.trimStart());
+        }
+       
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('Verified that the disable company data was shown in the request review.');
+    }
+
 
        @CSBDDStepDef("I verify that the Request Details of the removed deals are displayed correctly on the Review")
     async verifyRemovedDealsDetailsInReview(){
@@ -1268,6 +1319,30 @@ export class RequestSteps{
         
         expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
         CSReporter.pass('Verified that the new company data was shown in the request.');
+    }
+
+     @CSBDDStepDef("I verify that the Request Details of the disable company are displayed correctly on the summary")
+    async verifyDisableCompanyDetailsInSummary(){
+        CSReporter.info(`Verifying the Request Summary page....`);
+        const companyCard = await this.requestSummaryPage.getReviewSummaryCard(`Disable Company`);
+        const companyInfo = (await companyCard.getSummaryCardInfo()).sort();
+        
+        CSReporter.debug(`Started verifying that the company data lines up...`);
+        await this.requestSummaryPage.bpmInstanceIDLabel.waitForVisible();
+        expect.soft(await this.requestSummaryPage.bpmInstanceIDValue.innerText()).toContain(RequestSteps.newBPMId.toString());
+        RequestSteps.companyName = await this.requestSummaryPage.getCompanyName();
+           
+        
+        for(const info of this.newCompanyInfo){
+            expect.soft(companyInfo).toContain(info);
+        }
+
+        for(const access of RequestSteps.appAccesses){
+            expect.soft(companyInfo).toContain(access.trimStart());
+        }
+
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+        CSReporter.pass('Verified that the disabled company data was shown in the request.');
     }
 
     @CSBDDStepDef("I verify that the Request Details of the Modify company created are displayed correctly on the summary")
