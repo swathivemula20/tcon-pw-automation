@@ -1,5 +1,6 @@
 import { CSBasePage, CSPage } from '@computershare.cct/cs-playwright-test-framework/core';
 import { CSReporter } from '@computershare.cct/cs-playwright-test-framework/reporting';
+import { ViewDetailsUtility } from '../../utilities/ViewDetailsUtility';
 
 @CSPage('tca-review-summary-card')
 export class ReviewSummaryCard extends CSBasePage {
@@ -103,29 +104,18 @@ export class ReviewSummaryCard extends CSBasePage {
      * Clicks a View Details button on the card to open a popup with more details about the summary information.
      * @param detailContext Optional text used to identify the specific View Details link to open within the card.
      */
-    public async clickViewDetails(detailContext?: string): Promise<void> { // TODO return a popup object for the summary details card and update to allow to find specific view details links
+    public async clickViewDetails(detailContext?: string): Promise<ViewDetailsUtility> { // TODO return a popup object for the summary details card and update to allow to find specific view details links
         const viewDetailsButton = await this.waitForViewDetailsButton(detailContext);
         await viewDetailsButton.scrollIntoViewIfNeeded();
         await viewDetailsButton.click();
-
-        const detailsModal = this.page.locator(this.detailsModalBy).first();
-        await detailsModal.waitFor({ state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 });
-        if (detailContext) {
-            CSReporter.info(`Clicked View Details button on Review Summary Card for context: ${detailContext}`);
-            return;
-        }
-
+        
+        CSReporter.info(`Clicked View Details button on Review Summary Card for context: ${detailContext}`);
+        const detailsPopup = new ViewDetailsUtility();
+        await detailsPopup.waitForPageLoad();
+        await detailsPopup.waitForPageReady();
         CSReporter.info('Clicked View Details button on Review Summary Card');
-    }
+        return detailsPopup;
 
-    public async closeViewDetailsModal(): Promise<void> {
-        const closeButton = this.page.locator(this.detailsModalCloseButtonBy).first();
-        await closeButton.waitFor({ state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 });
-        await closeButton.click();
-
-        const detailsModal = this.page.locator(this.detailsModalBy).first();
-        await detailsModal.waitFor({ state: 'hidden', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 });
-        CSReporter.info('Closed the Review Summary details modal.');
     }
 
     /***
@@ -163,7 +153,4 @@ export class ReviewSummaryCard extends CSBasePage {
         CSReporter.debug(`Request status on Review Summary Card: ${status}`);
         return status;
     }
-
-
-  
 }

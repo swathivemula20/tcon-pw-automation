@@ -65,9 +65,9 @@ export class RequestSteps{
     public newUserName: string = "";
     public static newBPMId: number = 0;
     public newDealKeys:string[] = []; 
+    public removedDealKeys:string[] = []; 
     public newTrustAccounts:string[] = []; 
     public removedTrustAccounts:string[] = []; 
-    public appAccesses:string[] = [];
     public static appAccesses:string[] = [];
     public static newUserComparisonData: string[][] = [];
 
@@ -428,6 +428,7 @@ export class RequestSteps{
         await this.removeDealsCard.clickExistingDealCheckbox(deal); // clicks the specified deal to remove
         CSReporter.info(`Clicked on the Remove Deal checkbox to remove the deal from the company.`);
         await this.removeDealsCard.clickSaveButton();
+        this.removedDealKeys.push(deal);
         CSReporter.debug(`Saved the removed deal successfully.`);
     }
 
@@ -513,6 +514,7 @@ export class RequestSteps{
                 break;
             case "Account Statements":
                 // Expands the Account Statement Toggle and expands the details
+                await this.addUsersCard.accessAccountStatementToggle.click();
                 await this.addUsersCard.expandAccountStatementToggle.waitForVisible();
                 expect(await this.addUsersCard.accessAccountStatementToggle.getAttribute("class")).toContain("--on");
                 await this.addUsersCard.expandAccountStatementToggle.click();
@@ -520,6 +522,7 @@ export class RequestSteps{
                 break;
             case "Trade Settlement":
                 // Expands the Trade Settlement Toggle and expands the details
+                await this.addUsersCard.accessTradeSettlementToggle.click();
                 await this.addUsersCard.expandTradeSettlementToggle.waitForVisible();
                 expect(await this.addUsersCard.accessTradeSettlementToggle.getAttribute("class")).toContain("--on");
                 await this.addUsersCard.expandTradeSettlementToggle.click();
@@ -527,6 +530,7 @@ export class RequestSteps{
                 break;
             case "Cash Movement":
                 // Expands the Cash Movement Toggle and expands the details
+                await this.addUsersCard.accessCashMovementToggle.click();
                 await this.addUsersCard.expandCashMovementToggle.waitForVisible();
                 expect(await this.addUsersCard.accessCashMovementToggle.getAttribute("class")).toContain("--on");
                 await this.addUsersCard.expandCashMovementToggle.click();
@@ -534,6 +538,7 @@ export class RequestSteps{
                 break;
             case "CLO-ABL Direct":
                 // Expands the CLO-ABL Direct Toggle and expands the details
+                await this.addUsersCard.accessCLOABLToggle.click();
                 await this.addUsersCard.expandCLOABLToggle.waitForVisible();
                 expect(await this.addUsersCard.accessCLOABLToggle.getAttribute("class")).toContain("--on");
                 await this.addUsersCard.expandCLOABLToggle.click();
@@ -541,6 +546,7 @@ export class RequestSteps{
                 break;
             case "Mortgage Document Custody emBTRUST":
                 // Expands the Mortgage Document Custody embTrust Toggle and expands the details
+                await this.addUsersCard.accessMortgageDocumentCustodyToggle.click();
                 await this.addUsersCard.expandMortgageDocumentCustodyToggle.waitForVisible();
                 expect(await this.addUsersCard.accessMortgageDocumentCustodyToggle.getAttribute("class")).toContain("--on");
                 await this.addUsersCard.expandMortgageDocumentCustodyToggle.click();
@@ -550,18 +556,21 @@ export class RequestSteps{
                 break;
             case "Asset Backed Document Custody emBTRUST":
                 // Expands the Asset Backed Document Custody embTrust Toggle and expands the details
+                await this.addUsersCard.accessAssetBackedDocumentCustodyToggle.click();
                 await this.addUsersCard.expandAssetBackedDocumentCustodyToggle.waitForVisible();
                 expect(await this.addUsersCard.accessAssetBackedDocumentCustodyToggle.getAttribute("class")).toContain("--on");
                 await this.addUsersCard.expandAssetBackedDocumentCustodyToggle.click();
                 break;
             case "Future Module A no accounts":
                 // Expands the Future Module A Toggle and expands the details
+                await this.addUsersCard.accessFutureAToggle.click();
                 await this.addUsersCard.expandFutureAToggle.waitForVisible();
                 expect(await this.addUsersCard.accessFutureAToggle.getAttribute("class")).toContain("--on");
                 await this.addUsersCard.expandFutureAToggle.click();
                 break;
             case "Future Module B with accounts":
                 // Expands the Future Module B Toggle and expands the details
+                await this.addUsersCard.accessFutureBToggle.click();
                 await this.addUsersCard.expandFutureBToggle.waitForVisible();
                 expect(await this.addUsersCard.accessFutureBToggle.getAttribute("class")).toContain("--on");
                 await this.addUsersCard.expandFutureBToggle.click();
@@ -605,89 +614,58 @@ export class RequestSteps{
             const appAccess = dirtyAccess.trim().trimStart();   
             let table = new CTSTableUtility();
             CSReporter.debug(`Toggling Access ${appAccess} for the new user`);
-            switch(appAccess){ // TODO: figure out how to use the openAppAccess here
-                case "Account Activity":
-                    // Expands the Account Activity Toggle and expands the details
-                    await this.addUsersCard.accessAccountActivityToggle.click();
-                    await this.addUsersCard.expandAccountActivityToggle.waitForVisible();
-                    expect(await this.addUsersCard.accessAccountActivityToggle.getAttribute("class")).toContain("--on");
-                    await this.addUsersCard.expandAccountActivityToggle.click();
-                    await this.addUsersCard.searchInputTextbox.waitForVisible();
-                    // Selects all the available accounts for the user and saves
-                    await this.addUsersCard.addAllButton.click();
-                    table = await this.addUsersCard.getAccessTable();
-                    break;
+            switch(appAccess){ 
                 case "Account Statements":
                     // Expands the Account Statement Toggle and expands the details
-                    await this.addUsersCard.accessAccountStatementToggle.click();
-                    await this.addUsersCard.expandAccountStatementToggle.waitForVisible();
-                    expect(await this.addUsersCard.accessAccountStatementToggle.getAttribute("class")).toContain("--on");
-                    await this.addUsersCard.expandAccountStatementToggle.click();
-                    await this.addUsersCard.searchInputTextbox.waitForVisible();
+                    await this.openAppAccess(appAccess);
+                    // Selects all the available accounts for the user and saves
+                    if(await this.addUsersCard.addAllButton.isEnabled()){
+                        await this.addUsersCard.addAllButton.click();
+                    }
+                    table = await this.addUsersCard.getAccessTable();
+                    this.newTrustAccounts = await table.getColumnData(1, true);
+                    expect(await table.tableMaxItemsDisplayedlabel.innerText()).toContain(this.newTrustAccounts.length.toString());
+                    break;
+                case "Account Activity":
+                case "Mortgage Document Custody emBTRUST":
+                case "Asset Backed Document Custody emBTRUST":
+                    // Expands the Account Statement Toggle and expands the details
+                    await this.openAppAccess(appAccess);
                     // Selects all the available accounts for the user and saves
                     await this.addUsersCard.addAllButton.click();
                     table = await this.addUsersCard.getAccessTable();
+                    this.newTrustAccounts = await table.getColumnData(1, true);
+                    expect(await table.tableMaxItemsDisplayedlabel.innerText()).toContain(this.newTrustAccounts.length.toString());
                     break;
                 case "Trade Settlement":
                     // Expands the Trade Settlement Toggle and expands the details
-                    await this.addUsersCard.accessTradeSettlementToggle.click();
-                    await this.addUsersCard.expandTradeSettlementToggle.waitForVisible();
-                    expect(await this.addUsersCard.accessTradeSettlementToggle.getAttribute("class")).toContain("--on");
-                    await this.addUsersCard.expandTradeSettlementToggle.click();
-                    await this.addUsersCard.searchInputTextbox.waitForVisible();
+                    await this.openAppAccess(appAccess);
                     // Add all available accounts as Submit and Approve Status
                     await this.addUsersCard.submitApproveAllRadioButton.last().waitForVisible();
                     await this.addUsersCard.submitApproveAllRadioButton.last().click();
                     await this.addUsersCard.addAllButton.last().click();
                     table = await this.addUsersCard.getAccessTable();
+                    this.newTrustAccounts = await table.getColumnData(1, true);
                     break;
                 case "Cash Movement":
                     // Expands the Cash Movement Toggle and expands the details
-                    await this.addUsersCard.accessCashMovementToggle.click();
-                    await this.addUsersCard.expandCashMovementToggle.waitForVisible();
-                    expect(await this.addUsersCard.accessCashMovementToggle.getAttribute("class")).toContain("--on");
-                    await this.addUsersCard.expandCashMovementToggle.click();
-                    await this.addUsersCard.searchInputTextbox.waitForVisible();
+                    await this.openAppAccess(appAccess);
                     // Add all available accounts as Submit and Approve Status
                     await this.addUsersCard.submitApproveAllRadioButton.first().waitForVisible();
                     await this.addUsersCard.submitApproveAllRadioButton.first().click();
                     await this.addUsersCard.addAllButton.first().click();
                     table = await this.addUsersCard.getAccessTable();
+                    this.newTrustAccounts = await table.getColumnData(1, true);
                     break;
                 case "CLO-ABL Direct":
                     // Expands the CLO-ABL Direct Toggle and expands the details
-                    await this.addUsersCard.accessCLOABLToggle.click();
-                    await this.addUsersCard.expandCLOABLToggle.waitForVisible();
-                    expect(await this.addUsersCard.accessCLOABLToggle.getAttribute("class")).toContain("--on");
-                    await this.addUsersCard.expandCLOABLToggle.click();
-                    await this.addUsersCard.searchInputTextbox.waitForVisible();
+                    await this.openAppAccess(appAccess);
                     // Add all available Deals
                     await this.addUsersCard.viewOnlyRadioButton.waitForVisible();
                     await this.addUsersCard.viewOnlyRadioButton.click();
                     await this.addUsersCard.addAllButton.click();
                     table = await this.addUsersCard.getAccessTable();
-                    break;
-                case "Mortgage Document Custody emBTRUST":
-                    // Expands the Mortgage Document Custody embTrust Toggle and expands the details
-                    await this.addUsersCard.accessMortgageDocumentCustodyToggle.click();
-                    await this.addUsersCard.expandMortgageDocumentCustodyToggle.waitForVisible();
-                    expect(await this.addUsersCard.accessMortgageDocumentCustodyToggle.getAttribute("class")).toContain("--on");
-                    await this.addUsersCard.expandMortgageDocumentCustodyToggle.click();
-                    await this.addUsersCard.searchInputTextbox.waitForVisible();
-                    // Add all available Deals
-                    await this.addUsersCard.addAllButton.click();
-                    table = await this.addUsersCard.getAccessTable();
-                    break;
-                case "Asset Backed Document Custody emBTRUST":
-                    // Expands the Asset Backed Document Custody embTrust Toggle and expands the details
-                    await this.addUsersCard.accessAssetBackedDocumentCustodyToggle.click();
-                    await this.addUsersCard.expandAssetBackedDocumentCustodyToggle.waitForVisible();
-                    expect(await this.addUsersCard.accessAssetBackedDocumentCustodyToggle.getAttribute("class")).toContain("--on");
-                    await this.addUsersCard.expandAssetBackedDocumentCustodyToggle.click();
-                    await this.addUsersCard.searchInputTextbox.waitForVisible();
-                    // Add all available Deals
-                    await this.addUsersCard.addAllButton.click();
-                    table = await this.addUsersCard.getAccessTable();
+                    this.newTrustAccounts = await table.getColumnData(1, true);
                     break;
                 case "Future Module A no accounts":
                     // Expands the Future Module A Toggle and expands the details
@@ -698,14 +676,12 @@ export class RequestSteps{
                     break;
                 case "Future Module B with accounts":
                     // Expands the Future Module B Toggle and expands the details
-                    await this.addUsersCard.accessFutureBToggle.click();
-                    await this.addUsersCard.expandFutureBToggle.waitForVisible();
-                    expect(await this.addUsersCard.accessFutureBToggle.getAttribute("class")).toContain("--on");
-                    await this.addUsersCard.expandFutureBToggle.click();
+                    await this.openAppAccess(appAccess);
                     await this.addUsersCard.searchInputTextbox.waitForVisible();
                     // Selects all the available accounts for the user and saves
                     await this.addUsersCard.addAllButton.click();
                     table = await this.addUsersCard.getAccessTable();
+                    this.newTrustAccounts = await table.getColumnData(1, true);
                     break;
                 default:
                     throw new Error(`Access type ${appAccess} not available.`);
@@ -749,13 +725,16 @@ export class RequestSteps{
         await this.addUsersCard.assignRoleButton.click();
         await dropdown.dropdownRoot.waitForDetached();
         await table.waitForPageReady();
+        this.newTrustAccounts.push(`${item} | ${role}`);
         CSReporter.pass(`Changed the role for ${item} to ${role} in the active Application Access`);
     }
 
     @CSBDDStepDef("I change the role for a random item from the active application access")
     async changeRoleOnRandomItemFromAppAccess(){
-        const table = await this.addUsersCard.getAccessTable();      
+        const table = await this.addUsersCard.getAccessTable(); 
+        const columnNumber = await table.isColumnNameInHeader("(s)");     
         const rowNumber = await table.selectRandomCheckbox();
+        const data = await table.getSpecificRowData(rowNumber);
         await this.addUsersCard.assignedRoleDropdown.click();
         const dropdown = new CTSDropDownUtility();
         await dropdown.waitForPageLoad();
@@ -764,7 +743,8 @@ export class RequestSteps{
         await this.addUsersCard.assignRoleButton.click();
         await dropdown.dropdownRoot.waitForDetached();
         await table.waitForPageReady();
-        CSReporter.pass(`Changed the role ${role} in the active Application Access`);
+        this.newTrustAccounts.push(`${data[columnNumber]} | ${role}`);
+        CSReporter.pass(`Changed the role ${role}  ${data[columnNumber]} in the active Application Access`);
     }
 
     @CSBDDStepDef("I remove {string} from the active application access")
@@ -782,30 +762,37 @@ export class RequestSteps{
     async removeFirstItemFromAppAccess(){
         // remove a random selected account/deal from the app access
         const table = await this.addUsersCard.getAccessTable();      
+        const columnNumber = await table.isColumnNameInHeader("(s)"); 
+        const data = await table.getSpecificRowData(0);    
         let oldCount = await table.tableMaxItemsDisplayedlabel.first().innerText();
         const button = this.addUsersCard.removeItemButton.first();
         await button.click();
         expect(await table.tableMaxItemsDisplayedlabel.first().innerText()).not.toContain(oldCount);
-        CSReporter.pass(`Removed the first item for the active Application Access`);
+        this.removedTrustAccounts.push(`${data[columnNumber]}`);
+        CSReporter.pass(`Removed ${data[columnNumber]} for the active Application Access`);
     }
 
     @CSBDDStepDef("I remove a random item from the active application access")
     async removeAnyItemFromAppAccess(){
         // remove a random selected account/deal from the app access
         const table = await this.addUsersCard.getAccessTable();      
+        const columnNumber = await table.isColumnNameInHeader("(s)"); 
         let oldCount = await table.tableMaxItemsDisplayedlabel.first().innerText();
-        const rowNumber = (await this.addUsersCard.removeItemButton.all()).length;
+        const rowNumber = (await this.addUsersCard.removeItemButton.all()).length - 1;
+        const data = await table.getSpecificRowData(rowNumber);
         const button = this.addUsersCard.removeItemButton.nth(Math.floor(Math.random() * rowNumber));
         await button.scrollIntoViewIfNeeded();
         await button.click();
         expect(await table.tableMaxItemsDisplayedlabel.first().innerText()).not.toContain(oldCount);
-        CSReporter.pass(`Removed a random for the active Application Access`);
+        this.removedTrustAccounts.push(`${data[columnNumber]}`);
+        CSReporter.pass(`Removed ${data[columnNumber]} for the active Application Access`);
     }
 
     @CSBDDStepDef("I remove all items from the active application access")
     async removeAllFromAppAccess(){
         // remove a random selected account/deal from the app access
-        const table = await this.addUsersCard.getAccessTable();      
+        const table = await this.addUsersCard.getAccessTable();    
+        this.removedTrustAccounts = await table.getColumnData(1, true);
         await table.tableMaxItemsDisplayedlabel.first().scrollIntoViewIfNeeded();
         let oldCount = await table.tableMaxItemsDisplayedlabel.first().innerText();
         await this.addUsersCard.removeAllButton.click();
@@ -816,14 +803,15 @@ export class RequestSteps{
 
     @CSBDDStepDef("I add all items to the active application access")
     async addAllItemsToAppAccess(){
-        const table = await this.addUsersCard.getAccessTable();      
+        let table = await this.addUsersCard.getAccessTable();      
         await table.tableMaxItemsDisplayedlabel.first().scrollIntoViewIfNeeded();
         let oldCount = await table.tableMaxItemsDisplayedlabel.first().innerText();
         
         await this.addUsersCard.addAllButton.click();
-        await this.addUsersCard.getAccessTable();
+        table=await this.addUsersCard.getAccessTable();
 
         expect(await table.tableMaxItemsDisplayedlabel.first().innerText()).not.toContain(oldCount);
+        this.newTrustAccounts = await table.getColumnData(1, true);
         CSReporter.pass(`Added the all items for the active Application Access`);
     }
     
@@ -890,13 +878,7 @@ export class RequestSteps{
         
         let userData: string[] = [];
         const oldFirstName = await this.addUsersCard.firstNameTextbox.getAttribute("value") || ""; 
-        const oldLastName = await this.addUsersCard.lastNameTextbox.getAttribute("value") || ""; 
-        let oldUsername = ""; 
-        try{
-            oldUsername = await this.addUsersCard.usernameTextbox.getAttribute("value") || ""; 
-        }catch{
-            oldUsername = await this.addUsersCard.usernameDisplayLabel.innerText() || ""; 
-        }    
+        const oldLastName = await this.addUsersCard.lastNameTextbox.getAttribute("value") || "";  
         
         await this.addUsersCard.firstNameTextbox.clear();
         const firstName = "QA user " + faker.string.numeric(5);
@@ -918,6 +900,13 @@ export class RequestSteps{
         await this.addUsersCard.emailTextbox.clear();
         await this.addUsersCard.emailTextbox.fill(email);
         userData.push(email);
+        let oldUsername = ""; 
+        try{
+            oldUsername = await this.addUsersCard.usernameTextbox.getAttribute("value") || ""; 
+        }catch{
+            oldUsername = await this.addUsersCard.usernameDisplayLabel.innerText() || ""; 
+        }    
+        userData.push(`${oldFirstName} ${oldLastName} | ${oldUsername}`);
 
         RequestSteps.newUserComparisonData.push(userData);
         CSReporter.pass(`Changed first name, last name and other user data.`);
@@ -1248,6 +1237,47 @@ export class RequestSteps{
         CSReporter.pass('Verified that the new company and user data was shown in the request review.');
     }
 
+    @CSBDDStepDef("I click on the first available View Details for Add Users and verify the contents")
+    async clickFirstAvailableViewDetailsForCard(cardName: string = "Add Users", appOption: string = "Account Activity") {
+        // Open the popup and get the data
+        const companyCard = await this.requestReviewPage.getReviewSummaryCard(cardName);
+        const viewDetails = await companyCard.clickViewDetails();
+        let headerData = await viewDetails.getDetailHeaderInfo();
+        CSReporter.info(`The header info for View Details displays: ${headerData}`);
+        const table = await viewDetails.getDetailsTable();
+        CSReporter.info(`Verifying the contents of the View Details for ${cardName} - ${appOption}...`);
+        
+        // Verify that the header data is displayed correctly
+        expect.soft(await viewDetails.summaryDetailsLabel.innerText()).toContain("Summary of Changes to Trust Accounts");
+        expect.soft(await viewDetails.viewDetailsUtilityHeader.innerText()).toContain(appOption);
+        expect.soft(headerData).toContain("Added Trust Accounts: " + this.newTrustAccounts.length);
+        expect.soft(headerData).toContain("Removed Trust Accounts: " + this.removedTrustAccounts.length);
+        expect.soft(headerData).toContain("Total Trust Accounts: " + (this.newTrustAccounts.length - this.removedTrustAccounts.length));
+        CSReporter.info(`Verified the header contents of the View Details for ${cardName} - ${appOption} successfully.`);
+
+        // Verify that the table data is displayed correctly
+        for (const trustAccount of this.newTrustAccounts) {
+            const account = trustAccount.split(":")[0].trim();
+            const rowData = await table.getRowData("Trust Accounts", account);
+            expect.soft(rowData).toContain(account);
+            expect.soft(rowData).toContain("Added");
+        }
+        CSReporter.info(`Verified the data for added Trust Accounts in the View Details for ${cardName} - ${appOption} successfully.`);
+
+        for (const trustAccount of this.removedTrustAccounts) {
+            const account = trustAccount.split(":")[0].trim();
+            const rowData = await table.getRowData("Trust Accounts", account);
+            expect.soft(rowData).toContain(account);
+            expect.soft(rowData).toContain("Removed");
+        }
+        CSReporter.info(`Verified the data for removed Trust Accounts in the View Details for ${cardName} - ${appOption} successfully.`);
+        
+        expect(CSReporter.getCurrentTest()?.status).not.toBe('fail');
+
+        await viewDetails.viewDetailsCloseIcon.click();
+        await viewDetails.viewDetailsCloseIcon.waitForDetached();
+        CSReporter.pass(`Verified the contents of the View Details for ${cardName} - ${appOption} successfully.`);
+    }
 
     @CSBDDStepDef("I submit the request")
     async clickSubmitButton(){

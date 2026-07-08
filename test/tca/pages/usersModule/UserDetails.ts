@@ -357,7 +357,7 @@ export class UserDetails extends CSBasePage {
 
     // Method to get the company date from the search results
     public async getUserGrantedDate(): Promise<string[]> {
-            const columnData = await this.tableUtility.getColumnData(3);
+        const columnData = await this.tableUtility.getColumnData(3);
         return columnData; // Returning the entire column data
     }
 

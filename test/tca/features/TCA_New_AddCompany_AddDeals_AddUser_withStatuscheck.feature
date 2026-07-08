@@ -45,11 +45,7 @@ Scenario: Create a New Company with Deals and user request and check the status 
     And I click on the Requests tab link in the User Details page
     Then I verify that the user request is displayed in "Needs Review" status
     And I log out of Trust Connect Admin 
-   
-Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "Requests", "filter": "Username=cputest14@americas.cshare.net"}
-  
-  @TCA @company @deal @User @create @smoke @statuscheck
-Scenario: Create a New Company with Deals and user request and approve the request and check the status of the request in company and user module
+
     Given I navigate to the TCA
     And I login to TCA with CPU user "<OpUsername>"
     Then I click on Requests Module
@@ -102,7 +98,6 @@ Scenario: Create a New Company with Deals and user request and approve the reque
     And I click on the Requests tab link in the User Details page
     Then I verify that the user request is displayed in "Approved" status
     And I log out of Trust Connect Admin
-
-
+   
 Examples: {"type": "excel", "source": "test/tca/data/TCATestData.xlsx", "sheet": "Requests", "filter": "Username=cputest14@americas.cshare.net"}
 

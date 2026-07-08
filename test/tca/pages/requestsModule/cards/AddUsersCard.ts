@@ -507,16 +507,15 @@ export class AddUsersCard extends CSBasePage {
     public readonly removeAllButton!: CSWebElement;
     
     @CSGetElement({
-        css: ".text-dark .ctsjv-expandable--expanded .ctsjv-table",
+        css: ".text-dark .ctsjv-expandable--expanded[aria-hidden='false'] .ctsjv-table",
         description: 'App Access Table Root',
         waitForClickable: true,
-        timeout: Number(process.env.NAVIGATION_TIMEOUT) || 10000,
-        selfHeal: true
+        timeout: Number(process.env.NAVIGATION_TIMEOUT) || 10000
     })
     public readonly appAccessTableRoot!: CSWebElement;
     
     @CSGetElement({
-        css: ".text-dark .ctsjv-expandable--expanded button[data-testid='select-all-button'], .text-dark .ctsjv-expandable--expanded .button-select-all, .text-dark .ctsjv-expandable--expanded button[data-testid='select-all-deals-button']",
+        css: ".text-dark .ctsjv-expandable--expanded[aria-hidden='false'] button[data-testid='select-all-button'], .text-dark .ctsjv-expandable--expanded[aria-hidden='false'] .button-select-all, .text-dark .ctsjv-expandable--expanded[aria-hidden='false'] button[data-testid='select-all-deals-button']",
         description: 'Add All Button',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -525,7 +524,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly addAllButton!: CSWebElement;
     
     @CSGetElement({
-        css: ".text-dark .ctsjv-expandable--expanded div[class*='ctsjv-col--desk']:nth-of-type(2) .ctsjv-button:first-of-type",
+        css: ".text-dark .ctsjv-expandable--expanded[aria-hidden='false'] div[class*='ctsjv-col--desk']:nth-of-type(2) .ctsjv-button:first-of-type",
         description: 'Add Selected Button',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -534,7 +533,7 @@ export class AddUsersCard extends CSBasePage {
     public readonly addSelectedButton!: CSWebElement;
     
     @CSGetElement({
-        css: ".text-dark .ctsjv-expandable--expanded div:nth-of-type(1) > .ctsjv-radio-button",
+        css: ".text-dark .ctsjv-expandable--expanded[aria-hidden='false'] div:nth-of-type(1) > .ctsjv-radio-button",
         description: 'View Only radio button',
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -796,7 +795,7 @@ export class AddUsersCard extends CSBasePage {
      * returns {CTSTableUtility} An instance of the CTSTableUtility class that represents the access table, allowing for interactions such as retrieving data, clicking on headers, and navigating through pages within the table.
      */
     public async getAccessTable(): Promise<CTSTableUtility> {
-        const root = this.page.locator((await this.appAccessTableRoot.getLocatorInfo()).selectorValue);
+        const root = this.page.locator((await this.appAccessTableRoot.getLocatorInfo()).selectorValue).filter({visible: true});
         const accessTable = new CTSTableUtility(root);
         await accessTable.waitForPageLoad();
         await accessTable.waitForPageReady();
@@ -814,6 +813,7 @@ export class AddUsersCard extends CSBasePage {
             if(value?.length! > 0){
                 return value || "";
             }
+            await this.waitOneSecond();
         }       
         throw new Error('Username generation timed out after clicking the generate username button'); 
     }

@@ -86,6 +86,7 @@ Scenario: Create a Modify User request and update one user then Approve the requ
     And I save the user
     Then I click on Next to navigate to the Review page
     And I verify that the Request Details of the modified user are displayed correctly on the Review
+    And I click on the first available View Details for Add Users and verify the contents
     Then I submit the request
     And I log out of Trust Connect Admin  
 
@@ -94,6 +95,7 @@ Scenario: Create a Modify User request and update one user then Approve the requ
     Then I click on Requests Module
     And I look for the last request created in the table for review and click on it
     And I verify that the Request Details of the modified user are displayed correctly on the summary
+    And I click on the first available View Details for Add Users and verify the contents
     Then I click on the Update Status button for the request
     And I approve the request and validate the request table shows the correct status
     And I log out of Trust Connect Admin
@@ -119,6 +121,7 @@ Scenario: Create a Modify User request and update one user then send back for co
     And I save the user
     Then I click on Next to navigate to the Review page
     And I verify that the Request Details of the modified user are displayed correctly on the Review
+    And I click on the first available View Details for Add Users and verify the contents
     Then I submit the request
     And I log out of Trust Connect Admin  
 
@@ -147,6 +150,7 @@ Scenario: Resubmit a Modify User request after corrections and approve the reque
     And I save the user
     Then I click on Next to navigate to the Review page
     And I verify that the Request Details of the modified user are displayed correctly on the Review
+    And I click on the first available View Details for Add Users and verify the contents
     Then I submit the request
     And I log out of Trust Connect Admin
 

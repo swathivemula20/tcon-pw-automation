@@ -19,31 +19,34 @@ export class CTSTableUtility extends CSBasePage {
         css: ".ctsjv-table__sortable-header-button",
         description: "Table Header Sort Button",
         waitForClickable: true,
-        timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
-        selfHeal: true
+        timeout: Number(process.env.ACTION_TIMEOUT) || 10000
     })
     private readonly tableHeaderSortButton!: CSWebElement;
     
     @CSGetElement({
-        css: ".ctsjv-paginator__nav-next-button",
+        role: "button",
+        css: ".ctsjv-paginator__nav-next-button:visible",
         description: "Table Next page Button",
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        scroll: true,
         selfHeal: true
     })
     private readonly tableNextPageButton!: CSWebElement;
     
     @CSGetElement({
-        css: ".ctsjv-paginator__nav-prev-button",
+        role: "button",
+        css: ".ctsjv-paginator__nav-prev-button:visible",
         description: "Table Previous page Button",
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
+        scroll: true,
         selfHeal: true
     })
     private readonly tablePreviousPageButton!: CSWebElement;
     
     @CSGetElement({
-        css: ".ctsjv-paginator__trigger-control",
+        css: ".ctsjv-paginator__trigger-control:visible",
         description: "Table Items Displayed Dropdown",
         waitForClickable: true,
         timeout: Number(process.env.ACTION_TIMEOUT) || 10000,
@@ -52,10 +55,21 @@ export class CTSTableUtility extends CSBasePage {
     private readonly tableItemsDisplayedDropdown!: CSWebElement;
 
     @CSGetElement({
-        css: ".ctsjv-paginator__trigger-total-items",
+        css: ".ctsjv-paginator__trigger-current-items:visible",
+        description: "Current Items in table label",
+        waitForVisible: true,
+        timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        scroll: true,
+        selfHeal: true
+    })
+    public readonly tableCurrentItemsDisplayedlabel!:CSWebElement;
+
+    @CSGetElement({
+        css: ".ctsjv-paginator__trigger-total-items:visible",
         description: "Max Items in table label",
         waitForVisible: true,
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        scroll: true,
         selfHeal: true
     })
     public readonly tableMaxItemsDisplayedlabel!:CSWebElement;
@@ -65,6 +79,7 @@ export class CTSTableUtility extends CSBasePage {
         description: "Table Loading Indicator",
         waitForVisible: true,
         timeout: Number(process.env.EXPECT_TIMEOUT) || 10000,
+        scroll: true,
         selfHeal: true
     })
     private readonly tableLoadingIndicator!: CSWebElement;
@@ -99,7 +114,7 @@ export class CTSTableUtility extends CSBasePage {
         if (baseWebElementRoot) {
             this.baseWebElementRoot = baseWebElementRoot;
         } else {
-            this.baseWebElementRoot = this.page.locator(this.tableRoot);
+            this.baseWebElementRoot = this.page.locator(this.tableRoot).filter({visible: true});
         }
     }
 
@@ -127,9 +142,31 @@ export class CTSTableUtility extends CSBasePage {
         let i = 0;
         do {
             await element.first().waitFor({ state: 'visible', timeout: rowTimeout });
+            await element.first().scrollIntoViewIfNeeded();
             await this.waitOneSecond();
             i++;
         } while (i < (Number(process.env.MAX_RETRIES) || 3) && (await element.count()) === 0); // Retry if no rows are found
+    }
+
+    public async getAllRowData(): Promise<string[][]> {
+        const allRowData: string[][] = [];  
+        
+        while(!(await this.tableMaxItemsDisplayedlabel.innerText()).includes(allRowData.length.toString())){
+            
+            const rows = await this.baseWebElementRoot.locator(this.tableRow).all();
+            for (const row of rows) {
+                await row.scrollIntoViewIfNeeded();
+                const cells = await row.locator(this.tableRowCell).all();
+                const rowData = [];
+                for (const cell of cells) {
+                    const text = await cell.innerText();
+                    rowData.push(text.trim());
+                }
+                allRowData.push(rowData);
+            }
+            await this.clickNextPage();
+        }// Should loop until the current items displayed is equal to the max items displayed, which means we are on the last page of the table
+        return allRowData;
     }
 
     /**
@@ -144,13 +181,16 @@ export class CTSTableUtility extends CSBasePage {
             throw new Error("Could not find the header with the name: " + headerName);
         }
 
-        const attempts = 3;
-        const retryDelay = 1000;
+        await this.baseWebElementRoot.locator(this.tableRow).first().waitFor({ state: 'visible', timeout: Number(process.env.EXPECT_TIMEOUT) || 10000 });
+        let rowsProcessed = 0;
+        CSReporter.debug(`Looking for ${cellValue} under the ${headerIndex} column...`);
 
-        for (let attempt = 1; attempt <= attempts; attempt++) {
+        while(!(await this.tableMaxItemsDisplayedlabel.innerText()).includes(` ${rowsProcessed} `)){ // Should loop until the current items displayed is equal to the max items displayed, which means we are on the last page of the table
+            
             const rows = await this.baseWebElementRoot.locator(this.tableRow).all();
-
             for (const row of rows) {
+                CSReporter.info(`Going through row '${await row.innerText()}'`);
+                await row.scrollIntoViewIfNeeded();
                 const cells = await row.locator(this.tableRowCell).all();
                 if (cells.length > headerIndex) {
                     const cellText = await cells[headerIndex].innerText();
@@ -158,12 +198,9 @@ export class CTSTableUtility extends CSBasePage {
                         return row;
                     }
                 }
+                rowsProcessed++;
             }
-
-            if (attempt < attempts) {
-                CSReporter.debug(`Could not find row with ${headerName}=${cellValue} on attempt ${attempt}/${attempts}. Retrying.`);
-                await this.page.waitForTimeout(retryDelay);
-            }
+            await this.clickNextPage();
         }
 
         throw new Error(`Could not find the cell with the value: ${cellValue} in the column with header name: ${headerName}`);
@@ -201,7 +238,7 @@ export class CTSTableUtility extends CSBasePage {
         
         CSReporter.info("Looking for a header to click on with the name: " + columnName);
         for (const element of headerElements) {
-            const elementText = await element.innerText().trim();
+            const elementText = (await element.innerText()).trim();
             if (elementText.includes(columnName)) {
                 await element.click();
                 CSReporter.pass("Clicked on the header with the name: " + columnName);
@@ -232,6 +269,7 @@ export class CTSTableUtility extends CSBasePage {
      */
     public async clickOnCellContents(headerName: string, cellValue: string) {
         const row = await this.findMatchingRow(headerName, cellValue);
+        await row.scrollIntoViewIfNeeded();
         await row.locator(this.clickObject).first().click();
         CSReporter.pass("Clicked on the link tied to the value: " + cellValue);
     }
@@ -244,6 +282,7 @@ export class CTSTableUtility extends CSBasePage {
      */
     public async selectCheckboxOnRow(headerName: string, cellValue: string) {
         const row = await this.findMatchingRow(headerName, cellValue);
+        await row.scrollIntoViewIfNeeded();
         await row.locator(this.tableCheckbox).first().click();
         CSReporter.pass("Clicked on the link tied to the value: " + cellValue);
     }
@@ -255,6 +294,7 @@ export class CTSTableUtility extends CSBasePage {
         const rowNumber = (await this.baseWebElementRoot.locator(this.tableCheckbox).all()).length;
         const row = Math.floor(Math.random() * rowNumber);
         const button = (await this.baseWebElementRoot.locator(this.tableCheckbox)).nth(row);
+        await button.scrollIntoViewIfNeeded();
         await button.click();
         return row;
     }
@@ -264,7 +304,7 @@ export class CTSTableUtility extends CSBasePage {
      */
     public async isRowChecked(rowNumber: number): Promise<boolean>{
         const button = (await this.baseWebElementRoot.locator(this.tableCheckbox)).nth(rowNumber);
-        return button.isChecked();
+        return await button.isChecked();
     }
 
     /***
@@ -273,6 +313,7 @@ export class CTSTableUtility extends CSBasePage {
      */
     public async getSpecificRowData(row: number): Promise<string[]> {        
         const rows = await this.baseWebElementRoot.locator(this.tableRow).all();
+        CSReporter.info(`${rows.length} found when getting specific data for row number ${row}`);
         const cells = await rows[row].locator(this.tableRowCell).all();
         const rowData = [];
         for (const cell of cells) {
@@ -288,11 +329,19 @@ export class CTSTableUtility extends CSBasePage {
      * @param headerName the header name of the column the cell is in
      * @param cellValue The value of the cell to search for
      */
-    public  async getRowData(headerName: string, cellValue: string): Promise<string[]> {
-        const row = await this.findMatchingRow(headerName, cellValue);
-        const cells = await row.locator(this.tableRowCell).all();
+    public async getRowData(headerName: string, cellValue: string): Promise<string[]> {
         const rowData = [];
+        let row: Locator;
+        try{
+            row = await this.findMatchingRow(headerName, cellValue);
+        }catch(error){
+            CSReporter.warn(`${error}`);
+            return [];
+        }
+        const cells = await row.locator(this.tableRowCell).all();
+        
         for (const cell of cells) {
+            await cell.scrollIntoViewIfNeeded();
             const text = await cell.innerText();
             rowData.push(text.trim());
         }
@@ -305,10 +354,13 @@ export class CTSTableUtility extends CSBasePage {
      */
     public async clickNextPage() {
         await this.tableNextPageButton.waitForVisible()
+        await this.tableNextPageButton.scrollIntoViewIfNeeded();
         await this.tableNextPageButton.click();
         CSReporter.info("Clicked on the next page button");
-        await this.tableLoadingIndicator.waitForHidden(); // Wait for the loading indicator to disappear before allowing further interactions
-        await this.page.locator(this.tableRow).waitForVisible(); // Make sure the table has reloaded
+        if(await this.tableLoadingIndicator.isVisible()){
+            await this.tableLoadingIndicator.waitForHidden(); // Wait for the loading indicator to disappear before allowing further interactions
+        }
+        await this.page.locator(this.tableRow).filter({visible: true}).first().waitFor({ state: 'visible', timeout: Number(process.env.NAVIGATION_TIMEOUT) || 10000 }); // Make sure the table has reloaded
         CSReporter.pass("Table has loaded the next page");
     }
 
@@ -317,10 +369,13 @@ export class CTSTableUtility extends CSBasePage {
      */
     public async clickPreviousPage() {
         await this.tablePreviousPageButton.waitForVisible()
+        await this.tablePreviousPageButton.scrollIntoViewIfNeeded();
         await this.tablePreviousPageButton.click();
         CSReporter.info("Clicked on the previous page button");
-        await this.tableLoadingIndicator.waitForHidden(); // Wait for the loading indicator to disappear before allowing further interactions
-        await this.page.locator(this.tableRow).waitForVisible(); // Make sure the table has reloaded
+        if(await this.tableLoadingIndicator.isVisible()){
+            await this.tableLoadingIndicator.waitForHidden(); // Wait for the loading indicator to disappear before allowing further interactions
+        }
+        await this.page.locator(this.tableRow).filter({visible: true}).first().waitFor({ state: 'visible', timeout: Number(process.env.NAVIGATION_TIMEOUT) || 10000 }); // Make sure the table has reloaded
         CSReporter.pass("Table has loaded the previous page");
     }
 
@@ -338,8 +393,10 @@ export class CTSTableUtility extends CSBasePage {
             if (optionText === optionToSelect) {
                 await option.click();
                 CSReporter.pass("Selected the table pagination option: " + optionToSelect);
-                await this.tableLoadingIndicator.waitForHidden(); // Wait for the loading indicator to disappear before allowing further interactions
-                await this.page.locator(this.tableRow).waitForVisible(); // Make sure the table has reloaded
+                if(await this.tableLoadingIndicator.isVisible()){
+                    await this.tableLoadingIndicator.waitForHidden(); // Wait for the loading indicator to disappear before allowing further interactions
+                }
+                await this.page.locator(this.tableRow).filter({visible: true}).first().waitFor({ state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 }); // Make sure the table has reloaded
                 return;
             }
         }
@@ -349,17 +406,33 @@ export class CTSTableUtility extends CSBasePage {
     /**
      * Retrieves the data from a specific column in the table
      * @param columnNumber The column number to retrieve data from (1-based index)
+     * @param allRows Whether to retrieve data from all rows or just the visible ones - OPTIONAL, defaults to false
      * @returns An array of strings containing the data from the specified column
      **/
-    public  async getColumnData(columnNumber: number): Promise<string[]> {
-       await this.page.locator('table tbody tr').first().waitFor({ state: 'visible', timeout: Number(process.env.ACTION_TIMEOUT) || 10000 });
-       await this.page.waitForTimeout(1000); // Adding a small delay to ensure that the table has fully rendered before attempting to retrieve data
-      
-        const rows = await this.page.locator('table tbody tr').all();
+    public async getColumnData(columnNumber: number, allRows: boolean = false): Promise<string[]> {
+        await this.baseWebElementRoot.locator(this.tableRow).first().waitFor({ state: 'visible', timeout: Number(process.env.EXPECT_TIMEOUT) || 10000 });
+        await this.page.waitForTimeout(1000); // Adding a small delay to ensure that the table has fully rendered before attempting to retrieve dat
 
-        const columnData = await Promise.all(rows.map(async (row: any) => {
-            return await row.locator(`td:nth-child(${columnNumber})`).innerText();
-        }));
+        let columnData:string[] =[];
+        if(allRows){
+            while(!(await this.tableMaxItemsDisplayedlabel.innerText()).includes(` ${columnData.length} `)){
+                const rows = await this.baseWebElementRoot.locator(this.tableRow).all();
+                CSReporter.debug(`Processing ${rows.length} rows of table data so far...`);
+                columnData = columnData.concat(await Promise.all(rows.map(async (row: any) => {
+                    return await row.locator(`td:nth-child(${columnNumber})`).filter({visible: true}).innerText();
+                })));
+                
+                if(!await this.tableNextPageButton.isEnabled()){
+                    break;
+                }
+                await this.clickNextPage();
+            } // Should loop until the current items displayed is equal to the max items displayed, which means we are on the last page of the table
+        } else{
+            const rows = await this.baseWebElementRoot.locator(this.tableRow).all();
+            columnData = await Promise.all(rows.map(async (row: any) => {
+                return await row.locator(`td:nth-child(${columnNumber})`).filter({visible: true}).innerText();
+            }));
+        }
         CSReporter.pass("Returning the column data: " + columnData);
         return columnData;
     }

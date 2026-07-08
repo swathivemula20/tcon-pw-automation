@@ -45,6 +45,7 @@ Scenario: Create a New User for a company and Send back for Corrections
     And I add "2" random users with the application access "Account Activity,Account Statements" and click save
     And I click on Next to navigate to the Review page
     And I verify that the Request Details of the new users created are displayed correctly on the Review
+    And I click on the first available View Details for Add Users and verify the contents
     Then I submit the request
     And I log out of Trust Connect Admin  
     When I navigate to the TCA
