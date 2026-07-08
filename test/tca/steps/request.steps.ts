@@ -1044,7 +1044,6 @@ export class RequestSteps{
         const companyCard = await this.requestReviewPage.getReviewSummaryCard(`Disable Company`);
        const companyInfo = (await companyCard.getSummaryCardInfo()).sort();
         RequestSteps.companyName = await this.requestReviewPage.getCompanyName();
-        console.log("Company Name on Summary page: " + RequestSteps.companyName);
         
         CSReporter.info(`Started verifying that the company data lines up...`);
         await this.requestReviewPage.bpmInstanceIDLabel.waitForVisible();
@@ -1284,7 +1283,7 @@ export class RequestSteps{
         await this.requestSummaryPage.bpmInstanceIDLabel.waitForVisible();
         expect.soft(await this.requestSummaryPage.bpmInstanceIDValue.innerText()).toContain(RequestSteps.newBPMId.toString());
         RequestSteps.companyName = await this.requestSummaryPage.getCompanyName();
-        console.log("Company Name on Summary page: " + RequestSteps.companyName);   
+           
         
         for(const info of this.newCompanyInfo){
             expect.soft(companyInfo).toContain(info);
