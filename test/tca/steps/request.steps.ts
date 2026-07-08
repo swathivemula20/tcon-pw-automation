@@ -593,7 +593,7 @@ export class RequestSteps{
             switch(appAccess){ 
                 case "Account Statements":
                     // Expands the Account Statement Toggle and expands the details
-                    this.openAppAccess(appAccess);
+                    await this.openAppAccess(appAccess);
                     // Selects all the available accounts for the user and saves
                     if(await this.addUsersCard.addAllButton.isEnabled()){
                         await this.addUsersCard.addAllButton.click();
@@ -606,7 +606,7 @@ export class RequestSteps{
                 case "Mortgage Document Custody emBTRUST":
                 case "Asset Backed Document Custody emBTRUST":
                     // Expands the Account Statement Toggle and expands the details
-                    this.openAppAccess(appAccess);
+                    await this.openAppAccess(appAccess);
                     // Selects all the available accounts for the user and saves
                     await this.addUsersCard.addAllButton.click();
                     table = await this.addUsersCard.getAccessTable();
@@ -615,7 +615,7 @@ export class RequestSteps{
                     break;
                 case "Trade Settlement":
                     // Expands the Trade Settlement Toggle and expands the details
-                    this.openAppAccess(appAccess);
+                    await this.openAppAccess(appAccess);
                     // Add all available accounts as Submit and Approve Status
                     await this.addUsersCard.submitApproveAllRadioButton.last().waitForVisible();
                     await this.addUsersCard.submitApproveAllRadioButton.last().click();
@@ -625,7 +625,7 @@ export class RequestSteps{
                     break;
                 case "Cash Movement":
                     // Expands the Cash Movement Toggle and expands the details
-                    this.openAppAccess(appAccess);
+                    await this.openAppAccess(appAccess);
                     // Add all available accounts as Submit and Approve Status
                     await this.addUsersCard.submitApproveAllRadioButton.first().waitForVisible();
                     await this.addUsersCard.submitApproveAllRadioButton.first().click();
@@ -635,7 +635,7 @@ export class RequestSteps{
                     break;
                 case "CLO-ABL Direct":
                     // Expands the CLO-ABL Direct Toggle and expands the details
-                    this.openAppAccess(appAccess);
+                    await this.openAppAccess(appAccess);
                     // Add all available Deals
                     await this.addUsersCard.viewOnlyRadioButton.waitForVisible();
                     await this.addUsersCard.viewOnlyRadioButton.click();
@@ -652,7 +652,7 @@ export class RequestSteps{
                     break;
                 case "Future Module B with accounts":
                     // Expands the Future Module B Toggle and expands the details
-                    this.openAppAccess(appAccess);
+                    await this.openAppAccess(appAccess);
                     await this.addUsersCard.searchInputTextbox.waitForVisible();
                     // Selects all the available accounts for the user and saves
                     await this.addUsersCard.addAllButton.click();

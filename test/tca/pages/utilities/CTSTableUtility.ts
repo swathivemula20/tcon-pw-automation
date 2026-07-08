@@ -183,11 +183,13 @@ export class CTSTableUtility extends CSBasePage {
 
         await this.baseWebElementRoot.locator(this.tableRow).first().waitFor({ state: 'visible', timeout: Number(process.env.EXPECT_TIMEOUT) || 10000 });
         let rowsProcessed = 0;
+        CSReporter.debug(`Looking for ${cellValue} under the ${headerIndex} column...`);
 
-        while(!(await this.tableMaxItemsDisplayedlabel.innerText()).includes(rowsProcessed.toString())){ // Should loop until the current items displayed is equal to the max items displayed, which means we are on the last page of the table
+        while(!(await this.tableMaxItemsDisplayedlabel.innerText()).includes(` ${rowsProcessed} `)){ // Should loop until the current items displayed is equal to the max items displayed, which means we are on the last page of the table
             
             const rows = await this.baseWebElementRoot.locator(this.tableRow).all();
             for (const row of rows) {
+                CSReporter.info(`Going through row '${await row.innerText()}'`);
                 await row.scrollIntoViewIfNeeded();
                 const cells = await row.locator(this.tableRowCell).all();
                 if (cells.length > headerIndex) {
@@ -236,7 +238,7 @@ export class CTSTableUtility extends CSBasePage {
         
         CSReporter.info("Looking for a header to click on with the name: " + columnName);
         for (const element of headerElements) {
-            const elementText = await element.innerText().trim();
+            const elementText = (await element.innerText()).trim();
             if (elementText.includes(columnName)) {
                 await element.click();
                 CSReporter.pass("Clicked on the header with the name: " + columnName);
@@ -302,7 +304,7 @@ export class CTSTableUtility extends CSBasePage {
      */
     public async isRowChecked(rowNumber: number): Promise<boolean>{
         const button = (await this.baseWebElementRoot.locator(this.tableCheckbox)).nth(rowNumber);
-        return button.isChecked();
+        return await button.isChecked();
     }
 
     /***
@@ -332,8 +334,8 @@ export class CTSTableUtility extends CSBasePage {
         let row: Locator;
         try{
             row = await this.findMatchingRow(headerName, cellValue);
-        }catch{
-            CSReporter.warn(`Didn't find any match for ${cellValue}`);
+        }catch(error){
+            CSReporter.warn(`${error}`);
             return [];
         }
         const cells = await row.locator(this.tableRowCell).all();
@@ -413,12 +415,16 @@ export class CTSTableUtility extends CSBasePage {
 
         let columnData:string[] =[];
         if(allRows){
-            while(!(await this.tableMaxItemsDisplayedlabel.innerText()).includes(columnData.length.toString())){
+            while(!(await this.tableMaxItemsDisplayedlabel.innerText()).includes(` ${columnData.length} `)){
                 const rows = await this.baseWebElementRoot.locator(this.tableRow).all();
                 CSReporter.debug(`Processing ${rows.length} rows of table data so far...`);
                 columnData = columnData.concat(await Promise.all(rows.map(async (row: any) => {
                     return await row.locator(`td:nth-child(${columnNumber})`).filter({visible: true}).innerText();
                 })));
+                
+                if(!await this.tableNextPageButton.isEnabled()){
+                    break;
+                }
                 await this.clickNextPage();
             } // Should loop until the current items displayed is equal to the max items displayed, which means we are on the last page of the table
         } else{

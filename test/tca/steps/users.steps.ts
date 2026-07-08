@@ -50,7 +50,7 @@ export class UserSteps{
     @CSBDDStepDef("I validate the Users Page is displayed with correct elements")
     async validateUsersPageIsDisplayed() {
         CSReporter.info('Validating the Users Page is displayed with correct universal elements');
-        expect.soft(this.usersPage.usersPageHeader.isVisible()).toBeTruthy();
+        expect.soft(await this.usersPage.usersPageHeader.isVisible()).toBeTruthy();
         expect.soft(await this.usersPage.searchUsersField.getAttribute("placeholder")).toContain("Search for Username or Email or First Name and Last Name or Trust Account or Internal ID or Deal Key or Deal Name");
         expect.soft(await this.usersPage.searchUsersLabel.innerText()).toContain("User");
         expect.soft(await this.usersPage.searchUsersInstructions.innerText()).toContain("Type at least 3 characters to start searching");
@@ -69,7 +69,7 @@ export class UserSteps{
         CSReporter.debug(`Entering ${value} in the search field and clicking on Search button`);
         await this.usersPage.searchUsersField.fill(value);
         await this.usersPage.searchButton.click();
-        (await this.usersPage.getUsersTable()).waitForPageReady();
+        await (await this.usersPage.getUsersTable()).waitForPageReady();
     }
 
     @CSBDDStepDef("I verify that the Users Table has the correct headers")
@@ -91,7 +91,7 @@ export class UserSteps{
     async clickOnLinkInUsersTable(value: string, columnName: string) {
         CSReporter.debug(`Looking for ${value} under the column ${columnName} in the Users Table and clicking on the link`);
         const table = await this.usersPage.getUsersTable();
-        table.waitForPageReady();
+        await table.waitForPageReady();
         const data = await table.getRowData(columnName, value);
         await table.clickOnCellContents(columnName, value);
         this.userDetailsPage = new UserDetails();
@@ -406,6 +406,7 @@ export class UserSteps{
     @CSBDDStepDef("I verify that the user request is displayed in {string} status")
     async verifyRequestStatus(status: string) {// TODO: Need to update to look for a matching request to verify the status of
         CSReporter.info(`Verifying that the user request is displayed in ${status} status`);
+       // const rowData = (await this.userRequestsPage.getRequestsTable()).getRowData("BPM Instance ID", RequestSteps.newBPMId.toString());
         const userRequestStatus = await this.userRequestsPage.getUserRequestStatus();
         for (const rStatus of userRequestStatus) {
             CSReporter.debug(`verifying that ${status} is found}`);

@@ -813,6 +813,7 @@ export class AddUsersCard extends CSBasePage {
             if(value?.length! > 0){
                 return value || "";
             }
+            await this.waitOneSecond();
         }       
         throw new Error('Username generation timed out after clicking the generate username button'); 
     }
